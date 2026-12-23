@@ -28,5 +28,5 @@ on its own after that. A gh-pages branch also exists as a fallback source.
 
 The binary APK cannot be pushed through Muse's GitHub connection
 (text-only snapshot pushes; the file API call exceeds argument limits at ~165 KB base64).
-For a permanent GitHub APK URL, upload Sleepy-Runners-vXX.apk as a Release asset
+For a permanent GitHub APK URL, upload the stable-named Sleepy-Runners.apk as a Release asset
 on github.com, then set version.json `apkUrl` to the release download URL.
