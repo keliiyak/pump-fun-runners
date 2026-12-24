@@ -1017,6 +1017,15 @@ body.wallet-live .pod-actions .buy.real-sell{background:rgba(240,138,138,.16);co
 .ai-understand b{color:#fff}
 .ai-understand ul{margin:6px 0 0 18px;display:grid;gap:3px}
 .ai-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+/* v38: Simple-first create flow + Advanced door */
+.ai-simple{margin-top:12px;padding:14px;border-radius:14px;background:rgba(230,255,0,.05);border:1px solid rgba(230,255,0,.35)}
+.ai-simple .ai-form{margin-top:8px}
+.ai-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ai-chips .btn{min-height:44px}
+.ai-summary{margin-top:12px;padding:12px 14px;border-radius:13px;background:var(--tifbg);border:1px solid rgba(92,225,216,.45);font-size:14px;line-height:1.6;color:#c9f5f1}
+.ai-summary.bad{background:rgba(240,138,138,.1);border-color:rgba(240,138,138,.55);color:#ffd9d9}
+.adv-details{margin-top:12px}
+.adv-details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--muted);font-size:13.5px}
 .ai-actions .btn{min-height:50px;flex:1 1 200px}
 .ai-catalog{display:grid;gap:12px;margin-top:12px}
 .ai-bot-card{padding:15px 16px;border-radius:16px;background:#0f1013;border:1px solid var(--line2)}
@@ -2033,12 +2042,15 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <button class="amt press-chip" type="button" data-press="5" aria-pressed="false">$5</button>
     </div>
     <p style="margin-top:8px">How much <b>paper</b> goes in every time you press Buy in The Game. Paper lives in The Game + AI Beta only — main runners are the real-wallet side. Small presses, bank half early: that's the game.</p>
+    <details class="adv-details">
+      <summary>Advanced — exact numbers</summary>
     <div class="field-grid" style="margin-top:12px">
       <label>Custom press $<input data-cfg="entry" type="number" min="0.25" step="0.25" inputmode="decimal"></label>
       <label>Paper bankroll $<input data-cfg="bankroll" type="number" min="5" step="5" inputmode="decimal"></label>
       <label>Max open positions<input data-cfg="maxOpen" type="number" min="1" max="10" step="1" inputmode="numeric"></label>
       <label>Bank half at % of entry<input data-cfg="bankAtPct" type="number" min="5" step="5" inputmode="decimal"></label>
     </div>
+    </details>
     <button class="btn btn-acid" type="button" id="watchAdBtn2">▶ Watch ad · +$10 paper</button>
     <button class="btn btn-tif" type="button" id="donateBtn3">Donate · 100× paper</button>
     <button class="btn btn-quiet" type="button" id="resetGameBtn">Reset the game</button>
@@ -2053,12 +2065,15 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <button class="btn btn-quiet" type="button" id="disconnectWalletBtn" hidden>Disconnect wallet</button>
     <h3>How your money gets spent</h3>
     <p>These guardrails already run the paper game, so they're dialed in before a wallet ever connects.</p>
+    <details class="adv-details">
+      <summary>Advanced — exact numbers</summary>
     <div class="field-grid" style="margin-top:12px">
       <label>Press per trade $<input data-cfg="entry" type="number" min="0.25" step="0.25" inputmode="decimal"></label>
       <label>Max open positions<input data-cfg="maxOpen" type="number" min="1" max="10" step="1" inputmode="numeric"></label>
       <label>Priority + tip (SOL)<input data-cfg="prioritySol" type="number" min="0" step="0.0002" inputmode="decimal"></label>
       <label>Slippage tolerance %<input data-cfg="slipPct" type="number" min="0" max="50" step="0.5" inputmode="decimal"></label>
     </div>
+    </details>
     <div class="lock-row"><span><b>Real-money signing</b><br>Still locked in this build — connecting a wallet arms the red real-cash warning up top and the real side opens on Pump.fun. Signing ships only when you turn it on yourself.</span><span class="lock-pill">LOCKED</span></div>
     <h3>Secure area</h3>
     <div class="secure-card">
@@ -2630,8 +2645,30 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <span class="beta-badge">AI BETA</span>
       <span class="paper-badge">PAPER ONLY · BETA TEST</span>
     </div>
-    <p>Name it, pick a risk style, set the entry size, then tell it the <b>filters</b> and <b>exit rules in plain English</b> — like “only cleanest runners, bank half early, tight stop”. Sleepy reads your words, shows you exactly what the bot understands below, and beta tests it on <b>paper money only</b>. It can never sign or touch your wallet. Your bots train on the <b>same pump.fun board as The Game</b> — New, Runner-ups, Hot and Trending lanes, real fees / slippage / rug maths, all paper — so a bot that learns to run pump.fun correctly here has actually earned it before real money is ever discussed.</p>
+    <p><b>Simple is the front door:</b> two numbers — how much you have, and the most it can put in on each position — and Sleepy's proven rules do everything else. Know trading and want every knob? The <b>Advanced</b> door below opens the full workshop: name it, pick a risk style, set the entry size, then tell it the <b>filters</b> and <b>exit rules in plain English</b> — like “only cleanest runners, bank half early, tight stop”. Sleepy reads your words, shows you exactly what the bot understands below, and beta tests it on <b>paper money only</b>. It can never sign or touch your wallet. Your bots train on the <b>same pump.fun board as The Game</b> — New, Runner-ups, Hot and Trending lanes, real fees / slippage / rug maths, all paper — so a bot that learns to run pump.fun correctly here has actually earned it before real money is ever discussed.</p>
     <h3 id="aiFormTitle">New bot</h3>
+    <div class="ai-simple" id="aiSimplePanel">
+      <p style="margin-top:0"><b>Simple — two numbers, that's it.</b> Tell it how much you have and the most it can put in on each position. Sleepy's proven rules handle the rest — no settings to figure out, no way to build a broken bot.</p>
+      <div class="ai-form">
+        <label>How much I have — paper bankroll $<input id="aiSimpleBank" type="number" min="5" step="5" inputmode="decimal" value="10"></label>
+        <label>How much it can put in on each position $<input id="aiSimpleEntry" type="number" min="0.25" step="0.25" inputmode="decimal" value="1.25"></label>
+      </div>
+      <div class="ai-chips" role="group" aria-label="Quick entry sizes">
+        <button class="btn btn-quiet btn-sm" type="button" data-simple-entry="std">Standard $1.25</button>
+        <button class="btn btn-quiet btn-sm" type="button" data-simple-entry="0.125">⅛ of my bank</button>
+        <button class="btn btn-quiet btn-sm" type="button" data-simple-entry="0.25">¼ of my bank</button>
+        <button class="btn btn-quiet btn-sm" type="button" data-simple-entry="0.5">½ of my bank</button>
+        <button class="btn btn-quiet btn-sm" type="button" data-simple-entry="1">My whole bank</button>
+      </div>
+      <div class="ai-summary" id="aiSimpleSummary" role="status"></div>
+      <div class="ai-actions">
+        <button class="btn btn-acid" type="button" id="aiSimpleSaveBtn">Create my bot — simple</button>
+        <button class="btn btn-tif" type="button" id="aiAdvancedBtn">Advanced — all the settings</button>
+      </div>
+      <p style="margin-top:8px">It gets an automatic name (Sleepy Bot 1, 2, …) — rename it any time from its card. Know trading and want every knob? Hit <b>Advanced</b>: the full settings open right here. New to this? You never need them.</p>
+    </div>
+    <div id="aiAdvancedWrap" hidden>
+    <div style="margin-top:12px"><button class="btn btn-quiet btn-sm" type="button" id="aiBackSimpleBtn">← Back to Simple — two numbers</button></div>
     <div class="ai-form">
       <label class="wide2">Bot name<input id="aiName" type="text" maxlength="40" placeholder="e.g. Sleepy Sniper" autocomplete="off"></label>
       <label>Risk style
@@ -2665,6 +2702,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <button class="btn btn-quiet" type="button" id="aiCancelTune" hidden>Cancel tuning</button>
       <button class="btn btn-tif" type="button" id="aiPresetSafe">Cleanest preset</button>
       <button class="btn btn-quiet" type="button" id="aiPresetRisk">Full-send preset</button>
+    </div>
     </div>
 
     <h3>Your bot catalog</h3>
@@ -2721,6 +2759,24 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <span>Bonuses are paper money paid into that bot's own book, so a rewarded bot trades with a bigger bankroll — exactly why the reward has to be earned on closed, logged trades only. No points for open positions, no points for luck that hasn't closed yet.</span>
     </div>
   </section>
+<section class="ai-beta" id="actualAiCard" aria-label="Create your actual AI — coming soon">
+    <div class="game-head">
+      <h2>Create your <b>actual AI</b></h2>
+      <span class="beta-badge">COMING SOON</span>
+      <span class="paper-badge">BUILT FROM PROVEN LOGS ONLY</span>
+    </div>
+    <p>The actual AI is not another settings page — it is a brain built from a beta bot's <b>own proven log</b>: every entry, every bank-half, every exit, and exactly what the rules did about it. The first logs come from the creators' own bots; after that, every beta bot anyone runs adds its log to the pile, and the best logs become actual AIs.</p>
+    <p>Until a log proves itself — <b>20+ closed trades</b> — there is no actual AI to switch on, so this stays <b>coming soon on purpose</b>. No fake signup, no switch that pretends to work. When a log earns it, this is where your actual AI gets created from it.</p>
+    <div class="ai-actions">
+      <button class="btn btn-tif" type="button" id="actualAiLogBtn">See the log your actual AI will be built from</button>
+    </div>
+    <p id="actualAiStatus" role="status" style="margin-top:10px">Your beta bots above are already writing those logs — every paper trade they close is a page of it.</p>
+    <div class="area-back-row">
+      <button class="btn btn-quiet" type="button" data-ai-top>↑ Back to AI Beta top</button>
+      <button class="btn btn-tif" type="button" data-back-home>← Back to Runners</button>
+      <button class="btn btn-quiet" type="button" data-enter-game>← The Game (paper)</button>
+    </div>
+  </section>
 <section class="bot runners" id="botCard" aria-label="Sleepy Autopilot, built-in AI Beta bot">
     <div class="bot-head">
       <h2>Sleepy Autopilot <span style="color:var(--muted);font-size:13px;font-weight:650">· built-in AI Beta bot — cleanest filters, presses for you</span></h2>
@@ -2740,7 +2796,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <div class="bot-grid">
       <div>
         <details id="botRules">
-        <summary>Filter rules — tap to tune</summary>
+        <summary>Advanced — filter rules (tap to tune)</summary>
         <div class="bot-settings" style="margin-top:12px">
           <label>Paper bankroll $<input id="botBankroll" type="number" min="5" step="5" inputmode="decimal"></label>
           <label>Entry per trade $<input id="botEntry" type="number" min="0.25" step="0.25" inputmode="decimal"></label>
@@ -2808,7 +2864,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <div class="bot-grid">
       <div>
         <details id="riskRules">
-        <summary>Risk tuning — tap to tune</summary>
+        <summary>Advanced — risk tuning (tap to tune)</summary>
         <div class="bot-settings" style="margin-top:12px">
           <label>Paper bankroll $<input data-risk-cfg="bankroll" type="number" min="5" step="5" inputmode="decimal"></label>
           <label>Entry per trade $<input data-risk-cfg="entry" type="number" min="0.25" step="0.25" inputmode="decimal"></label>
@@ -3077,7 +3133,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '37.0';
+var APP_VERSION = '38.0';
 /* The version actually running, as Android reports it. In the APK
    the native bridge always wins — even if a future page stamp is
    ever missed, the checker can never nag a build that is already
@@ -8908,6 +8964,7 @@ function aiFillForm(bot){
     ? 'Tune ' + bot.name + ' — saves as v' + (bot.version + 1) + ' (v' + bot.version + ' stays in the compare)'
     : 'New bot';
   $('aiSaveBtn').textContent = bot ? 'Save update as v' + (bot.version + 1) : 'Save bot to catalog';
+  if (bot) aiShowAdvanced(true);
   aiRenderUnderstand();
 }
 var AI_DIFF_FIELDS = [
@@ -8926,6 +8983,86 @@ function aiDiffSummary(oldCfg, newCfg){
       changed.push(f[1] + ': ' + (oldCfg[f[0]] === '' ? '—' : oldCfg[f[0]]) + ' → ' + (newCfg[f[0]] === '' ? '—' : newCfg[f[0]]));
   });
   return changed;
+}
+/* ---------- v38: Simple-first bot creation ----------
+   Cory's direction: "the whole app is based off of simplified and
+   then there's an option for advanced." Simple asks two numbers —
+   how much I have (bankroll) and how much it can put in on each
+   position (entry, never more than the bank) — and the algorithm
+   fills every other setting from the proven v37 config (aiDefaults:
+   cleanest gate, bank half at +50% of entry, −35% stop/trail,
+   20-minute hold). Max open is derived: bankroll ÷ entry, floored,
+   min 1, capped at the app's 10. A Simple bot is an ordinary bot —
+   Advanced (the full form below) shows its derived values as-is. */
+var aiAdvancedOpen = false;
+function aiShowAdvanced(open){
+  aiAdvancedOpen = !!open;
+  var w = $('aiAdvancedWrap'), p = $('aiSimplePanel');
+  if (w) w.hidden = !aiAdvancedOpen;
+  if (p) p.hidden = aiAdvancedOpen;
+}
+function aiSimpleCfg(){
+  function n(id, d){ var el = $(id); var v = el ? parseFloat(el.value) : NaN; return isFinite(v) ? v : d; }
+  var bank = n('aiSimpleBank', 10);
+  var entry = n('aiSimpleEntry', 1.25);
+  var over = bank > 0 && entry > bank;
+  var maxOpen = (bank > 0 && entry > 0) ? Math.max(1, Math.min(10, Math.floor(bank / Math.min(entry, bank)))) : 1;
+  return { bank: bank, entry: entry, over: over, maxOpen: maxOpen };
+}
+function aiRenderSimple(){
+  var box = $('aiSimpleSummary'); if (!box) return null;
+  var s = aiSimpleCfg();
+  if (s.bank < 5) {
+    box.className = 'ai-summary bad';
+    box.textContent = 'Give the bot at least $5 of paper to work with — that is the smallest bank it can run.';
+    return s;
+  }
+  if (s.entry < 0.25) {
+    box.className = 'ai-summary bad';
+    box.textContent = 'Each position needs at least $0.25 — smaller buys get eaten by fees in the fill maths.';
+    return s;
+  }
+  if (s.over) {
+    box.className = 'ai-summary bad';
+    box.textContent = 'That position (' + fmtUsd(s.entry) + ') is bigger than the whole bank (' + fmtUsd(s.bank) +
+      ') — a bot can never put in more than it has. Hit create and the entry is capped at your whole bank, one spot at a time.';
+    return s;
+  }
+  box.className = 'ai-summary';
+  box.textContent = 'It will run up to ' + s.maxOpen + ' spot' + (s.maxOpen === 1 ? '' : 's') + ' at ' + fmtUsd(s.entry) +
+    ' each, banks half at +50%, and keeps hunting while winners ride.';
+  return s;
+}
+function aiSimpleBot(){
+  var s = aiRenderSimple();
+  if (!s) return;
+  if (s.bank < 5 || s.entry < 0.25) {
+    toast('Check the two numbers first — bankroll at least $5, each position at least $0.25.');
+    return;
+  }
+  var capped = s.over;
+  var cfg = aiDefaults();
+  cfg.style = 'safe';
+  cfg.bankroll = s.bank;
+  cfg.entry = Math.min(s.entry, s.bank);
+  cfg.maxOpen = s.maxOpen;
+  var parsed = aiParseWords(cfg);
+  var name = 'Sleepy Bot ' + AI.seq;
+  var bot2 = { id: 'bot' + Date.now().toString(36) + (AI.seq++), name: name, version: 1,
+    running: false, cfg: parsed.cfg, cash: parsed.cfg.bankroll, positions: [], log: [],
+    cooldown: {}, closed: 0, wins: 0, realized: 0, createdAt: Date.now(), lastScanAt: 0,
+    rewards: { points: 0, tier: 0, bonuses: 0, streak: 0 },
+    versions: [{ v: 1, ts: Date.now(), note: 'Created from Simple — two numbers in, proven rules did the rest · ' + aiDescribe(parsed.cfg).join(' · '),
+      cfg: Object.assign({}, parsed.cfg), stats: { closed: 0, wins: 0, pnl: 0 } }] };
+  aiLog(bot2, 'CREATED', name, '', 0, null, 'v1 saved from Simple — bank ' + fmtUsd(cfg.bankroll) + ', up to ' +
+    cfg.maxOpen + ' spots at ' + fmtUsd(cfg.entry) + ' each, everything else from the proven rules · ' + aiDescribe(parsed.cfg).join(' · '));
+  AI.bots.unshift(bot2);
+  aiCompareId = bot2.id;
+  aiSave(); renderAi();
+  toast(name + ' created the simple way: up to ' + cfg.maxOpen + ' spots at ' + fmtUsd(cfg.entry) + ' each on a ' +
+    fmtUsd(cfg.bankroll) + ' paper bank' + (capped ? ' (entry capped at your whole bank)' : '') +
+    '. Hit Beta test on its card to run it — paper only, it can never touch real cash.', 9000);
+  var card = $('aiCatalog'); if (card) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 function aiSaveBot(){
   var parsed = aiFormCfg();
@@ -8946,7 +9083,7 @@ function aiSaveBot(){
     aiLog(bot, 'UPDATE', bot.name, '', 0, null, 'v' + bot.version + ' saved — ' + (changed.length ? changed.join(' · ') : 'no settings changed'));
     aiCompareId = bot.id;
     aiEditingId = null;
-    aiSave(); aiFillForm(null); renderAi();
+    aiSave(); aiFillForm(null); aiShowAdvanced(false); renderAi();
     toast(bot.name + ' updated to v' + bot.version + ' — before/after is in the compare below. Beta test stays paper-only.', 9000);
     return;
   }
@@ -9616,8 +9753,56 @@ function wireAiBeta(){
   var ipb = $('inheritPasteBtn');
   if (ipb) ipb.addEventListener('click', createBotFromPaste);
   $('aiSaveBtn').addEventListener('click', aiSaveBot);
+  /* v38 wiring: Simple create, entry chips, Advanced door, actual-AI log */
+  var asb = $('aiSimpleSaveBtn');
+  if (asb) asb.addEventListener('click', aiSimpleBot);
+  ['aiSimpleBank','aiSimpleEntry'].forEach(function(id){
+    var sn = $(id);
+    if (sn) { sn.addEventListener('input', aiRenderSimple); sn.addEventListener('change', aiRenderSimple); }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-simple-entry]'), function(ch){
+    ch.addEventListener('click', function(){
+      var f = ch.getAttribute('data-simple-entry');
+      var bankEl = $('aiSimpleBank');
+      var bank = bankEl ? parseFloat(bankEl.value) : NaN;
+      if (!isFinite(bank) || bank <= 0) bank = 10;
+      var v = f === 'std'
+        ? (typeof ENTRY_CFG !== 'undefined' ? ENTRY_CFG.standard : 1.25)
+        : Math.max(0.25, Math.round(bank * parseFloat(f) * 4) / 4);
+      var entryEl = $('aiSimpleEntry');
+      if (entryEl) entryEl.value = v;
+      aiRenderSimple();
+    });
+  });
+  var aab = $('aiAdvancedBtn');
+  if (aab) aab.addEventListener('click', function(){ aiShowAdvanced(true); });
+  var absB = $('aiBackSimpleBtn');
+  if (absB) absB.addEventListener('click', function(){ aiShowAdvanced(false); });
+  aiRenderSimple();
+  var aal = $('actualAiLogBtn');
+  if (aal) aal.addEventListener('click', function(){
+    var sources = inheritSources(), best = null, bestData = null;
+    sources.forEach(function(s2){
+      var d = inheritSourceData(s2);
+      if (d && (!bestData || (d.closed || 0) > (bestData.closed || 0))) { best = s2; bestData = d; }
+    });
+    var st = $('actualAiStatus');
+    if (!best || !bestData) {
+      if (st) st.textContent = 'No logs yet — run a beta bot above and its log starts building here.';
+      return;
+    }
+    inheritSelId = best.id;
+    var sel3 = $('inheritSource'); if (sel3) sel3.value = best.id;
+    renderInherit();
+    if (st) st.textContent = bestData.name + ' has the deepest log so far: ' + (bestData.closed || 0) + ' closed trades' +
+      ((bestData.closed || 0) >= 20
+        ? ' — proven territory. This is exactly the kind of log an actual AI gets built from.'
+        : ' — a log needs 20+ closed trades before it counts as proven, so the actual AI stays coming soon until one earns it. Its transcript is open below.');
+    var ip3 = $('inheritPanel');
+    if (ip3) ip3.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
   $('aiCancelTune').addEventListener('click', function(){
-    aiEditingId = null; aiFillForm(null); toast('Tuning cancelled — bot unchanged.');
+    aiEditingId = null; aiFillForm(null); aiShowAdvanced(false); toast('Tuning cancelled — bot unchanged.');
   });
   $('aiPresetSafe').addEventListener('click', function(){
     aiEditingId = null; aiFillForm(null);
