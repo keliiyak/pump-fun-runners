@@ -1507,6 +1507,8 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     box-shadow:0 0 0 3px rgba(230,255,0,.2);animation:rankPulse 1.2s ease-in-out infinite}
   .sn-sep{flex:1}
   .sn-btn.sn-side{font-size:13.5px;font-weight:650;padding:0 13px}
+  .sn-btn.sn-app{background:var(--acid);color:#131a02;border-color:transparent;font-weight:800;text-decoration:none;cursor:pointer}
+  .sn-btn.sn-app:hover{background:var(--acid);color:#131a02;filter:brightness(1.07)}
   /* sticky bars shift down by the nav bar's height (55px) */
   .wallet-bar{top:117px}
   .game-bar{top:173px}
@@ -1713,6 +1715,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <button class="sn-btn sn-side" type="button" data-nav-settings="trading">Trading</button>
       <button class="sn-btn sn-side" type="button" data-nav-settings="performance">Performance</button>
       <button class="sn-btn sn-side" type="button" data-nav-settings="updates">Updates<span class="nav-dot" id="navUpdateDot" hidden aria-hidden="true"></span></button>
+      <a class="sn-btn sn-app get-app-link" href="https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk" download title="Android app — tap to download, then tap the file to install">⬇ Get the app</a>
     </div>
   </nav>
 </header>
@@ -1869,6 +1872,8 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <button class="btn btn-acid" type="button" id="settingsUpdateBtn">Check &amp; update now</button>
       <button class="btn btn-quiet update-again" type="button" id="settingsUpdateAgainBtn" hidden>Download didn't start? Grab the APK again</button>
       <p style="margin-top:8px">One tap does the whole job: it checks and — if there's a new version — starts the download in that same tap. No second trip back here. When the download finishes, tap the APK in your downloads to install it over this version; your paper game stays put.</p>
+      <a class="btn btn-quiet get-app-link" href="https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk" download style="display:inline-flex;margin-top:10px;text-decoration:none">⬇ Download Sleepy Runners — Android app</a>
+      <p style="margin-top:8px">Getting the app for a new phone is just this: tap to download, then tap the file to install. Straight from our own site — no Drive, no sign-in, no extra pages.</p>
     </div>
     <div id="settingsWebsite" hidden>
       <p>The same Sleepy Runners as one self-contained file — no install, no account, no wallet. Open it in Chrome or Edge for the live cleanest-runner feed, or send the same file to your buddy: same filters, his own paper game.</p>
@@ -2772,16 +2777,22 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
    shell blocks external fetches; live data replaces it on first success. */
 /* App version + hosted update manifest + hosted page.
    APP_VERSION tracks the APK versionName (APK v15 = "15.0", this
-   build ships in APK v19) so the update compare is apples-to-apples.
+   build ships in APK v32) so the update compare is apples-to-apples.
    Host three files side by side and point UPDATE_MANIFEST_URL at
    the JSON — that one swap wires BOTH live features below:
      https://keliiyak.github.io/pump-fun-runners/version.json
-       { "version": "19.0", "apkUrl": "https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk", "notes": "…" }
+       { "version": "32.0", "apkUrl": "https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk", "apkFallbackUrl": "<drive uc url>", "notes": "…" }
      https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk   (the APK)
      https://keliiyak.github.io/pump-fun-runners/                     (this page)
    1. ☰ Settings → App & website updates fetches the manifest,
       shows version + notes, one tap downloads/installs the APK.
-      No Drive hunting.
+      v32: the APK itself is the PRIMARY download, straight from
+      this same site — a plain file URL, no Drive, no sign-in, no
+      "download anyway" interstitial (Chrome-through-Drive kept
+      cancelling downloads on real phones). Before using it, the
+      app quietly checks the direct file is really there; only if
+      that check fails does it fall back to the Drive copy
+      (apkFallbackUrl in the manifest), silently.
    2. Wallet picker: Phantom/Solflare/Backpack browse deeplinks
       open the hosted index.html inside the wallet app's own
       browser, where the wallet actually injects and Connect
@@ -2789,9 +2800,15 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '31.0';
+var APP_VERSION = '32.0';
 var UPDATE_MANIFEST_URL = 'https://keliiyak.github.io/pump-fun-runners/version.json';
 var APP_PUBLIC_URL = 'https://keliiyak.github.io/pump-fun-runners/';
+/* The app file itself, on this site — the simple path. */
+var APK_DIRECT_URL = APP_PUBLIC_URL + 'Sleepy-Runners.apk';
+/* Drive stays only as the silent backup if the direct file is
+   ever unreachable (the in-app native resolver handles its
+   interstitial; a browser just sees the Drive page). */
+var APK_DRIVE_URL = 'https://drive.google.com/uc?export=download&id=137cLEqSgzw8BE--2YO0bkV7J5v3BPXAD';
 var MODES = {
   eco:    { poll: 45000, tick: 5000, rows: 15, tape: false, label: 'Eco mode · 45s feed · 5s chart ticks · tape off' },
   normal: { poll: 20000, tick: 2000, rows: 25, tape: true,  label: 'Normal mode · 20s feed · 2s chart ticks · tape on' },
@@ -9525,7 +9542,7 @@ $('replaySplashBtn').addEventListener('click', function(){
 });
 
 /* ---------- in-app updates: manifest check -> APK download ---------- */
-var updateState = { status: 'idle', latest: '', apkUrl: '', notes: '', lastCheck: 0, dismissedFor: '', downloadAt: 0 };
+var updateState = { status: 'idle', latest: '', apkUrl: '', apkFallback: '', usedFallback: false, notes: '', lastCheck: 0, dismissedFor: '', downloadAt: 0 };
 function manifestReady(){ return UPDATE_MANIFEST_URL && UPDATE_MANIFEST_URL.indexOf('REPLACE-ME') < 0; }
 function cmpVersion(a, b){
   var pa = String(a).replace(/^v/i, '').split('.'), pb = String(b).replace(/^v/i, '').split('.');
@@ -9543,17 +9560,57 @@ function cmpVersion(a, b){
    tap the finished download; everything before and after it is
    handled here, including noticing on its own when the new version
    is the one now running. */
-function freshApkUrl(){
+function freshApkUrl(){ return freshUrlFor(updateState.apkUrl); }
+function freshUrlFor(u){
   /* Version + timestamp on the file URL every time, so the browser /
      WebView can never hand back a cached copy of the OLD apk — that
      stale file was half of the "had to go through it twice" bug. */
-  var u = updateState.apkUrl;
   if (!u) return '';
   return u + (u.indexOf('?') >= 0 ? '&' : '?') +
     'v=' + encodeURIComponent(updateState.latest) + '&t=' + Date.now();
 }
-function startApkDownload(){
+/* v32: the direct file on this site is the PRIMARY download —
+   a plain file URL, no Drive, no sign-in, no interstitial.
+   The manifest may name a primary (apkUrl) and a backup
+   (apkFallbackUrl — the Drive copy). A Drive URL is never the
+   primary: if a manifest still points at Drive, the direct site
+   file wins and Drive becomes the backup. Before the primary is
+   used, one quiet HEAD check confirms the file is really there;
+   if it isn't (or the check itself fails), the backup takes
+   over silently — the user just sees a download start. */
+function resolveApkTargets(m, done){
+  var mApk = String((m && (m.apkUrl || m.apk_url || m.url)) || '');
+  var mFb = String((m && (m.apkFallbackUrl || m.apk_fallback_url || m.fallbackUrl)) || '');
+  var isDrive = function(u){ return /drive\.google\.com|drive\.usercontent\.google\.com/i.test(u); };
+  var primary = APK_DIRECT_URL, fallback = APK_DRIVE_URL;
+  if (/^https:\/\//i.test(mFb)) fallback = mFb;
+  if (/^https:\/\//i.test(mApk) && !isDrive(mApk)) primary = mApk;
+  else if (/^https:\/\//i.test(mApk) && isDrive(mApk)) fallback = mApk;
+  updateState.apkFallback = fallback;
+  updateState.usedFallback = false;
+  if (!window.fetch) { updateState.apkUrl = primary; done(); return; }
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var killer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 6000) : 0;
+  fetch(primary, { method: 'HEAD', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r){
+      if (killer) clearTimeout(killer);
+      if (r && r.ok) { updateState.apkUrl = primary; }
+      else { updateState.apkUrl = fallback; updateState.usedFallback = true; }
+      done();
+    })
+    .catch(function(){
+      if (killer) clearTimeout(killer);
+      updateState.apkUrl = fallback; updateState.usedFallback = true;
+      done();
+    });
+}
+function startApkDownload(forceFallback){
   if (!updateState.apkUrl) { checkForUpdate(true); return; }
+  var url = updateState.apkUrl;
+  if (forceFallback && updateState.apkFallback) {
+    url = updateState.apkFallback;
+    updateState.usedFallback = true;
+  }
   updateState.status = 'downloading';
   updateState.downloadAt = Date.now();
   renderUpdate();
@@ -9562,7 +9619,7 @@ function startApkDownload(){
      does nothing in-app. A plain anchor navigation is handed to
      the browser, which downloads the APK. */
   var a = document.createElement('a');
-  a.href = freshApkUrl();
+  a.href = freshUrlFor(url);
   a.rel = 'noopener';
   document.body.appendChild(a);
   a.click();
@@ -9660,27 +9717,29 @@ function checkForUpdate(manual){
     .then(function(m){
       if (killer) clearTimeout(killer);
       var latest = String((m && (m.version || m.latestVersion)) || '').replace(/^v/i, '');
-      var apk = String((m && (m.apkUrl || m.apk_url || m.url)) || '');
-      if (!latest || !/^https:\/\//i.test(apk)) throw new Error('manifest shape');
+      if (!latest) throw new Error('manifest shape');
       updateState.lastCheck = Date.now();
       updateState.latest = latest;
-      updateState.apkUrl = apk;
       updateState.notes = String((m && (m.notes || m.releaseNotes || m.changelog)) || '');
-      if (cmpVersion(latest, APP_VERSION) > 0) {
-        updateState.status = 'available';
-        renderUpdate();
-        /* The manual tap that found the update also starts it —
-           check and download are one tap now, not two trips. */
-        if (manual) startApkDownload();
-        else toast('Sleepy Runners v' + latest + ' is ready — tap Update at the top of the app and you\u2019re done.', 8000);
-      } else {
-        var justInstalled = !!updateState.downloadAt;
-        updateState.status = 'current';
-        updateState.downloadAt = 0;
-        renderUpdate();
-        if (justInstalled) toast('All done — you\u2019re on Sleepy Runners v' + APP_VERSION + ' now.', 7000);
-        else if (manual) toast('Sleepy Runners v' + APP_VERSION + ' — you\u2019re up to date. Nothing to do.');
-      }
+      /* Pick the download target (direct file first, Drive backup
+         if the direct file isn't really there), then compare. */
+      resolveApkTargets(m, function(){
+        if (cmpVersion(latest, APP_VERSION) > 0) {
+          updateState.status = 'available';
+          renderUpdate();
+          /* The manual tap that found the update also starts it —
+             check and download are one tap now, not two trips. */
+          if (manual) startApkDownload();
+          else toast('Sleepy Runners v' + latest + ' is ready — tap Update at the top of the app and you\u2019re done.', 8000);
+        } else {
+          var justInstalled = !!updateState.downloadAt;
+          updateState.status = 'current';
+          updateState.downloadAt = 0;
+          renderUpdate();
+          if (justInstalled) toast('All done — you\u2019re on Sleepy Runners v' + APP_VERSION + ' now.', 7000);
+          else if (manual) toast('Sleepy Runners v' + APP_VERSION + ' — you\u2019re up to date. Nothing to do.');
+        }
+      });
     })
     .catch(function(){
       if (killer) clearTimeout(killer);
@@ -9693,7 +9752,39 @@ function checkForUpdate(manual){
 }
 $('settingsUpdateBtn').addEventListener('click', function(){ checkForUpdate(true); });
 var updAgainBtn = $('settingsUpdateAgainBtn');
-if (updAgainBtn) updAgainBtn.addEventListener('click', function(){ startApkDownload(); });
+if (updAgainBtn) updAgainBtn.addEventListener('click', function(){
+  /* "Didn't start" after the direct file means try the backup
+     copy instead — silently, one more tap, same promise. If the
+     backup was already the one that ran, just run it again. */
+  startApkDownload(!updateState.usedFallback && !!updateState.apkFallback);
+});
+/* Get-the-app links (header nav + Settings): same promise as the
+   updater — the direct file first. One quick check on tap; if the
+   direct file can't be reached, the tap quietly goes to the
+   backup copy instead. Nobody lands on a Drive page unless the
+   direct file is genuinely down. */
+(function wireGetAppLinks(){
+  var links = document.querySelectorAll('.get-app-link');
+  for (var i = 0; i < links.length; i++) {
+    (function(link){
+      link.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var go = function(u){
+          var a = document.createElement('a');
+          a.href = u; a.rel = 'noopener';
+          document.body.appendChild(a); a.click();
+          if (a.parentNode) a.parentNode.removeChild(a);
+        };
+        if (!window.fetch) { go(APK_DIRECT_URL); return; }
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var killer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 5000) : 0;
+        fetch(APK_DIRECT_URL, { method: 'HEAD', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+          .then(function(r){ if (killer) clearTimeout(killer); go(r && r.ok ? APK_DIRECT_URL : APK_DRIVE_URL); })
+          .catch(function(){ if (killer) clearTimeout(killer); go(APK_DRIVE_URL); });
+      });
+    })(links[i]);
+  }
+})();
 var updBannerBtn = $('updateBannerBtn');
 if (updBannerBtn) updBannerBtn.addEventListener('click', function(){ checkForUpdate(true); });
 var updBannerX = $('updateBannerDismiss');
