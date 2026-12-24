@@ -1534,6 +1534,17 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
      alone measured 362px wide on a 360px screen. */
   .inherit-actions .btn{min-width:0;white-space:normal;text-align:center;line-height:1.25}
 }
+
+/* ===== v29: gate strictness profiles (Strict / Normal / Loose) =====
+   One gate, three strictness levels. Normal (default) is Cory's run
+   zone: 30s-7min old, $5K-$35K mcap — risk with a real chance, not a
+   hunt for the statistically-perfect coin. The filters only cut the
+   near-certain losers; passing is still not safe. */
+.gate-seg{flex:0 0 auto}
+.gate-seg button{min-height:38px}
+.gate-note{margin:0 2px 12px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.gate-note b{color:var(--text)}
+.drawer .gate-note{margin:10px 0 0}
 </style>
 </head>
 <body class="splashing">
@@ -1843,7 +1854,14 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <button type="button" data-mode="normal" aria-pressed="false" title="20s refresh, 2s chart ticks, live tape on">Normal</button>
       <button type="button" data-mode="turbo" aria-pressed="true" title="10s refresh, 1s chart ticks, live tape on — best for Runners">Turbo</button>
     </div>
-    <p style="margin-top:10px">Eco is the gaming setting: 45-second refresh, chart ticks every 5s, tape socket closed. Turbo (10s feed, 1s chart ticks) fits the Cleanest Runners 30s–5m filters and the seconds chart best. Rows are capped and offscreen sections pause rendering to keep it smooth.</p>
+    <p style="margin-top:10px">Eco is the gaming setting: 45-second refresh, chart ticks every 5s, tape socket closed. Turbo (10s feed, 1s chart ticks) fits the Cleanest Runners filters and the seconds chart best. Rows are capped and offscreen sections pause rendering to keep it smooth.</p>
+    <h3>Runner strictness</h3>
+    <div class="seg" role="group" aria-label="Runner strictness — how picky the board filters are">
+      <button type="button" data-gate-mode="strict" aria-pressed="false">Strict</button>
+      <button type="button" data-gate-mode="normal" aria-pressed="true">Normal</button>
+      <button type="button" data-gate-mode="loose" aria-pressed="false">Loose</button>
+    </div>
+    <p class="gate-note"><b>Normal</b> (default) is the run zone — 30 seconds to 7 minutes old, market cap $5K–$35K, up +10% to +300% in 5 minutes, $800+ liquidity, dev buy up to 3 SOL. <b>Strict</b> is the old tight gate (30s–5m, +20% to +150%, $4K–$30K) — the perfect-coin hunt, so the board is often empty. <b>Loose</b> runs 30 seconds to 20 minutes and up to $150K market cap, wide enough to catch the 15–20 minute moment where a coin either breaks down or skyrockets. Every level only cuts the near-certain losers — instant rugs, dev dumps, no liquidity, dead coins. The risk that's left is yours to take, and passing is <b>still not safe</b> at any level.</p>
   </div>
 </aside>
 
@@ -1946,13 +1964,19 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="searchInput" type="search" placeholder="Search symbol, name or paste a mint…" autocomplete="off" spellcheck="false" />
       </label>
-      <span class="gate-badge" title="30 seconds to 5 minutes old, running up cleanly — dev-loaded skyrockets and dead-status coins never list. Passing is not safe.">CLEANEST ONLY — STILL NOT SAFE <span class="c" id="runnerCount">0</span></span>
+      <span class="gate-badge" id="gateBadge" title="The filters cut the worst of it — instant rugs, dev dumps, dead coins. What is left is risk with a real chance. Passing is not safe.">CLEANEST ONLY — STILL NOT SAFE <span class="c" id="runnerCount">0</span></span>
+      <span class="seg gate-seg" role="group" aria-label="Runner strictness — how picky the board filters are">
+        <button type="button" data-gate-mode="strict" aria-pressed="false" title="Strict: the old tight gate — 30s–5m, +20% to +150%, mcap $4K–$30K. The perfect-coin hunt; the board is often empty.">Strict</button>
+        <button type="button" data-gate-mode="normal" aria-pressed="true" title="Normal: the run zone — 30s–7min, +10% to +300%, mcap $5K–$35K. Filters cut the worst of it; the rest is your risk to take.">Normal</button>
+        <button type="button" data-gate-mode="loose" aria-pressed="false" title="Loose: 30s–20min, +5% to +500%, mcap $3K–$150K — wide enough to catch the 15–20 minute break-or-skyrocket moment.">Loose</button>
+      </span>
       <button class="btn btn-quiet btn-sm" type="button" id="pauseBtn" aria-pressed="false">Pause</button>
       <button class="btn btn-quiet btn-sm" type="button" id="refreshBtn">Refresh</button>
     </div>
 
 
     <div class="gate-strip" id="gateStrip" role="status">Cleanest filters warming up — checking fresh launches… (no coin is safe)</div>
+    <p class="gate-note"><b>The filters only cut the worst of it</b> — instant rugs, dev dumps, no liquidity, dead coins. What's left is the run zone: coins 30 seconds to 7 minutes old, running from about $5K to $35K market cap before they hold, break down, or skyrocket. <b>The rest is your risk to take</b> — this gate was never meant to find a perfect coin, because that coin basically never shows up. The “room” on each coin is the multiple from here to that usual ~$130K zone — pattern math if it follows the usual run, never a prediction or a promise. Passing is still not safe.</p>
     <div class="near-miss" id="nearMiss" aria-label="Closest near-misses that did not pass the filters, watch only"></div>
     <div class="leader-head"><h3>Leaderboard <b>#2 · #3</b></h3><span>Chasing the #1 showboard — small graphs, all the data. Tap one to put it on the big chart.</span><span class="real-tag">⚠ REAL WALLET SIDE</span></div>
     <div class="podium" id="podium" aria-label="Number two and three cleanest runners"></div>
@@ -2676,7 +2700,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '28.0';
+var APP_VERSION = '29.0';
 var UPDATE_MANIFEST_URL = 'https://keliiyak.github.io/pump-fun-runners/version.json';
 var APP_PUBLIC_URL = 'https://keliiyak.github.io/pump-fun-runners/';
 var MODES = {
@@ -2934,23 +2958,28 @@ function prunePool(){
   S.hot.concat(S.newp).forEach(function(t){ keep[t.mint] = 1; });
   allBotPositions().forEach(function(p){ keep[p.mint] = 1; });
   if (S.chartMint) keep[S.chartMint] = 1;
-  // Fresh discoveries (tape + new pools) stay through the runners window
-  // so a coin seen at 10s is still tracked when it turns 30s–5m old.
+  // Fresh discoveries (tape + new pools) stay through the widest
+  // strictness window (Loose: 20m) plus a buffer, so a coin seen at
+  // 10s is still tracked when it turns 30s old — and still there at
+  // 15-20m when it hits the break-or-skyrocket decision point.
+  // Switching strictness re-filters this pool instantly.
   var fresh = [];
   Object.keys(pool).forEach(function(m){
     var t = pool[m];
-    if (t.created && now - t.created < 6.5 * 60000) fresh.push(t);
+    if (t.created && now - t.created < 22 * 60000) fresh.push(t);
   });
   fresh.sort(function(a, b){ return b.created - a.created; });
-  fresh.slice(0, 120).forEach(function(t){ keep[t.mint] = 1; });
+  fresh.slice(0, 160).forEach(function(t){ keep[t.mint] = 1; });
   Object.keys(pool).forEach(function(m){ if (!keep[m]) delete pool[m]; });
 }
 function runnerWindowTokens(){
-  // Raw 30s–5m window (pricing + gate counting). Listing is stricter:
-  // only coins that pass the filters ever list as runners.
+  // Raw window follows the active strictness profile (pricing + gate
+  // counting). Listing is stricter: only coins that pass the filters
+  // ever list as runners.
+  var p = gateProfile();
   return Object.keys(pool).map(function(m){ return pool[m]; }).filter(function(t){
     var a = ageSec(t);
-    return a != null && a >= 30 && a <= 300 && t.price != null;
+    return a != null && a >= p.runMinAgeSec && a <= p.runMaxAgeMin * 60 && t.price != null;
   });
 }
 function safeRunnerTokens(){
@@ -2958,11 +2987,12 @@ function safeRunnerTokens(){
 }
 function gateStats(){
   var g = { pass: 0, sky: 0, dead: 0, checking: 0, scanned: 0 };
+  var p = gateProfile();
   Object.keys(pool).forEach(function(m){
     var t = pool[m], a = ageSec(t);
-    if (a == null || a < 0 || a > 300) return;
+    if (a == null || a < 0 || a > p.runMaxAgeMin * 60) return;
     g.scanned++;
-    if (a < 30) { g.checking++; return; }
+    if (a < p.runMinAgeSec) { g.checking++; return; }
     var v = runnerVerdict(t);
     if (v.pass) g.pass++;
     else if (v.cat === 'sky') g.sky++;
@@ -2974,11 +3004,12 @@ function gateStats(){
 function renderGateStrip(){
   var elx = $('gateStrip'); if (!elx) return;
   var g = gateStats();
-  var html = '<span><b>Cleanest filters (not safety):</b> 30s–5m old · running up +20% to +150% · mcap $4K–$30K</span>' +
+  var p = gateProfile();
+  var html = '<span><b>Cleanest filters (not safety) · ' + p.label + ':</b> ' + gateWindowTxt(p) + ' old · running up ' + gatePct(p.m5Min) + ' to ' + gatePct(p.m5Max) + ' · mcap ' + fmtUsd(p.runMinMcap) + '–' + fmtUsd(p.runMaxMcap) + ' · liq ' + fmtUsd(p.minLiq) + '+</span>' +
     '<span class="g-pass">' + g.pass + ' passed — still not safe</span>' +
     '<span class="g-sky">' + g.sky + ' skyrocket / dev-loaded filtered</span>' +
     '<span class="g-dead">' + g.dead + ' dead-status filtered</span>' +
-    '<span>' + g.checking + ' still checking (under 30s)</span>';
+    '<span>' + g.checking + ' still checking (under ' + p.runMinAgeSec + 's)</span>';
   if (elx._html !== html) { elx._html = html; elx.innerHTML = html; }
 }
 
@@ -3143,7 +3174,7 @@ function updateRow(r, t){
   setText(e.nm, t.name || shortMint(t.mint));
   var aSec = ageSec(t);
   setText(e.age, (aSec != null && aSec < 600 ? fmtAgePrecise(t.created) : fmtAge(t.created)) || '—');
-  e.age.classList.toggle('runner', aSec != null && aSec >= 30 && aSec <= 300);
+  e.age.classList.toggle('runner', aSec != null && aSec >= gateProfile().runMinAgeSec && aSec <= gateProfile().runMaxAgeMin * 60);
   setText(e.dex, t.dex === 'pump-fun' ? 'pump' : (t.dex || ''));
   if (e.run) e.run.hidden = !runPass;
   setPrice(e.price, t.price);
@@ -3151,7 +3182,8 @@ function updateRow(r, t){
   setPct(e.h1, t.h1);
   setText(e.vol, fmtUsd(volVal));
   setText(e.liq, fmtUsd(t.liq));
-  setText(e.mcap, 'MC ' + fmtUsd(t.mcap));
+  setText(e.mcap, 'MC ' + fmtUsd(t.mcap) + (roomShort(t) ? ' · ' + roomShort(t) : ''));
+  e.mcap.title = roomToRun(t) ? roomToRun(t) + ' — if it follows the usual run. Pattern math, not a prediction or a promise.' : '';
   if (!r._rank || r._rank <= 3) {
     var ssig = [t.price, t.h24, t.h6, t.h1, t.m5, t.hist ? t.hist.length : 0].join('|');
     if (e.svg.dataset.sig !== ssig) { e.svg.dataset.sig = ssig; drawMiniCandles(e.svg, t, 132, 44); }
@@ -3237,6 +3269,7 @@ function renderPodium(podium, rankOf){
     stats.appendChild(podStat('Vol 5m', fmtUsd(t.vol5 != null ? t.vol5 : t.vol24)));
     stats.appendChild(podStat('Buys / sells', (t.buys5 || 0) + ' / ' + (t.sells5 || 0)));
     stats.appendChild(podStat('Score', String(Math.round(runnerScore(t)))));
+    stats.appendChild(podStat('Room to run', roomToRun(t) || '—'));
     stats.appendChild(podStat('Age', fmtAgePrecise(t.created) || '—'));
     stats.appendChild(podStat('Filters', '✓ PASSED'));
     card.appendChild(stats);
@@ -3290,7 +3323,7 @@ function renderNearMiss(passCount){
   box.appendChild(head);
   if (!cands.length) {
     box.appendChild(el('div', 'nm-empty', S.live
-      ? 'No near-misses in the 30s–5m window this second — launches are still checking, already dead, or already skyrocketed. That empty board is the filters working: no coin is safe, so nothing gets faked up front.'
+      ? 'No near-misses in the ' + gateWindowTxt() + ' window this second — launches are still checking, already dead, or already skyrocketed. That empty board is the filters working: no coin is safe, so nothing gets faked up front.'
       : 'No near-misses in this snapshot window. On the live feed the closest coins that fail the filters pop up here, watch-only, with the exact reason — an empty board means nothing was clean enough, not that the app is broken.'));
     return;
   }
@@ -3354,7 +3387,7 @@ function renderTerminal(force){
       p.textContent = 'It may have been filtered out as a skyrocket or dead-status coin \u2014 that is the filters working — no coin is safe.';
     } else if (!S.live) {
       b.textContent = 'Cleanest runners need the live feed';
-      p.textContent = 'The snapshot has no fresh 30s\u20135m coins, and nothing unfiltered is shown as a runner in their place. Open \u2630 Settings \u2192 Website update, download the file, open it in Chrome/Edge and the filters fill from live launches, or hit Retry live.';
+      p.textContent = 'The snapshot has no fresh ' + gateWindowTxt() + ' coins, and nothing unfiltered is shown as a runner in their place. Open \u2630 Settings \u2192 Website update, download the file, open it in Chrome/Edge and the filters fill from live launches, or hit Retry live.';
       var rb2 = el('button', 'btn btn-quiet btn-sm', 'Retry live');
       rb2.type = 'button'; rb2.addEventListener('click', function(){ refresh(true); });
       state.appendChild(b); state.appendChild(p); state.appendChild(el('br')); state.appendChild(rb2);
@@ -3362,7 +3395,7 @@ function renderTerminal(force){
     } else {
       var g = gateStats();
       b.textContent = 'Nothing clean enough right now \u2014 that is normal';
-      p.textContent = g.sky + ' skyrocket/dev-loaded and ' + g.dead + ' dead-status coins were filtered out in the last 5 minutes, ' +
+      p.textContent = g.sky + ' skyrocket/dev-loaded and ' + g.dead + ' dead-status coins were filtered out in the ' + gateWindowTxt() + ' window, ' +
         g.checking + ' launches are still under 30s checking. No coin is safe, so an empty board means the filters are doing their job, not that the app is broken. The next clean-enough runner lists itself the second it passes; closest near-misses show above, watch-only' +
         (S.mode === 'eco' ? ' \u2014 Eco closes the launch tape, so Turbo (Settings) discovers them faster.' : '.');
     }
@@ -3489,7 +3522,7 @@ function refresh(manual){
   if (S.chartMint) addDexMint(S.chartMint);
   if (runnersRunning) BOOKS.runners.positions.forEach(function(x){ addDexMint(x.mint); });
   Object.keys(pool).map(function(m){ return pool[m]; })
-    .filter(function(t){ var a = ageSec(t); return a != null && a >= 15 && a <= 330; })
+    .filter(function(t){ var a = ageSec(t); return a != null && a >= 15 && a <= 1260; })
     .map(function(t){ return [runnerScore(t), t]; })
     .sort(function(a, b){ return b[0] - a[0]; })
     .slice(0, 22)
@@ -5601,7 +5634,7 @@ function renderChartHead(){
       : ' · filtered out: ' + verdict.reason) +
     (t.devBuySol != null ? ' · dev buy ' + t.devBuySol.toFixed(2) + ' SOL' : '');
   setPrice($('chartPrice'), t.price);
-  $('chartMcap').textContent = 'market cap ' + fmtUsd(t.mcap);
+  $('chartMcap').textContent = 'market cap ' + fmtUsd(t.mcap) + (roomToRun(t) ? ' · ' + roomToRun(t) : '');
   setPct($('chartM5'), t.m5); $('chartM5').textContent = '5m ' + fmtPct(t.m5);
   setPct($('chartH1'), t.h1); $('chartH1').textContent = '1h ' + fmtPct(t.h1);
   $('csAge').textContent = aSec != null ? fmtAgePrecise(t.created) : '—';
@@ -6028,6 +6061,11 @@ var BOT_RUNNERS = {
   runMinAgeSec: 30, runMaxAgeMin: 5, runMinMcap: 4000, runMaxMcap: 30000,
   maxDevBuySol: 2,
   m5Min: 20, m5Max: 150,
+  /* v29: the old hardcoded verdict thresholds, now cfg fields with the
+     SAME values as defaults — the paper bot and AI bots see zero change.
+     Only the board gate overlays a strictness profile on top of these. */
+  minBuys5: 12, buySellRatio: 1.25, maxChurn: 8, maxAvgTrade: 350,
+  minLiqRatio: 0.04, skyRampSec: 300,
   confirmScans: 2, rugDropPct: 30,
   bankAtUsd: 0.40, stopPct: 35, trailPct: 35, maxHoldMin: 20, slipPct: 5,
   prioritySol: 0.0012, sellTaxPct: 0,
@@ -6039,6 +6077,97 @@ var BOT_RUNNERS = {
    bankroll they already have; this default only seeds fresh books. */
 var BOT_RUNNER_DEFAULTS = Object.assign({ bankroll: 10, entry: 1.25, sellPct: 100 }, BOT_RUNNERS);
 function botDefaults(){ return BOT_RUNNER_DEFAULTS; }
+/* ---------- v29: board gate strictness profiles ----------
+   Cory's design intent, in his words: the gate is SUPPOSED to carry
+   some risk with a decent shot at reward. Hunting only the
+   statistically-perfect coin leaves the board dead, because that coin
+   basically never shows up. The filter's job is to cut the
+   near-certain losers (instant rugs, dev dumps, no liquidity, dead
+   status) — NOT to demand perfection. The person is allowed to take
+   a risk. So Normal is the pump.fun run zone he actually trades:
+   coins launch, run from ~$7K mcap up to ~$30K, hold there, and at
+   15-20 minutes either break down or skyrocket to $130-140K.
+   STRICT = the old tight gate, untouched. NORMAL = the run zone
+   (30s-7min, $5K-$35K). LOOSE stretches to 20min / $150K to catch
+   that break-or-skyrocket decision point. Profiles overlay ONLY the
+   board gate (runnerVerdict called without a book); the paper bot
+   and AI Beta bots keep their own cfg exactly as before. */
+var GATE_KEY = 'pumplite.gatemode.v1';
+var GATE_PROFILES = {
+  strict: { label: 'Strict', runMinAgeSec: 30, runMaxAgeMin: 5,
+    m5Min: 20, m5Max: 150, runMinMcap: 4000, runMaxMcap: 30000,
+    minLiq: 1800, minVol: 1000, maxDevBuySol: 2,
+    minBuys5: 12, buySellRatio: 1.25, maxChurn: 8, maxAvgTrade: 350,
+    minLiqRatio: 0.04, skyRampSec: 300 },
+  normal: { label: 'Normal', runMinAgeSec: 30, runMaxAgeMin: 7,
+    m5Min: 10, m5Max: 300, runMinMcap: 5000, runMaxMcap: 35000,
+    minLiq: 800, minVol: 300, maxDevBuySol: 3,
+    minBuys5: 5, buySellRatio: 1.0, maxChurn: 25, maxAvgTrade: 1000,
+    minLiqRatio: 0.02, skyRampSec: 420 },
+  loose: { label: 'Loose', runMinAgeSec: 30, runMaxAgeMin: 20,
+    m5Min: 5, m5Max: 500, runMinMcap: 3000, runMaxMcap: 150000,
+    minLiq: 500, minVol: 150, maxDevBuySol: 5,
+    minBuys5: 3, buySellRatio: 0.9, maxChurn: 40, maxAvgTrade: 2000,
+    minLiqRatio: 0.01, skyRampSec: 0 }
+};
+var GATE_MODE = 'normal';
+try {
+  var savedGate = localStorage.getItem(GATE_KEY);
+  if (savedGate && GATE_PROFILES[savedGate]) GATE_MODE = savedGate;
+} catch (e) { /* preview may block storage — Normal stands */ }
+function gateProfile(){ return GATE_PROFILES[GATE_MODE] || GATE_PROFILES.normal; }
+function gateCfg(base){
+  return Object.assign({}, base || BOT_RUNNER_DEFAULTS, gateProfile());
+}
+function gateWindowTxt(p){
+  p = p || gateProfile();
+  return p.runMinAgeSec + 's–' + p.runMaxAgeMin + 'm';
+}
+function gatePct(v){ return (v > 0 ? '+' : '') + Math.round(v) + '%'; }
+/* v29: "room to run" — Cory hunts coins that can plausibly do 5x-50x
+   from the run zone, not perfect coins. Pattern math only: the
+   multiple from here to the typical ~$130K skyrocket zone these
+   runners reach when the pattern plays out. It is NOT a prediction
+   or a promise — most coins never get there, and the copy says so. */
+var RUN_ZONE_TOP = 130000;
+function roomX(t){
+  var x = RUN_ZONE_TOP / t.mcap;
+  return '~' + (x >= 10 ? String(Math.round(x)) : String(parseFloat(x.toFixed(1)))) + 'x';
+}
+function roomToRun(t){
+  if (!t || !t.mcap || t.mcap <= 0) return '';
+  if (t.mcap >= RUN_ZONE_TOP) return 'past the usual zone';
+  return roomX(t) + ' of room to the usual $130K zone';
+}
+function roomShort(t){
+  if (!t || !t.mcap || t.mcap <= 0) return '';
+  if (t.mcap >= RUN_ZONE_TOP) return 'past the usual zone';
+  return roomX(t) + ' room to $130K zone';
+}
+function syncGateSegs(){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-gate-mode]'), function(b){
+    b.setAttribute('aria-pressed', b.getAttribute('data-gate-mode') === GATE_MODE ? 'true' : 'false');
+  });
+  var badge = $('gateBadge');
+  if (badge) badge.title = 'Strictness: ' + gateProfile().label + '. ' +
+    gateWindowTxt() + ' old · 5m ' + gatePct(gateProfile().m5Min) + ' to ' + gatePct(gateProfile().m5Max) +
+    ' · mcap ' + fmtUsd(gateProfile().runMinMcap) + '–' + fmtUsd(gateProfile().runMaxMcap) +
+    '. The filters cut the worst of it; the rest is your risk to take. Passing is not safe.';
+}
+function setGateMode(m){
+  if (!GATE_PROFILES[m]) return;
+  var changed = m !== GATE_MODE;
+  GATE_MODE = m;
+  try { localStorage.setItem(GATE_KEY, m); } catch (e) { /* non-fatal */ }
+  syncGateSegs();
+  renderGateStrip();
+  renderAll(true);
+  if (!changed) return;
+  var p = gateProfile();
+  toast('Runner strictness: ' + p.label + ' — ' + gateWindowTxt(p) + ' old, mcap ' +
+    fmtUsd(p.runMinMcap) + '–' + fmtUsd(p.runMaxMcap) + ', 5m ' + gatePct(p.m5Min) + ' to ' + gatePct(p.m5Max) +
+    '. Filters cut the worst of it; the rest is your risk. Still not safe.', 6000);
+}
 function freshBot(cfg){
   var c = cfg || Object.assign({}, BOT_RUNNER_DEFAULTS);
   return { mode: 'runners', cfg: c, running: false,
@@ -6384,8 +6513,14 @@ function botEntry(t, score, manual, opts){
                 missing data, wash churn, already dumping)
    cat 'window' = not in the 30s–5m running window yet/anymore */
 function runnerVerdict(t, book){
+  /* v29: no book = the board gate, so the active strictness profile
+     overlays the runners book cfg. A passed book (paper bot, AI bots)
+     keeps its own cfg untouched. Positions/cooldown still come from
+     the runners book either way. */
+  var boardGate = !book;
   book = book || (typeof BOOKS !== 'undefined' ? BOOKS.runners : null);
   var cfg = (book && book.cfg) || BOT_RUNNER_DEFAULTS;
+  if (boardGate && typeof gateCfg === 'function') cfg = gateCfg(cfg);
   var now = Date.now();
   function fail(cat, reason){ return { pass: false, cat: cat, reason: reason }; }
   if (!t || !t.price || t.price <= 0) return fail('dead', 'no price — status incomplete');
@@ -6400,7 +6535,15 @@ function runnerVerdict(t, book){
     return fail('sky', 'dev loaded ' + t.devBuySol.toFixed(2) + ' SOL at mint — skyrocket bait');
   }
   if (t.dex === 'pumpswap') return fail('sky', 'already graduated — it already ran');
-  var ageCap = Math.min(cfg.runMaxMcap, cfg.runMaxMcap * 0.5 + a * (cfg.runMaxMcap * 0.5 / 300));
+  /* Skyrocket ramp: mcap cap grows from half to full across
+     skyRampSec. Scaled per profile (Strict keeps the old 300s ramp;
+     Loose sets 0 = no ramp) so the ramp can't quietly re-tighten the
+     wider windows — a coin running $7K→$30K inside its first minutes
+     is the run zone working, not a skyrocket. */
+  var rampSec = cfg.skyRampSec != null ? cfg.skyRampSec : 300;
+  var ageCap = rampSec > 0
+    ? Math.min(cfg.runMaxMcap, cfg.runMaxMcap * 0.5 + a * (cfg.runMaxMcap * 0.5 / rampSec))
+    : cfg.runMaxMcap;
   if (t.mcap && t.mcap > ageCap) {
     return fail('sky', 'mcap ' + fmtUsd(t.mcap) + ' at ' + Math.round(a) + 's old — skyrocketed too fast');
   }
@@ -6410,17 +6553,17 @@ function runnerVerdict(t, book){
   /* dead status */
   if (!t.mcap || t.mcap < cfg.runMinMcap) return fail('dead', 'mcap too small — not running yet');
   if ((t.liq || 0) < cfg.minLiq) return fail('dead', 'liquidity too thin — status weak');
-  if (t.liq / t.mcap < 0.04) return fail('dead', 'liquidity thin vs mcap — status wrong');
+  if (t.liq / t.mcap < (cfg.minLiqRatio != null ? cfg.minLiqRatio : 0.04)) return fail('dead', 'liquidity thin vs mcap — status wrong');
   var vol5 = t.vol5 != null ? t.vol5 : t.vol24;
   if ((vol5 || 0) < cfg.minVol) return fail('dead', '5m volume too low — nobody is running it');
-  if (t.liq > 0 && vol5 / t.liq > 8) return fail('dead', 'vol/liq churn ' + (vol5 / t.liq).toFixed(0) + 'x — wash-flipped status');
+  if (t.liq > 0 && vol5 / t.liq > (cfg.maxChurn != null ? cfg.maxChurn : 8)) return fail('dead', 'vol/liq churn ' + (vol5 / t.liq).toFixed(0) + 'x — wash-flipped status');
   if (t.m5 == null) return fail('dead', 'no 5m data — status incomplete');
   if (t.m5 < cfg.m5Min) return fail('dead', '5m ' + fmtPct(t.m5) + ' — not running up');
   if (t.buys5 == null || t.sells5 == null) return fail('dead', 'no buy/sell data — status incomplete');
-  if (t.buys5 < 12) return fail('dead', 'only ' + t.buys5 + ' buys — no real crowd');
-  if (t.buys5 < t.sells5 * 1.25) return fail('dead', 'sells too close to buys (' + t.buys5 + '/' + t.sells5 + ')');
+  if (t.buys5 < (cfg.minBuys5 != null ? cfg.minBuys5 : 12)) return fail('dead', 'only ' + t.buys5 + ' buys — no real crowd');
+  if (t.buys5 < t.sells5 * (cfg.buySellRatio != null ? cfg.buySellRatio : 1.25)) return fail('dead', 'sells too close to buys (' + t.buys5 + '/' + t.sells5 + ')');
   var trades = t.buys5 + t.sells5;
-  if (trades > 0 && vol5 / trades > 350) {
+  if (trades > 0 && vol5 / trades > (cfg.maxAvgTrade != null ? cfg.maxAvgTrade : 350)) {
     return fail('sky', 'avg trade ' + fmtUsd(vol5 / trades) + ' — one whale/dev wallet pumping it');
   }
   if (t.hist && t.hist.length >= 4) {
@@ -8750,6 +8893,8 @@ document.addEventListener('click', function(e){
 /* ---------- events ---------- */
 function syncFilterPills(){ /* one gate, no filters to sync */ }
 document.addEventListener('click', function(e){
+  var gateBtn = e.target.closest('[data-gate-mode]');
+  if (gateBtn) { setGateMode(gateBtn.getAttribute('data-gate-mode')); return; }
   var modeBtn = e.target.closest('[data-mode]');
   if (modeBtn) {
     S.mode = modeBtn.getAttribute('data-mode');
@@ -9242,7 +9387,7 @@ setInterval(function(){
       var aSec = (Date.now() - ts) / 1000;
       setText(ages[i], (aSec < 600 ? fmtAgePrecise(ts) : fmtAge(ts)) || 'now');
       if (ages[i].classList.contains('age')) {
-        ages[i].classList.toggle('runner', aSec >= 30 && aSec <= 300);
+        ages[i].classList.toggle('runner', aSec >= gateProfile().runMinAgeSec && aSec <= gateProfile().runMaxAgeMin * 60);
       }
     }
   }
@@ -9304,6 +9449,7 @@ safeStep(syncSellControls);
 safeStep(syncBotModeUI);
 safeStep(syncChartTools);
 safeStep(syncFilterPills);
+safeStep(syncGateSegs);
 safeStep(initOffscreenPause);
 safeStep(renderUpdate);
 if (manifestReady()) setTimeout(function(){ checkForUpdate(false); }, 900);
@@ -9311,7 +9457,7 @@ safeStep(function(){ renderAll(true); });
 safeStep(renderBot);
 safeStep(function(){ return refresh(false); });
 safeStep(startTape);
-window.SLEEPY_RUNNERS = window.LIGHT_RUNNERS = window.PUMPLITE = { state: S, selectChart: selectChart, bot: function(){ return BOT; }, aiBots: function(){ return AI.bots; }, wallet: function(){ return WALLET; }, verdict: function(t){ return runnerVerdict(t); }, refresh: function(){ return refresh(true); } };
+window.SLEEPY_RUNNERS = window.LIGHT_RUNNERS = window.PUMPLITE = { state: S, selectChart: selectChart, bot: function(){ return BOT; }, aiBots: function(){ return AI.bots; }, wallet: function(){ return WALLET; }, verdict: function(t){ return runnerVerdict(t); }, gateMode: function(){ return GATE_MODE; }, setGateMode: setGateMode, gateProfiles: GATE_PROFILES, refresh: function(){ return refresh(true); } };
 })();
 </script>
 <script>
