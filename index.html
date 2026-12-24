@@ -1465,6 +1465,23 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
   background:rgba(242,201,76,.12);border:1px solid rgba(242,201,76,.6);color:var(--amber);
   font-size:10px;font-weight:900;letter-spacing:.05em;white-space:nowrap}
 .reward-tag.legend{background:var(--acid);border-color:var(--acid);color:#0a0c02}
+/* ===== Hungry rewards (v39): progress bars + bot leaderboard ===== */
+.reward-progress{margin:2px 0 10px}
+.reward-progress .rp-label{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;
+  font-weight:800;letter-spacing:.03em;color:var(--muted);margin-bottom:5px}
+.reward-progress .rp-label b{color:var(--amber);font-family:var(--mono);white-space:nowrap}
+.reward-progress .rp-label .rp-streak{color:#ff9d45}
+.reward-track{height:9px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.reward-fill{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#f2c94c,var(--acid));transition:width .6s ease}
+.ai-leaderboard{border:1px solid rgba(242,201,76,.45);border-radius:12px;padding:10px 12px;margin:0 0 12px;
+  background:rgba(242,201,76,.05)}
+.ai-leaderboard h3{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+.ai-leaderboard ol{margin:0;padding-left:20px;font-size:12.5px;line-height:1.75;color:var(--muted)}
+.ai-leaderboard ol b{color:var(--text)}
+.ai-leaderboard .num{font-family:var(--mono)}
+.reward-learn{font-size:12.5px;line-height:1.55;color:var(--muted);margin:6px 0 0}
+.reward-learn b{color:var(--amber)}
 #inheritSwapBtn{background:var(--tif);color:#03292b}
 #inheritSwapBtn:hover{background:#0cc9c2}
 @media(max-width:640px){.inherit-grid{grid-template-columns:minmax(0,1fr)}.inherit-actions .btn{flex-basis:100%}}
@@ -2525,6 +2542,8 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
         <div class="game-title">Your paper bankroll <span>· no real money needed to play</span></div>
         <div class="game-bank" id="gameBank" role="status">Play money loading…</div>
         <div class="level-row"><span id="gameLevel">Level 1 · Rookie Runner</span><span class="level-track"><span class="level-fill" id="levelFill"></span></span></div>
+        <div class="level-row"><span id="gameRewardTxt">🏆 0 reward pts · 150 pts to Earner</span><span class="level-track"><span class="reward-fill" id="gameRewardFill"></span></span></div>
+        <p class="reward-learn">🏆 <b>Reward points pay for the habits that teach trading:</b> bank half when it's offered, let winners run to the milestones (2×, 5×, 10× peaks are where the real points live), cut losers fast. Tiny safe wins barely score — the ladder only moves for runners, same as the bots'.</p>
         <div class="game-note">New players start at <b>$10 paper — only $10</b>. Watch a house ad, earn <b>+$10 paper</b> free, or donate and watch it <b>poof 100×</b> ($1 → $100 paper) in the Get Paper loop below. Ad slots promote Cory's own Keliiyak's Shop + 3D listings for now — real ad network and TikTok promo come later, and tapping through is what actually pays.</div>
       </div>
       <div class="game-actions">
@@ -3133,7 +3152,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '38.0';
+var APP_VERSION = '39.0';
 /* The version actually running, as Android reports it. In the APK
    the native bridge always wins — even if a future page stamp is
    ever missed, the checker can never nag a build that is already
@@ -7357,6 +7376,7 @@ function botSell(pos, fraction, action, reason, opts){
   pos.exitFails = 0;
   botLog(action, pos, proceeds, pnl, reason, sanity, breakdown);
   if (opts.forceClose) pos.tokens = 0;
+  if (action === 'BANK HALF' && filledTokens > 0) gameScoreClose(null, action, pos);
   if ((fraction >= 1 && (fillFrac >= 0.999 || opts.forceClose)) ||
       pos.tokens <= pos.initialTokens * 0.0001) {
     var totalPnl = pos.realizedUsd;
@@ -7366,6 +7386,7 @@ function botSell(pos, fraction, action, reason, opts){
     if (BOT.worst == null || totalPnl < BOT.worst) BOT.worst = totalPnl;
     BOT.cooldown[pos.mint] = Date.now();
     BOT.positions = BOT.positions.filter(function(x){ return x !== pos; });
+    gameScoreClose(totalPnl, action, pos);
   }
   saveBot();
   return { filled: true, pnl: pnl, proceeds: proceeds, fillFrac: fillFrac };
@@ -7407,7 +7428,7 @@ function botEntry(t, score, manual, opts){
     dex: t.dex || '', lastM5: t.m5,
     entryPrice: effPrice, rawEntryPrice: t.price,
     tokens: invested / effPrice, initialTokens: invested / effPrice,
-    costUsd: entryUsd, banked: false, peakValue: entryUsd, exitFails: 0,
+    costUsd: entryUsd, banked: false, peakValue: entryUsd, peakMult: 1, exitFails: 0,
     entryLiq: t.liq || 0, lastLiq: t.liq || 0, misses: 0,
     lastPrice: t.price, sanePrice: t.price, glitchCount: 0, lastGlitch: null,
     lastSeen: t.seen || Date.now(), realizedUsd: 0
@@ -7615,6 +7636,7 @@ function botTickBook(){
     if (pos.peakValue > Math.max(value, costLeft) * 20) pos.peakValue = value; // pre-fix glitch peak
     if (value > pos.peakValue) pos.peakValue = value;
     var costLeft = pos.costUsd * (pos.tokens / pos.initialTokens);
+    if (costLeft > 0) pos.peakMult = Math.max(pos.peakMult || 1, value / costLeft);
     var pnlNow = value - costLeft + (pos.realizedUsd || 0);
     // Liquidity actually pulled = rug, not a wick: exit now, no confirmation.
     if (t && t.liq != null && pos.entryLiq > 0 &&
@@ -7988,6 +8010,13 @@ function renderGame(){
   var rankTxt = 'Level ' + lv.n + ' · ' + lv.name;
   $('gameLevel').textContent = rankTxt + ' · ' + lv.xp + ' XP · ' + lv.nextTxt;
   $('levelFill').style.width = lv.pct.toFixed(0) + '%';
+  var grw = gameEnsureRewards(), grp = rewardProgress(grw);
+  var grt = $('gameRewardTxt');
+  if (grt) grt.textContent = '🏆 ' + grw.points + ' reward pts' +
+    (grw.tier > 0 ? ' · ' + AI_REWARD_TIERS[grw.tier - 1].name : '') +
+    (grp.next ? ' · ' + grp.toGo + ' pts to ' + grp.next.name : ' · MAX TIER') +
+    (grw.streak >= 3 ? ' · 🔥 ' + grw.streak + '-win streak' : '');
+  var grf = $('gameRewardFill'); if (grf) grf.style.width = grp.pct.toFixed(0) + '%';
   var hb = $('hdrBank'); if (hb) hb.textContent = fmtUsd(equity);
   var gbb = $('gameBarBank'); if (gbb) gbb.textContent = fmtUsd(equity) + ' paper';
   var ps = $('portalStats');
@@ -9100,19 +9129,79 @@ function aiSaveBot(){
   aiSave(); aiFillForm(null); renderAi();
   toast(name + ' saved to your catalog (v1). Hit Beta test to run it on paper — it can never touch real cash.', 9000);
 }
-/* ---------- Rewards: bots earn paper bonuses for trading well ----------
-   Points only ever come from CLOSED, logged outcomes: +10 per winning
-   close, +2 per bank-half that locked profit in, −4 per losing close
-   (floored at 0). Crossing a rung pays a paper bonus straight into
-   that bot's own cash, once per rung, and stamps a badge + log line.
-   A rewarded bot literally trades with a bigger bankroll — earned,
-   never given. Legend (750) is the test-run graduation flag. */
+/* ---------- Hungry rewards (v39): HARD, win-shaped, never hopeless ----
+   Cory's design: the ladder must be difficult for bots AND humans, so
+   the points pay for HUNTING — letting winners run to real multiples —
+   not for farming the small safe path. Points only ever come from
+   CLOSED, logged outcomes (integrity rule, absolute); peak milestones
+   are read from the closed position's own logged peak multiple, never
+   from live marks. The table (shared by AI Beta bots and The Game):
+     bank-half that locked profit in ......... +1 pt (was +2: safe-path
+                                               farming barely pays now)
+     winning close ........................... +8 base
+       + realized size: +8 per full 1x of profit multiple (realized
+         P&L ÷ entry cost), capped at +32 (4x and up)
+       + peak milestones (winning closes only, cumulative): the trade
+         PEAKED at 2x → +6 · 5x → +20 total · 10x → +50 total
+       × streak multiplier on the whole close: win streak 3–4 → ×1.5,
+         5+ → ×2 (rounded)
+     losing close ............................ −4 pts (floored at 0),
+                                               streak resets — losing
+                                               stings, never buries, so
+                                               nobody goes safe to hide
+   Tiers are ~3x the old points (HARD) with 3x the old cash bonuses:
+   crossing a rung pays the paper bonus into the book's own cash, once
+   per rung, and stamps a badge + log line. A rewarded book literally
+   trades with a bigger bankroll — earned, never given. Legend is the
+   test-run graduation flag. Balance (derived, see v39 notes): a safe
+   bank-farmer earns ~45 pts / 20 closes; a hunter at the SAME win rate
+   earns ~140–200 — the ladder only moves for runners. */
 var AI_REWARD_TIERS = [
-  { pts: 50,  name: 'Earner',     bonus: 5 },
-  { pts: 150, name: 'Hot Hand',   bonus: 10 },
-  { pts: 350, name: 'Star Runner', bonus: 25 },
-  { pts: 750, name: 'Legend',     bonus: 50 }
+  { pts: 150,  name: 'Earner',     bonus: 15 },
+  { pts: 450,  name: 'Hot Hand',   bonus: 30 },
+  { pts: 1000, name: 'Star Runner', bonus: 75 },
+  { pts: 2000, name: 'Legend',     bonus: 150 }
 ];
+function rewardMilestonePts(peakMult){
+  if (peakMult >= 10) return 50;
+  if (peakMult >= 5) return 20;
+  if (peakMult >= 2) return 6;
+  return 0;
+}
+function rewardStreakMult(streakAfter){
+  return streakAfter >= 5 ? 2 : streakAfter >= 3 ? 1.5 : 1;
+}
+/* Scores one closed outcome into a rewards record r ({points, tier,
+   bonuses, streak}) and returns { pts, note } for the log line. posPnl
+   null = a bank-half event (+1). Wins need the position for its entry
+   cost + logged peak multiple. */
+function rewardScore(r, posPnl, pos){
+  if (posPnl == null) { r.points += 1; return { pts: 1, note: '+1 pt · bank-half locked profit in' }; }
+  if (posPnl > 0) {
+    var cost = pos && pos.costUsd > 0 ? pos.costUsd : 0;
+    var profitMult = cost > 0 ? posPnl / cost : 0;
+    var scale = Math.min(32, 8 * Math.floor(Math.max(0, profitMult)));
+    var peakMult = pos ? (pos.peakMult || (pos.peakValue && cost > 0 ? pos.peakValue / cost : 1)) : 1;
+    var mile = rewardMilestonePts(peakMult);
+    var streakAfter = (r.streak || 0) + 1;
+    var mult = rewardStreakMult(streakAfter);
+    var pts = Math.round((8 + scale + mile) * mult);
+    r.points += pts; r.streak = streakAfter;
+    return { pts: pts, note: '+' + pts + ' pts · win close: 8 base' +
+      (scale ? ' + ' + scale + ' size (' + profitMult.toFixed(1) + 'x profit)' : '') +
+      (mile ? ' + ' + mile + ' peak milestone (' + peakMult.toFixed(1) + 'x peak)' : '') +
+      (mult > 1 ? ' × ' + mult + ' streak (' + streakAfter + ' wins running)' : '') };
+  }
+  r.points = Math.max(0, r.points - 4); r.streak = 0;
+  return { pts: -4, note: '−4 pts · losing close, streak reset' };
+}
+function rewardProgress(r){
+  var prev = r.tier > 0 ? AI_REWARD_TIERS[r.tier - 1].pts : 0;
+  if (r.tier >= AI_REWARD_TIERS.length) return { pct: 100, next: null, toGo: 0 };
+  var next = AI_REWARD_TIERS[r.tier];
+  return { pct: Math.max(0, Math.min(100, (r.points - prev) / (next.pts - prev) * 100)),
+    next: next, toGo: Math.max(0, next.pts - r.points) };
+}
 function aiEnsureRewards(bot){
   if (!bot.rewards || typeof bot.rewards !== 'object') bot.rewards = { points: 0, tier: 0, bonuses: 0, streak: 0 };
   ['points','tier','bonuses','streak'].forEach(function(k){
@@ -9136,12 +9225,55 @@ function aiRewardCheck(bot, silent){
   }
   return paid;
 }
-function aiScoreClose(bot, posPnl, action){
+function aiScoreClose(bot, posPnl, action, pos){
   var r = aiEnsureRewards(bot);
-  if (action === 'BANK HALF') { r.points += 2; return; }
+  if (action === 'BANK HALF') {
+    var bankRes = rewardScore(r, null, pos);
+    if (pos) aiLog(bot, '🏆 PTS', pos.symbol, pos.mint, 0, null, bankRes.note + ' · ' + r.points + ' pts total');
+    return;
+  }
   if (posPnl == null) return;
-  if (posPnl > 0) { r.points += 10; r.streak++; }
-  else { r.points = Math.max(0, r.points - 4); r.streak = 0; }
+  var res = rewardScore(r, posPnl, pos);
+  if (pos) aiLog(bot, '🏆 PTS', pos.symbol, pos.mint, 0, null, res.note + ' · ' + r.points + ' pts total');
+}
+/* ---------- The same hungry ladder for the human (The Game) ----------
+   The player's own BOT book scores under the identical v39 table, so
+   the game teaches the same lesson the bots are graded on: points pay
+   for banking half, letting winners run to the milestones and cutting
+   losers — farming tiny safe wins barely moves the ladder. Tier
+   crossings pay the same paper bonuses into the player's cash. */
+function gameEnsureRewards(){
+  if (!BOT.rewards || typeof BOT.rewards !== 'object') BOT.rewards = { points: 0, tier: 0, bonuses: 0, streak: 0 };
+  ['points','tier','bonuses','streak'].forEach(function(k){
+    if (typeof BOT.rewards[k] !== 'number' || !isFinite(BOT.rewards[k])) BOT.rewards[k] = 0;
+  });
+  return BOT.rewards;
+}
+function gameRewardCheck(pos){
+  var r = gameEnsureRewards(), paid = [];
+  while (r.tier < AI_REWARD_TIERS.length && r.points >= AI_REWARD_TIERS[r.tier].pts) {
+    var t = AI_REWARD_TIERS[r.tier];
+    r.tier++; r.bonuses += t.bonus; BOT.cash += t.bonus;
+    botLog('🏆 REWARD', pos || { symbol: 'YOU', mint: '' }, t.bonus, null,
+      'you earned the ' + t.name + ' reward at ' + r.points + ' pts — +' + fmtUsd(t.bonus) +
+      ' paper bonus paid into your cash' + (t.name === 'Legend' ? ' · GRADUATED: your paper record earned the real-money conversation (the call is still always yours)' : ''), false, '');
+    paid.push(t);
+  }
+  if (paid.length) toast('🏆 You earned a reward: ' + paid.map(function(t){ return t.name + ' (+' + fmtUsd(t.bonus) + ' paper)'; }).join(' · ') + ' — paid into your paper cash. Hunting pays here.', 9000);
+  return paid;
+}
+function gameScoreClose(posPnl, action, pos){
+  var r = gameEnsureRewards();
+  if (action === 'BANK HALF') {
+    var bankRes = rewardScore(r, null, pos);
+    botLog('🏆 PTS', pos, 0, null, bankRes.note + ' · ' + r.points + ' pts total', false, '');
+    gameRewardCheck(pos);
+    return;
+  }
+  if (posPnl == null) return;
+  var res = rewardScore(r, posPnl, pos);
+  botLog('🏆 PTS', pos, 0, null, res.note + ' · ' + r.points + ' pts total', false, '');
+  gameRewardCheck(pos);
 }
 /* ---------- Inheritance + brain-swap: learn from a transcript ----------
    inheritSources() lists every brain that can teach: each custom
@@ -9426,6 +9558,27 @@ function renderAiCatalog(){
   var running = AI.bots.filter(function(b){ return b.running; }).length;
   if (ps) ps.textContent = AI.bots.length + ' saved bot' + (AI.bots.length === 1 ? '' : 's') +
     ' · ' + running + ' beta testing on paper · catalog, stats + version compare inside.';
+  if (AI.bots.length > 1) {
+    var lb = el('div', 'ai-leaderboard');
+    lb.appendChild(el('h3', '', '🏆 Bot leaderboard — reward points'));
+    var ol = el('ol');
+    AI.bots.slice().sort(function(a, b){
+      return aiEnsureRewards(b).points - aiEnsureRewards(a).points;
+    }).forEach(function(b){
+      var brw = aiEnsureRewards(b);
+      var li = el('li');
+      li.appendChild(el('b', '', b.name));
+      li.appendChild(document.createTextNode(' · '));
+      li.appendChild(el('span', 'num', brw.points + ' pts'));
+      li.appendChild(document.createTextNode(brw.tier > 0
+        ? ' · 🏆 ' + AI_REWARD_TIERS[brw.tier - 1].name
+        : ' · ' + Math.max(0, AI_REWARD_TIERS[0].pts - brw.points) + ' pts to ' + AI_REWARD_TIERS[0].name));
+      if (brw.streak >= 3) li.appendChild(document.createTextNode(' · 🔥 ' + brw.streak + '-win streak'));
+      ol.appendChild(li);
+    });
+    lb.appendChild(ol);
+    box.appendChild(lb);
+  }
   AI.bots.forEach(function(bot){
     var card = el('article', 'ai-bot-card' + (bot.running ? ' running' : ''));
     var head = el('div', 'ai-bot-head');
@@ -9453,6 +9606,20 @@ function renderAiCatalog(){
     stats.appendChild(aiStat('🏆 Reward pts', String(rw.points) + (rw.tier < AI_REWARD_TIERS.length ? ' · next ' + AI_REWARD_TIERS[rw.tier].pts : ' · MAX')));
     stats.appendChild(aiStat('🏆 Bonuses earned', fmtUsd(rw.bonuses)));
     card.appendChild(stats);
+    var rp = rewardProgress(rw);
+    var rpBox = el('div', 'reward-progress');
+    var rpLabel = el('div', 'rp-label');
+    rpLabel.appendChild(el('span', '', rw.tier > 0 ? '🏆 ' + AI_REWARD_TIERS[rw.tier - 1].name : 'No tier yet — the ladder is hard on purpose'));
+    if (rp.next) rpLabel.appendChild(el('b', '', rp.toGo + ' pts to ' + rp.next.name));
+    else rpLabel.appendChild(el('b', '', 'MAX TIER'));
+    if (rw.streak >= 3) rpLabel.appendChild(el('span', 'rp-streak', '🔥 ' + rw.streak + '-win streak'));
+    rpBox.appendChild(rpLabel);
+    var rpTrack = el('div', 'reward-track');
+    var rpFill = el('span', 'reward-fill');
+    rpFill.style.width = rp.pct.toFixed(0) + '%';
+    rpTrack.appendChild(rpFill);
+    rpBox.appendChild(rpTrack);
+    card.appendChild(rpBox);
     if (bot.positions.length) {
       card.appendChild(el('p', 'ai-bot-sub', 'Open paper: ' + bot.positions.map(function(pos){
         return pos.symbol + ' ' + fmtUsd(botNetValue(pos, pos.lastPrice, { cfg: bot.cfg }));
@@ -9578,7 +9745,7 @@ function aiSell(bot, pos, fraction, action, reason, opts){
     reason + ' · sold ' + Math.round(fraction * fillFrac * 100) + '% for ' + fmtUsd(proceeds) +
     ' paper (' + fmtSignedUsd(pnl) + ') · ' + botFillBreakdown('sell', q, quote, effPrice));
   if (opts.forceClose) pos.tokens = 0;
-  if (action === 'BANK HALF') aiScoreClose(bot, null, action);
+  if (action === 'BANK HALF') aiScoreClose(bot, null, action, pos);
   if ((fraction >= 1 && (fillFrac >= 0.999 || opts.forceClose)) ||
       pos.tokens <= pos.initialTokens * 0.0001) {
     bot.closed++;
@@ -9587,7 +9754,7 @@ function aiSell(bot, pos, fraction, action, reason, opts){
     if (ver) { ver.stats.closed++; if (pos.realizedUsd > 0) ver.stats.wins++; ver.stats.pnl += pos.realizedUsd; }
     bot.cooldown[pos.mint] = Date.now();
     bot.positions = bot.positions.filter(function(x){ return x !== pos; });
-    aiScoreClose(bot, pos.realizedUsd, action);
+    aiScoreClose(bot, pos.realizedUsd, action, pos);
     aiRewardCheck(bot);
   }
   aiSave();
@@ -9617,7 +9784,7 @@ function aiEntry(bot, t){
   var pos = { mint: t.mint, symbol: t.symbol, name: t.name || '', entryTs: Date.now(),
     owner: 'ai-beta', dex: t.dex || '', lastM5: t.m5, entryPrice: effPrice,
     rawEntryPrice: t.price, tokens: invested / effPrice, initialTokens: invested / effPrice,
-    costUsd: entryUsd, banked: false, peakValue: entryUsd, exitFails: 0,
+    costUsd: entryUsd, banked: false, peakValue: entryUsd, peakMult: 1, exitFails: 0,
     entryLiq: t.liq || 0, lastLiq: t.liq || 0, misses: 0, lastPrice: t.price,
     sanePrice: t.price, glitchCount: 0, lastGlitch: null, lastSeen: t.seen || Date.now(),
     realizedUsd: 0 };
@@ -9673,6 +9840,7 @@ function aiTickBot(bot){
     var costLeft = pos.costUsd * (pos.tokens / pos.initialTokens);
     var pnlNow = value - costLeft + (pos.realizedUsd || 0);
     if (value > pos.peakValue) pos.peakValue = value;
+    if (costLeft > 0) pos.peakMult = Math.max(pos.peakMult || 1, value / costLeft);
     var heldMin = (now - pos.entryTs) / 60000;
     if (t && t.liq != null && pos.entryLiq > 0 && t.liq <= pos.entryLiq * (1 - cfg.rugDropPct / 100)) {
       aiSell(bot, pos, 1, 'RUG EXIT', 'liquidity pulled ' + fmtUsd(pos.entryLiq) + ' → ' + fmtUsd(t.liq),
