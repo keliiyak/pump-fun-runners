@@ -1019,6 +1019,12 @@ body.wallet-live .pod-actions .buy.real-sell{background:rgba(240,138,138,.16);co
 .ai-chips .btn{min-height:44px}
 .ai-summary{margin-top:12px;padding:12px 14px;border-radius:13px;background:var(--tifbg);border:1px solid rgba(92,225,216,.45);font-size:14px;line-height:1.6;color:#c9f5f1}
 .ai-summary.bad{background:rgba(240,138,138,.1);border-color:rgba(240,138,138,.55);color:#ffd9d9}
+.bot-log-notice{margin-bottom:14px}
+.bot-log-ack{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:11px 12px;border-radius:12px;background:rgba(230,255,0,.08);border:1px solid rgba(230,255,0,.4)}
+.bot-log-ack span{flex:1 1 240px;font-size:13px;line-height:1.5;color:var(--muted)}
+.bot-log-ack span b{color:var(--text)}
+.owner-harvest{margin-top:14px;padding:13px 14px;border-radius:14px;border:1px solid rgba(230,255,0,.5);background:rgba(230,255,0,.06)}
+.owner-harvest h3{margin-top:0}
 .adv-details{margin-top:12px}
 .adv-details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--muted);font-size:13.5px}
 .ai-actions .btn{min-height:50px;flex:1 1 200px}
@@ -2029,6 +2035,11 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <span class="set-main"><span class="set-name">Security <span class="new-badge">NEW</span></span><span class="set-sub">App Lock — an optional PIN + fingerprint lock for the app and the Secure Area. Off unless you turn it on.</span></span>
       <span class="set-chev" aria-hidden="true">›</span>
     </button>
+    <button class="set-row" type="button" data-settings-view="logs">
+      <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg></span>
+      <span class="set-main"><span class="set-name">Bot log sharing <span class="new-badge">BETA</span></span><span class="set-sub">On by default during this short beta. Bot paper trades + rules only — nothing personal, no wallet or real-money information.</span></span>
+      <span class="set-chev" aria-hidden="true">›</span>
+    </button>
     <button class="set-row" type="button" data-settings-action="ai">
       <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M8 4h8"/><circle cx="9.5" cy="13.5" r="1" fill="currentColor"/><circle cx="14.5" cy="13.5" r="1" fill="currentColor"/></svg></span>
       <span class="set-main"><span class="set-name">AI Beta <span class="new-badge">BETA</span></span><span class="set-sub">Its own area — create your own AI bot, beta test it paper-only, tune + version it. Sleepy Autopilot + Risk Runner live there too.</span></span>
@@ -2212,6 +2223,14 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <div class="lock-row"><span><b>Unlock with fingerprint / face</b><br><span id="appLockBioSub">Offered first on the lock screen when your phone has it set up. The PIN always works as the fallback.</span></span><input type="checkbox" id="appLockBioToggle" aria-label="Unlock with fingerprint or face"></div>
       <p style="margin-top:8px">The PIN itself is <b>never stored</b> — Android keeps only a salted scramble of it on this phone. Pick one you'll remember: if it's forgotten, the only way back in is reinstalling the app.</p>
     </div>
+  </div>
+  <div class="drawer-view" id="settingsBotLogsView" hidden>
+    <button class="drawer-back" type="button" data-settings-view="home">← Settings</button>
+    <h3>Bot log sharing</h3>
+    <p>For this short beta test — <b>a few days to about a week</b>, with a small group — the only information involved is about the <b>bots</b>: their <b>paper trades</b> and the <b>rules they ran under</b>. That is all. It is used so the actual AI bot can be built correctly.</p>
+    <p><b>Nothing personal. No wallet information. No real-money information.</b> The bots are paper only.</p>
+    <div class="lock-row"><span><b>Share bot logs</b><br>On by default during the beta. Turn it off and no bot log leaves this device; the logs still stay saved locally in the app for your own bots.</span><input type="checkbox" id="botLogSharingToggle" aria-label="Share bot logs" checked></div>
+    <p id="botLogSharingNote" role="status" style="margin-top:8px">Log sharing is on.</p>
   </div>
 </aside>
 
@@ -2628,6 +2647,21 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <button class="btn btn-quiet btn-sm" type="button" data-enter-game style="margin-left:auto">← The Game</button>
   </div>
 
+  <section class="ai-beta bot-log-notice" id="botLogNotice" aria-label="Bot log collection notice">
+    <div class="game-head">
+      <h2>Bot logs — <b>what's collected</b></h2>
+      <span class="beta-badge">SHORT BETA TEST</span>
+      <span class="paper-badge">BOTS ONLY · PAPER ONLY</span>
+    </div>
+    <p>We're grabbing <b>bot logs</b> right now so the actual AI bot can be built correctly. This is a <b>short test run with a small group — a few days to about a week</b>, not a permanent data grab.</p>
+    <p><b>The only information is about the bots</b>: their <b>paper trades</b> and the <b>rules they ran under</b>. Nothing personal. No wallet information. No real-money information — everything in AI Beta is paper only.</p>
+    <p id="botLogSharingStatus" role="status">Log sharing is ON for this beta. You can turn it off any time in Settings → Bot log sharing; off means no bot log leaves this device.</p>
+    <div class="bot-log-ack" id="botLogAck">
+      <span><b>First-open note:</b> tap “Got it” once and this acknowledgement will not nag you again. The plain notice above stays here so the deal is always in the open.</span>
+      <button class="btn btn-acid btn-sm" type="button" id="botLogAckBtn">Got it</button>
+    </div>
+  </section>
+
   <section class="ai-beta" id="aiBuilderCard" aria-label="Create your own AI bot">
     <div class="game-head">
       <h2>Create your own <b>AI bot</b></h2>
@@ -2703,7 +2737,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <div id="aiCompare"></div>
 
     <h3>Learn, swap the brain, get rewarded — the improvement loop</h3>
-    <p>When a bot has done its learning, don't throw it away. <b>Grab its full data-log transcript</b> below — settings it ran, every trade, and a flaw breakdown counted from its own exits — then use that transcript two ways: <b>(1) birth a brand-new bot</b> that inherits the lessons and starts patched against the parent's flaws, or <b>(2) brain-swap the SAME bot</b>: same name, same catalog slot, same paper book and lifetime record — the old brain (its settings + what it understands) is swapped out for the new improved brain as its next version, so it can improve and improve and improve. And bots that actually trade well <b>earn rewards</b> for it — see the ladder under the panel.</p>
+    <p>When a bot has done its learning, don't throw it away. <b>Grab its full data-log transcript</b> below — settings it ran, every trade, and a flaw breakdown counted from its own exits — then use that transcript two ways: <b>(1) birth a brand-new bot</b> that inherits the lessons and starts patched against the parent's flaws, or <b>(2) brain-swap the SAME bot</b>: same name, same catalog slot, and the <b>same log keeps going</b> — while its books reset in that same press (positions cleared, cash back to its starting bank, run stats + reward progress zeroed), so the new brain starts clean and can be judged on its own trades. The old brain (its settings + what it understands) is swapped out for the new improved brain as its next version, so it can improve and improve and improve. And bots that actually trade well <b>earn rewards</b> for it — see the ladder under the panel.</p>
     <div class="inherit-panel" id="inheritPanel" aria-label="Grab a bot transcript — create a new bot from it, or brain-swap the same bot">
       <h4>🧬 Grab the transcript — then choose: new bot, or same bot / new brain</h4>
       <p style="font-size:13px;color:var(--muted);line-height:1.6">The transcript is the bot's whole memory in one grabbable block. The new brain — child or swapped-in — reads it, names the parent's flaws (rugs, vertical chases, stalls, peaks given back), and patches exactly those before it trades again. The parent is never deleted or changed by grabbing its log.</p>
@@ -2727,7 +2761,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
         <button class="btn btn-acid" type="button" id="inheritCreateBtn">🧬 Create NEW bot from this transcript</button>
         <button class="btn btn-acid" type="button" id="inheritSwapBtn">🧠 Brain-swap the SAME bot — new brain in</button>
       </div>
-      <p style="font-size:12.5px;color:var(--dim);line-height:1.55;margin-top:9px" id="inheritSwapNote">Brain-swap keeps the same bot — name, book, cash, positions and lifetime stats stay; only its brain (settings + understanding) is replaced, saved as its next version so Compare shows old brain vs new brain. It only works on your own catalog bots — the built-in books (Game / Autopilot / Risk Runner) can be parents for a new bot, but they can't be swapped.</p>
+      <p style="font-size:12.5px;color:var(--dim);line-height:1.55;margin-top:9px" id="inheritSwapNote">Brain-swap keeps the same bot and the same log — name and catalog slot stay, and a BRAIN SWAP entry marks the change in that continuing log. The books reset as part of that one press: open positions are cleared, cash returns to the starting bank, and run stats + reward progress start at zero. Only its brain (settings + understanding) is replaced, saved as its next version so Compare shows old brain vs new brain. It only works on your own catalog bots — the built-in books (Game / Autopilot / Risk Runner) can be parents for a new bot, but they can't be swapped.</p>
       <details>
         <summary>Or paste a transcript in — birth a bot from any saved log</summary>
         <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:6px 0 9px">Copied a transcript earlier, or got one from another bot? Paste it here and Sleepy builds a fresh bot from it: it reads the settings + lessons out of the text, applies the same flaw fixes, and writes the transcript's lessons into the new bot's instructions so it starts out knowing them.</p>
@@ -2748,18 +2782,19 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <span>Bonuses are paper money paid into that bot's own book, so a rewarded bot trades with a bigger bankroll — exactly why the reward has to be earned on closed, logged trades only. No points for open positions, no points for luck that hasn't closed yet.</span>
     </div>
   </section>
-<section class="ai-beta" id="actualAiCard" aria-label="Create your actual AI — coming soon">
+<section class="ai-beta" id="actualAiCard" aria-label="Coming soon — the actual AI bot">
     <div class="game-head">
-      <h2>Create your <b>actual AI</b></h2>
+      <h2>Coming soon — the <b>actual AI bot</b></h2>
       <span class="beta-badge">COMING SOON</span>
       <span class="paper-badge">BUILT FROM PROVEN LOGS ONLY</span>
     </div>
-    <p>The actual AI is not another settings page — it is a brain built from a beta bot's <b>own proven log</b>: every entry, every bank-half, every exit, and exactly what the rules did about it. The first logs come from the creators' own bots; after that, every beta bot anyone runs adds its log to the pile, and the best logs become actual AIs.</p>
-    <p>Until a log proves itself — <b>20+ closed trades</b> — there is no actual AI to switch on, so this stays <b>coming soon on purpose</b>. No fake signup, no switch that pretends to work. When a log earns it, this is where your actual AI gets created from it.</p>
+    <p>We're grabbing <b>bot logs</b> right now to make it actually run true. Logs are the only thing collected — bot paper trades and the rules they ran under, nothing personal, no wallet or real-money information — during this <b>short, small test run</b>.</p>
+    <p>This section is where the real bot will switch on <b>once a log proves itself</b> — <b>20+ closed trades</b>. Until then it stays coming soon on purpose: no fake signup, no switch that pretends to work. The first logs come from the creators' own bots; after that, every beta bot anyone runs adds its log to the pile, and the best logs become actual AIs.</p>
     <div class="ai-actions">
       <button class="btn btn-tif" type="button" id="actualAiLogBtn">See the log your actual AI will be built from</button>
     </div>
     <p id="actualAiStatus" role="status" style="margin-top:10px">Your beta bots above are already writing those logs — every paper trade they close is a page of it.</p>
+    <div id="ownerHarvestMount"></div>
     <div class="area-back-row">
       <button class="btn btn-quiet" type="button" data-ai-top>↑ Back to AI Beta top</button>
       <button class="btn btn-tif" type="button" data-back-home>← Back to Runners</button>
@@ -3124,7 +3159,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '40.0';
+var APP_VERSION = '41.0';
 /* The version actually running, as Android reports it. In the APK
    the native bridge always wins — even if a future page stamp is
    ever missed, the checker can never nag a build that is already
@@ -9147,6 +9182,221 @@ function gameScoreClose(posPnl, action, pos){
   botLog('🏆 PTS', pos, 0, null, res.note + ' · ' + r.points + ' pts total', false, '');
   gameRewardCheck(pos);
 }
+/* ---------- v41: bot-log disclosure, sharing opt-out, owner harvest ----------
+   Plain deal, in the open: for this short beta (a few days to about
+   a week, small group) the only information involved is about the
+   BOTS — their paper trades and the rules they ran under — so the
+   actual AI bot can be built correctly. Nothing personal, no wallet
+   or real-money information (paper only). Log sharing defaults ON
+   for the beta; Settings → Bot log sharing turns it off, and off
+   means no bot log leaves the device. There is no upload endpoint in
+   this build: logs live locally, transcripts are user-grabbed, and
+   canSendBotLog() is the gate any future send path must check.
+   The combined Harvest-all-logs file is OWNER-ONLY: it is not in
+   the static UI at all. It renders only inside the owner's App-Lock
+   context (native app, App Lock enabled, session unlocked) and
+   buildBotLogHarvest() re-checks that gate at call time. */
+var BOT_LOG_SHARING_KEY = 'pumplite.botlogsharing.v1';
+var BOT_LOG_ACK_KEY = 'pumplite.botlogack.v41';
+function botLogSharingOn(){
+  try { return localStorage.getItem(BOT_LOG_SHARING_KEY) !== '0'; } catch (e) { return true; }
+}
+function setBotLogSharing(on){
+  try { localStorage.setItem(BOT_LOG_SHARING_KEY, on ? '1' : '0'); } catch (e) {}
+  renderBotLogDisclosure();
+  return botLogSharingOn();
+}
+function botLogAcknowledged(){
+  try { return localStorage.getItem(BOT_LOG_ACK_KEY) === '1'; } catch (e) { return false; }
+}
+function canSendBotLog(){ return botLogSharingOn(); }
+function renderBotLogDisclosure(){
+  var on = botLogSharingOn();
+  var tog = $('botLogSharingToggle'); if (tog) tog.checked = on;
+  var note = $('botLogSharingNote');
+  if (note) note.textContent = on
+    ? 'Log sharing is ON for this beta — bot paper trades + rules only, and only while you leave it on.'
+    : 'Log sharing is OFF — no bot log leaves this device. Your bots’ logs still stay saved locally in the app.';
+  var st = $('botLogSharingStatus');
+  if (st) st.textContent = on
+    ? 'Log sharing is ON for this beta. You can turn it off any time in Settings → Bot log sharing; off means no bot log leaves this device.'
+    : 'Log sharing is OFF — no bot log leaves this device. Your bots’ logs stay saved locally in the app. Turn it back on in Settings → Bot log sharing any time.';
+  var ack = $('botLogAck'); if (ack) ack.hidden = botLogAcknowledged();
+}
+function wireBotLogDisclosure(){
+  renderBotLogDisclosure();
+  var ackBtn = $('botLogAckBtn');
+  if (ackBtn) ackBtn.addEventListener('click', function(){
+    try { localStorage.setItem(BOT_LOG_ACK_KEY, '1'); } catch (e) {}
+    renderBotLogDisclosure();
+  });
+  var tog = $('botLogSharingToggle');
+  if (tog) tog.addEventListener('change', function(){
+    var on = setBotLogSharing(!!tog.checked);
+    toast(on ? 'Bot log sharing ON — bot paper trades + rules only, for this short beta.' : 'Bot log sharing OFF — no bot log leaves this device.', 8000);
+  });
+}
+function harvestOwnerUnlocked(){
+  var b = (typeof appLockBridge === 'function') ? appLockBridge() : null;
+  if (!b) return false;
+  try {
+    if (typeof b.appLockHasPin === 'function' && !b.appLockHasPin()) return false;
+    return !!b.appLockEnabled() && !!b.sessionUnlocked();
+  } catch (e) { return false; }
+}
+function renderOwnerHarvest(){
+  var mount = $('ownerHarvestMount'); if (!mount) return false;
+  mount.innerHTML = '';
+  if (!harvestOwnerUnlocked()) return false;
+  var wrap = el('div', 'owner-harvest');
+  wrap.appendChild(el('h3', '', 'Owner only — harvest every bot log'));
+  wrap.appendChild(el('p', '', botLogSharingOn()
+    ? 'One file: every bot and every version on this device — full rules, every log entry, points/rewards and brain-change markers, ranked up top so the winner is obvious. Log sharing is ON, so this is the file that gets shared to build the actual AI.'
+    : 'One file: every bot and every version on this device — full rules, every log entry, points/rewards and brain-change markers, ranked up top so the winner is obvious. Log sharing is OFF, so this harvest stays local for your own use — no log leaves this device.'));
+  var btn = el('button', 'btn btn-acid', 'Harvest all logs — one file');
+  btn.type = 'button'; btn.id = 'harvestAllLogsBtn';
+  btn.addEventListener('click', downloadBotLogHarvest);
+  wrap.appendChild(btn);
+  mount.appendChild(wrap);
+  return true;
+}
+function harvestCfgLines(cfg){
+  cfg = Object.assign(aiDefaults(), cfg || {});
+  var lines = aiDescribe(cfg);
+  ['style','entry','bankroll','maxOpen','minLiq','minVol','m5Min','m5Max','maxAgeMin',
+   'maxDevBuySol','bankAtPct','stopPct','trailPct','maxHoldMin','slipPct','prioritySol',
+   'sellTaxPct','rugDropPct','filtersText','exitText','instructions'].forEach(function(k){
+    lines.push('  ' + k + ': ' + (cfg[k] === '' || cfg[k] == null ? '—' : String(cfg[k])));
+  });
+  return lines;
+}
+function harvestLogLines(log){
+  var out = [];
+  (log || []).slice().reverse().forEach(function(l){
+    if (!l) return;
+    out.push('  [' + new Date(l.ts).toLocaleString('en-US') + '] ' + l.action + ' ' + (l.symbol || '') +
+      (l.mint ? ' · ' + l.mint : '') + (l.usd ? ' ' + fmtUsd(l.usd) : '') +
+      (typeof l.pnl === 'number' ? ' · P&L ' + fmtSignedUsd(l.pnl) : '') + ' — ' + (l.reason || ''));
+  });
+  if (!out.length) out.push('  (no log entries yet)');
+  return out;
+}
+function harvestVersionSection(bot, ver){
+  var vlog = (bot.log || []).filter(function(l){ return (l.v || 1) === ver.v; });
+  var flaws = flawCounts(vlog);
+  var fx = inheritFixes(Object.assign(aiDefaults(), ver.cfg), flaws, ver.stats.closed || 0, ver.stats.pnl || 0);
+  var lines = [];
+  lines.push('------------------------------------------------------------');
+  lines.push('BOT: ' + bot.name + ' — VERSION v' + ver.v);
+  lines.push('Version saved: ' + new Date(ver.ts).toLocaleString('en-US') + ' — ' + (ver.note || ''));
+  lines.push('Record (this version): ' + (ver.stats.closed || 0) + ' closed · ' + (ver.stats.wins || 0) +
+    ' wins · P&L ' + fmtSignedUsd(ver.stats.pnl || 0));
+  lines.push('FULL RULE CONFIG (this version):');
+  harvestCfgLines(ver.cfg).forEach(function(l){ lines.push('  ' + l); });
+  lines.push('FLAW BREAKDOWN (counted from this version’s log):');
+  var keys = Object.keys(flaws.counts).sort(function(a, b){ return flaws.counts[b] - flaws.counts[a]; });
+  if (!keys.length) lines.push('  (no log entries yet)');
+  keys.forEach(function(k){
+    lines.push('  ' + k + ': ' + flaws.counts[k] + (flaws.lossByAction[k] ? ' · lost ' + fmtSignedUsd(flaws.lossByAction[k]) + ' paper there' : ''));
+  });
+  lines.push('WHAT THE NEXT BRAIN MUST FIX:');
+  fx.fixes.forEach(function(f){ lines.push('  - ' + f); });
+  lines.push('FULL LOG — v' + ver.v + ' (oldest first, brain-change markers included):');
+  harvestLogLines(vlog).forEach(function(l){ lines.push(l); });
+  return lines;
+}
+function harvestRankRows(){
+  var rows = [];
+  AI.bots.forEach(function(b){
+    var rw = aiEnsureRewards(b);
+    rows.push({ name: b.name + ' v' + b.version + ' (your bot)', closed: b.closed || 0, wins: b.wins || 0,
+      pnl: b.realized || 0, points: rw.points, tier: rw.tier > 0 ? AI_REWARD_TIERS[rw.tier - 1].name : '—' });
+  });
+  if (typeof BOT !== 'undefined' && BOT) {
+    var grw = gameEnsureRewards();
+    rows.push({ name: 'Game paper book / Sleepy Autopilot (built-in)', closed: BOT.closed || 0, wins: BOT.wins || 0,
+      pnl: BOT.realized || 0, points: grw.points, tier: grw.tier > 0 ? AI_REWARD_TIERS[grw.tier - 1].name : '—' });
+  }
+  if (typeof RISK !== 'undefined' && RISK) {
+    rows.push({ name: 'Risk Runner (built-in)', closed: RISK.closed || 0, wins: RISK.wins || 0,
+      pnl: RISK.realized || 0, points: null, tier: '—' });
+  }
+  rows.sort(function(a, b){
+    return (b.pnl - a.pnl) || ((b.closed ? b.wins / b.closed : 0) - (a.closed ? a.wins / a.closed : 0)) || (b.closed - a.closed);
+  });
+  return rows;
+}
+function buildBotLogHarvest(){
+  if (!harvestOwnerUnlocked()) return '';
+  var lines = [];
+  var rows = harvestRankRows();
+  var totalEntries = 0, totalVersions = 0;
+  AI.bots.forEach(function(b){ totalEntries += (b.log || []).length; totalVersions += (b.versions || []).length; });
+  if (typeof BOT !== 'undefined' && BOT) { totalEntries += (BOT.log || []).length; totalVersions += 1; }
+  if (typeof RISK !== 'undefined' && RISK) { totalEntries += (RISK.log || []).length; totalVersions += 1; }
+  lines.push('SLEEPY RUNNERS — MASTER BOT-LOG HARVEST (paper only · owner-only file)');
+  lines.push('Grabbed: ' + new Date().toLocaleString('en-US'));
+  lines.push('Log sharing: ' + (botLogSharingOn() ? 'ON — this is the file that gets shared to build the actual AI.' : 'OFF — produced locally for the owner’s own use; no log leaves this device.'));
+  lines.push('Scope: ' + rows.length + ' bots/books · ' + totalVersions + ' versions · ' + totalEntries + ' log entries retained by the app.');
+  lines.push('');
+  lines.push('RANKING — by net paper P&L, then win rate, then closed trades (winner on top):');
+  if (!rows.length) lines.push('  (no bots yet)');
+  rows.forEach(function(r, i){
+    lines.push('  #' + (i + 1) + ' ' + r.name + ' — ' + r.closed + ' closed · ' +
+      (r.closed ? Math.round(r.wins / r.closed * 100) + '% win rate' : '— win rate') +
+      ' · net P&L ' + fmtSignedUsd(r.pnl) + (r.points == null ? '' : ' · ' + r.points + ' pts · ' + r.tier));
+  });
+  lines.push('');
+  AI.bots.forEach(function(b){
+    var rw = aiEnsureRewards(b);
+    lines.push('============================================================');
+    lines.push('BOT: ' + b.name + ' (id ' + b.id + ') — current v' + b.version);
+    lines.push('Lineage: ' + (b.parentName ? 'learned from ' + b.parentName : 'original') + ' · brain swaps: ' + (b.swaps || 0));
+    lines.push('Current books: cash ' + fmtUsd(b.cash) + ' · open ' + (b.positions || []).length +
+      ' · closed ' + (b.closed || 0) + ' · wins ' + (b.wins || 0) + ' · realized P&L ' + fmtSignedUsd(b.realized || 0));
+    lines.push('Points / rewards: ' + rw.points + ' pts · tier ' + (rw.tier > 0 ? AI_REWARD_TIERS[rw.tier - 1].name : 'none') +
+      ' · bonuses ' + fmtUsd(rw.bonuses) + ' · streak ' + rw.streak);
+    (b.versions || []).forEach(function(ver){ harvestVersionSection(b, ver).forEach(function(l){ lines.push(l); }); });
+  });
+  inheritSources().filter(function(src){ return src.kind !== 'custom'; }).forEach(function(src){
+    var data = inheritSourceData(src);
+    if (!data) return;
+    lines.push('============================================================');
+    lines.push('BOT / BOOK: ' + data.name + ' (built-in)');
+    lines.push('Record: ' + data.closed + ' closed · ' + data.wins + ' wins · P&L ' + fmtSignedUsd(data.pnl) + ' · cash ' + fmtUsd(data.cash));
+    if (src.kind === 'game') {
+      var grw2 = gameEnsureRewards();
+      lines.push('Points / rewards: ' + grw2.points + ' pts · tier ' + (grw2.tier > 0 ? AI_REWARD_TIERS[grw2.tier - 1].name : 'none') + ' · bonuses ' + fmtUsd(grw2.bonuses) + ' · streak ' + grw2.streak);
+    }
+    lines.push(buildTranscript(data).text);
+  });
+  return lines.join('\n');
+}
+function botLogHarvestFilename(d){
+  d = d || new Date();
+  function z(n){ return ('0' + n).slice(-2); }
+  return 'sleepy-runners-bot-logs-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '.txt';
+}
+function downloadTextFile(text, filename){
+  try {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+    return true;
+  } catch (e) { return false; }
+}
+function downloadBotLogHarvest(){
+  if (!harvestOwnerUnlocked()) return false;
+  var text = buildBotLogHarvest();
+  if (!text) return false;
+  var ok = downloadTextFile(text, botLogHarvestFilename());
+  if (ok) toast('Master harvest saved — one file, every bot + version, ranked up top. Owner-only.', 9000);
+  return ok;
+}
+
 /* ---------- Inheritance + brain-swap: learn from a transcript ----------
    inheritSources() lists every brain that can teach: each custom
    catalog bot, your Game paper book (BOT), and Risk Runner (RISK).
@@ -9156,9 +9406,11 @@ function gameScoreClose(posPnl, action, pos){
    English fix lines. Two ways to use it:
    - createChildBot(): a NEW bot, fresh paper book, patched brain,
      lineage recorded, transcript lessons written into instructions.
-   - brainSwap(): the SAME custom bot keeps name / slot / book / cash /
-     positions / lifetime stats; only its brain is replaced by the
-     patched one, saved as its next version (Compare shows the swap). */
+   - brainSwap(): the SAME custom bot keeps name / slot / log; its
+     books reset in that same press (positions cleared, cash back to
+     the starting bank, run stats + reward progress zeroed), and its
+     brain is replaced by the patched one, saved as its next version
+     (Compare shows the swap; earlier version stats stay in versions). */
 var inheritSelId = '';
 function inheritSources(){
   var out = [];
@@ -9358,6 +9610,14 @@ function createChildBot(){
   toast(name + ' created from ' + data.name + '’s transcript — fresh paper book, patched brain, lessons in its instructions. Beta test it and watch whether it repeats the parent’s mistakes.', 10000);
   var cat = $('aiCatalog'); if (cat) cat.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
+function aiResetBotBooks(bot){
+  bot.cash = bot.cfg.bankroll;
+  bot.positions = [];
+  bot.closed = 0; bot.wins = 0; bot.realized = 0;
+  bot.cooldown = {};
+  bot.lastScanAt = 0; bot.lastExitScan = 0;
+  bot.rewards = { points: 0, tier: 0, bonuses: 0, streak: 0 };
+}
 function brainSwap(){
   if (!inheritCache) renderInherit();
   if (!inheritCache || inheritCache.src.kind !== 'custom') {
@@ -9367,20 +9627,24 @@ function brainSwap(){
   var bot = aiBot(inheritCache.src.bot.id);
   if (!bot) { toast('That bot is gone — pick another above.'); renderInherit(); return; }
   var data = inheritSourceData(inheritCache.src), built = buildTranscript(data);
-  var newCfg = inheritPatchedCfg(data, built, 'Brain swapped in from my own transcript — same bot, new brain. Do not repeat the flaws listed here.');
+  var newCfg = inheritPatchedCfg(data, built, 'Brain swapped in from my own transcript — same bot, new brain, fresh books. Do not repeat the flaws listed here.');
   var changed = aiDiffSummary(bot.cfg, newCfg);
+  var oldClosed = bot.closed || 0, oldWins = bot.wins || 0, oldPnl = bot.realized || 0;
   bot.cfg = newCfg;
   bot.version += 1;
   bot.swaps = (bot.swaps || 0) + 1;
   bot.versions.push({ v: bot.version, ts: Date.now(),
-    note: '🧠 BRAIN SWAP #' + bot.swaps + ' — old brain out, transcript-fixed brain in · ' + (changed.length ? changed.join(' · ') : 'no numeric settings changed — understanding updated from its own log'),
+    note: '🧠 BRAIN SWAP #' + bot.swaps + ' — old brain out, transcript-fixed brain in; books reset in the same press (positions cleared, cash restored to the starting bank, run stats + reward progress zeroed) · ' + (changed.length ? changed.join(' · ') : 'no numeric settings changed — understanding updated from its own log'),
     cfg: Object.assign({}, newCfg), stats: { closed: 0, wins: 0, pnl: 0 } });
+  aiResetBotBooks(bot);
   aiLog(bot, '🧠 BRAIN SWAP', bot.name, '', 0, null,
-    'v' + bot.version + ': same bot, new brain learned from its own full transcript — fixes: ' + built.fixes.join(' · ') +
-    ' · Book, cash, positions and lifetime record (' + bot.closed + ' closed, P&L ' + fmtSignedUsd(bot.realized) + ') kept untouched.');
+    'v' + bot.version + ': same bot, same log, new brain learned from its own full transcript — fixes: ' + built.fixes.join(' · ') +
+    ' · Books reset in this same press: positions cleared, cash restored to ' + fmtUsd(bot.cfg.bankroll) +
+    ', run stats + reward progress zeroed. Previous run in this log: ' + oldClosed + ' closed, ' + oldWins +
+    ' wins, P&L ' + fmtSignedUsd(oldPnl) + ' (kept above + in version history).');
   aiCompareId = bot.id;
   aiSave(); renderAi();
-  toast('🧠 ' + bot.name + ' brain-swapped to v' + bot.version + ' — same bot, same book, new improved brain. Compare shows old brain vs new brain. Keep beta testing it and it can swap again and again.', 10000);
+  toast('🧠 ' + bot.name + ' brain-swapped to v' + bot.version + ' — same bot, same log, new brain, fresh books. Compare shows old brain vs new brain. Keep beta testing it and it can swap again and again.', 10000);
   var cmp = $('aiCompare'); if (cmp) cmp.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 function createBotFromPaste(){
@@ -9509,7 +9773,6 @@ function renderAiCatalog(){
     actBtn('📋 Grab log', 'grab');
     actBtn('🧬 New bot from log', 'inherit', 'btn-tif');
     actBtn('🧠 Brain-swap me', 'swap', 'btn-tif');
-    actBtn('Reset book', 'reset');
     actBtn('Delete', 'delete');
     card.appendChild(actions);
     var det = el('details');
@@ -9575,7 +9838,7 @@ function renderAiCompare(){
     }).join(' → ')));
   }
 }
-function renderAi(){ renderAiCatalog(); renderAiCompare(); if (typeof renderInherit === 'function') renderInherit(); }
+function renderAi(){ renderAiCatalog(); renderAiCompare(); if (typeof renderInherit === 'function') renderInherit(); if (typeof renderOwnerHarvest === 'function') renderOwnerHarvest(); }
 /* --- custom bot paper engine (same fill model as the built-ins) --- */
 function aiSell(bot, pos, fraction, action, reason, opts){
   opts = opts || {};
@@ -9765,6 +10028,7 @@ function wireAiBeta(){
       input.setAttribute('aria-label', l.textContent.trim().split('\n')[0]);
   });
   aiLoad();
+  renderBotLogDisclosure();
   aiFillForm(null);
   renderAi();
   ['aiName','aiStyle','aiEntry','aiBankroll','aiMaxOpen','aiMinLiq','aiMinVol','aiM5Min',
@@ -9900,18 +10164,6 @@ function wireAiBeta(){
       } else {
         brainSwap();
       }
-    } else if (act === 'reset') {
-      if (!deleteArmed['reset' + bot.id]) {
-        deleteArmed['reset' + bot.id] = true;
-        b.textContent = 'Tap again to reset';
-        setTimeout(function(){ deleteArmed['reset' + bot.id] = false; renderAiCatalog(); }, 4000);
-        return;
-      }
-      bot.cash = bot.cfg.bankroll; bot.positions = []; bot.closed = 0; bot.wins = 0;
-      bot.realized = 0; bot.cooldown = {};
-      aiLog(bot, 'RESET', bot.name, '', 0, null, 'paper book reset to ' + fmtUsd(bot.cfg.bankroll) + ' — version + settings kept');
-      aiSave(); renderAi();
-      toast(bot.name + ' paper book reset. Version history kept.');
     } else if (act === 'delete') {
       if (!deleteArmed[bot.id]) {
         deleteArmed[bot.id] = true;
@@ -10072,7 +10324,7 @@ window.addEventListener('scroll', function(){ chartRect = null; }, { passive: tr
 var SETTINGS_VIEWS = { home: 'settingsHome', money: 'settingsMoneyView',
   updates: 'settingsUpdatesView', performance: 'settingsPerformanceView',
   trading: 'settingsTradingView', profile: 'settingsProfileView',
-  security: 'settingsSecurityView' };
+  security: 'settingsSecurityView', logs: 'settingsBotLogsView' };
 function showSettingsView(view){
   if (!SETTINGS_VIEWS[view]) view = 'home';
   Object.keys(SETTINGS_VIEWS).forEach(function(k){
@@ -10093,6 +10345,7 @@ function showSettingsView(view){
   if (view === 'trading' && typeof renderTradingSettings === 'function') renderTradingSettings();
   if (view === 'profile' && typeof renderProfileSettings === 'function') renderProfileSettings();
   if (view === 'security' && typeof renderAppLockSettings === 'function') renderAppLockSettings();
+  if (view === 'logs' && typeof renderBotLogDisclosure === 'function') renderBotLogDisclosure();
 }
 function setSettings(open, view){
   if (view) showSettingsView(view);
@@ -10778,6 +11031,7 @@ safeStep(wireWallet);
 safeStep(wireAppLock);
 safeStep(syncAppLockAutoLock);
 safeStep(wireAiBeta);
+safeStep(wireBotLogDisclosure);
 safeStep(syncSellControls);
 safeStep(syncBotModeUI);
 safeStep(syncChartTools);
@@ -10797,7 +11051,12 @@ safeStep(startTape);
    nothing. Expose exactly those two; no behavior changes. */
 window.showView = showView;
 window.setSettings = setSettings;
-window.SLEEPY_RUNNERS = window.LIGHT_RUNNERS = window.PUMPLITE = { state: S, selectChart: selectChart, bot: function(){ return BOT; }, aiBots: function(){ return AI.bots; }, wallet: function(){ return WALLET; }, verdict: function(t){ return runnerVerdict(t); }, best3: function(lanes){ return best3Picks(lanes); }, bestWhy: bestWhy, renderBest3: renderBest3, pumpLanes: pumpLanes, gateMode: function(){ return GATE_MODE; }, setGateMode: setGateMode, gateProfiles: GATE_PROFILES, entries: function(){ return { presets: ENTRY_CFG.presets.slice(), standard: ENTRY_CFG.standard }; }, refresh: function(){ return refresh(true); } };
+window.SLEEPY_RUNNERS = window.LIGHT_RUNNERS = window.PUMPLITE = { state: S, selectChart: selectChart, bot: function(){ return BOT; }, aiBots: function(){ return AI.bots; }, wallet: function(){ return WALLET; }, verdict: function(t){ return runnerVerdict(t); }, best3: function(lanes){ return best3Picks(lanes); }, bestWhy: bestWhy, renderBest3: renderBest3, pumpLanes: pumpLanes, gateMode: function(){ return GATE_MODE; }, setGateMode: setGateMode, gateProfiles: GATE_PROFILES, entries: function(){ return { presets: ENTRY_CFG.presets.slice(), standard: ENTRY_CFG.standard }; }, refresh: function(){ return refresh(true); },
+  botLogSharing: botLogSharingOn, setBotLogSharing: setBotLogSharing, canSendBotLog: canSendBotLog,
+  botLogAcknowledged: botLogAcknowledged, harvestOwnerUnlocked: harvestOwnerUnlocked,
+  buildBotLogHarvest: buildBotLogHarvest, downloadBotLogHarvest: downloadBotLogHarvest,
+  botLogHarvestFilename: botLogHarvestFilename, brainSwap: brainSwap, createChildBot: createChildBot,
+  renderOwnerHarvest: renderOwnerHarvest };
 })();
 </script>
 <script>
