@@ -649,10 +649,7 @@ body.revealed .layout{animation:appIn .65s cubic-bezier(.2,1.1,.4,1) both}
   #splash.play,#splash.play *,body.revealed .hdr,body.revealed .layout{animation-duration:.01s!important;animation-delay:0s!important}
 }
 
-/* ===== Settings: App side / Website side + update ===== */
-.settings-tabs{display:flex;width:100%;margin-bottom:16px}
-.settings-tabs button{flex:1}
-.settings-tabs button[aria-pressed="true"]{background:rgba(230,255,0,.13);color:var(--acid);box-shadow:inset 0 0 0 1px rgba(230,255,0,.55)}
+/* ===== Settings: App update (v40: no website side — the site updates itself) ===== */
 .update-row{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
 .update-row .u-main{flex:1;min-width:0}
 .update-row .u-name{font-weight:850;font-size:15.5px}
@@ -669,13 +666,11 @@ body.revealed .layout{animation:appIn .65s cubic-bezier(.2,1.1,.4,1) both}
 .update-progress.indet i{width:38%!important;animation:updSlide 1.1s ease-in-out infinite alternate}
 @keyframes updSlide{from{transform:translateX(-30%)}to{transform:translateX(190%)}}
 .update-again{width:100%;margin-top:9px}
-.update-banner{border-bottom:1px solid rgba(230,255,0,.4);background:linear-gradient(90deg,rgba(230,255,0,.13),rgba(10,186,181,.1))}
-.update-banner-in{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
-.update-banner-txt{flex:1;min-width:200px;font-size:13.5px;line-height:1.5;color:var(--text)}
-.update-banner-txt b{color:var(--acid)}
-.update-banner .btn{min-height:40px}
-.update-banner-x{width:40px;height:40px;border-radius:9px;color:var(--muted);font-size:17px;flex-shrink:0}
-.update-banner-x:hover{color:var(--text)}
+.install-prompt{position:fixed;left:0;right:0;bottom:0;z-index:1200;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(5,7,10,0),rgba(5,7,10,.88) 30%)}
+.install-prompt-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:640px;margin:0 auto;padding:14px;border-radius:16px;background:#0a0e13;border:1px solid rgba(230,255,0,.55);box-shadow:0 14px 44px rgba(0,0,0,.6)}
+.install-prompt-txt{flex:1;min-width:200px;font-size:14.5px;line-height:1.5;color:var(--text)}
+.install-prompt-txt b{color:var(--acid)}
+.install-prompt-btns{display:flex;gap:8px;flex-wrap:wrap}
 
 
 /* ===== closest near-misses (the no-coin-is-safe warning lives up top) ===== */
@@ -1795,7 +1790,6 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
 .game-bar{background:#090d12;backdrop-filter:none;-webkit-backdrop-filter:none}
 .tab-bar{background:#05070a;backdrop-filter:none;-webkit-backdrop-filter:none}
 @media(min-width:821px){.controls{backdrop-filter:none;-webkit-backdrop-filter:none}}
-.update-banner{background:linear-gradient(90deg,rgba(230,255,0,.13),rgba(10,186,181,.1)),#0a0e13}
 .banner{background:linear-gradient(180deg,rgba(242,201,76,.13),rgba(242,201,76,.07)),#0b0a08}
 .coach{background:linear-gradient(180deg,rgba(10,186,181,.07),rgba(255,255,255,.02)),linear-gradient(180deg,#0f141b,#0b0f14)}
 .inherit-panel{background:linear-gradient(120deg,rgba(230,255,0,.05),rgba(10,186,181,.06) 65%,rgba(255,255,255,.02)),linear-gradient(180deg,#0f141b,#0b0f14)}
@@ -1888,7 +1882,6 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
   <div class="wrap hdr-in">
     <button class="menu-btn" type="button" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="settingsPanel" aria-label="Open settings menu">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
-      <span class="menu-dot" id="menuUpdateDot" hidden aria-hidden="true"></span>
     </button>
     <a class="brand" href="#" id="brandLink" aria-label="Sleepy Runners home">
       <svg class="sleepy-mascot sm-brand" width="44" height="44" viewBox="0 0 64 64" aria-hidden="true">
@@ -1947,7 +1940,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <button class="sn-btn" type="button" data-nav-view="ai" aria-pressed="false">AI Beta</button>
       <span class="sn-sep" aria-hidden="true"></span>
       <button class="sn-btn sn-wallet" type="button" id="navWalletBtn" aria-haspopup="dialog">Connect wallet</button>
-      <button class="sn-btn sn-side" type="button" data-nav-settings="home">Settings<span class="nav-dot" id="navUpdateDot" hidden aria-hidden="true"></span></button>
+      <button class="sn-btn sn-side" type="button" data-nav-settings="home">Settings</button>
       <a class="sn-btn sn-app get-app-link" href="https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk" download title="Android app — tap to download, then tap the file to install">⬇ Get the app</a>
     </div>
   </nav>
@@ -1971,7 +1964,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
   </button>
   <button class="tab-btn" type="button" data-nav-settings="home">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h3M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.3"/><circle cx="9" cy="16.5" r="2.3"/></svg>
-    <span>Settings</span><span class="nav-dot" id="tabUpdateDot" hidden aria-hidden="true"></span>
+    <span>Settings</span>
   </button>
 </nav>
 <div class="wallet-bar" id="walletBar" role="status" aria-live="polite">
@@ -1982,11 +1975,13 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <button class="wallet-btn" type="button" id="walletBarBtn" aria-haspopup="dialog">Connect wallet</button>
   </div>
 </div>
-<div class="update-banner" id="updateBanner" role="status" hidden>
-  <div class="wrap update-banner-in">
-    <span class="update-banner-txt" id="updateBannerTxt"><b>Update ready.</b></span>
-    <button class="btn btn-acid btn-sm" type="button" id="updateBannerBtn">Update now — one tap</button>
-    <button class="update-banner-x" type="button" id="updateBannerDismiss" aria-label="Dismiss update notice for now">✕</button>
+<div class="install-prompt" id="installPrompt" role="dialog" aria-modal="true" aria-labelledby="installPromptTxt" hidden>
+  <div class="install-prompt-card">
+    <span class="install-prompt-txt" id="installPromptTxt"><b>Update ready.</b></span>
+    <span class="install-prompt-btns">
+      <button class="btn btn-acid" type="button" id="installPromptBtn">Install update</button>
+      <button class="btn btn-quiet" type="button" id="installPromptLater">Later</button>
+    </span>
   </div>
 </div>
 <div class="drawer-scrim" id="drawerScrim" hidden></div>
@@ -2015,7 +2010,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     </button>
     <button class="set-row top" type="button" data-settings-view="updates">
       <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span>
-      <span class="set-main"><span class="set-name">App &amp; website updates <span class="new-badge" id="updateRowBadge" hidden>NEW</span></span><span class="set-sub">Update the app, or grab the website file — right from here.</span></span>
+      <span class="set-main"><span class="set-name">App update</span><span class="set-sub">New versions download themselves in the app — one tap installs.</span></span>
       <span class="set-chev" aria-hidden="true">›</span>
     </button>
     <h3>More sections</h3>
@@ -2127,45 +2122,21 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
 
   <div class="drawer-view" id="settingsUpdatesView" hidden>
     <button class="drawer-back" type="button" data-settings-view="home">← Settings</button>
-    <h3>App &amp; website updates</h3>
-    <div class="seg settings-tabs" role="group" aria-label="Update side">
-      <button type="button" data-settings-tab="app" aria-pressed="true">App update</button>
-      <button type="button" data-settings-tab="website" aria-pressed="false">Website update</button>
-    </div>
+    <h3>App update</h3>
     <div id="settingsApp">
       <div class="update-row">
         <div class="u-main">
           <div class="u-name">Sleepy Runners <b id="appVersionTxt">v—</b></div>
-          <div class="u-status" id="updateStatus" role="status">Tap check — new versions install from right here.</div>
+          <div class="u-status" id="updateStatus" role="status">New versions check themselves — nothing to do here.</div>
         </div>
       </div>
       <div class="update-progress" id="updateProgress" hidden aria-hidden="true"><i id="updateProgressBar"></i></div>
-      <button class="btn btn-acid" type="button" id="settingsUpdateBtn">Check &amp; update now</button>
-      <button class="btn btn-quiet update-again" type="button" id="settingsUpdateAgainBtn" hidden>Download didn't start? Grab the APK again</button>
-      <p style="margin-top:8px">One tap does the whole job: it checks and — if there's a new version — starts the download in that same tap. No second trip back here. When the download finishes, tap the APK in your downloads to install it over this version; your paper game stays put.</p>
-      <p style="margin-top:8px"><b>First in-app update?</b> Android may stop the install until Sleepy Runners is allowed to install its own updates. The app now catches that itself: tap Update, and if the permission is missing it explains and walks you to the exact settings switch — flip <b>Allow</b>, come back, tap Update once more. One-time thing; after that, updates just land.</p>
+      <button class="btn btn-acid" type="button" id="settingsUpdateBtn">Check for updates</button>
+      <p id="updateAppNote" style="margin-top:8px">Updates run themselves: the app checks on its own, downloads the new version in the background, and shows one <b>Install update</b> prompt when it's ready. Tap it, tap Android's Install, and the app reopens on the new version — done.</p>
+      <p id="updateAppPermNote" style="margin-top:8px"><b>First update ever?</b> Android may ask you to allow Sleepy Runners to install its own updates. The app catches that itself and walks you to the exact switch — flip <b>Allow</b> once, and updates just land from then on.</p>
+      <p id="updateWebNote" style="margin-top:8px" hidden>You're on the <b>website</b> — it always shows the newest version by itself, so there's nothing to update here. Updates only exist inside the Android app.</p>
       <a class="btn btn-quiet get-app-link" href="https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk" download style="display:inline-flex;margin-top:10px;text-decoration:none">⬇ Download Sleepy Runners — Android app</a>
       <p style="margin-top:8px">Getting the app for a new phone is just this: tap to download, then tap the file to install. Straight from our own site — no Drive, no sign-in, no extra pages.</p>
-    </div>
-    <div id="settingsWebsite" hidden>
-      <p>The same Sleepy Runners as one self-contained file — no install, no account, no wallet. Open it in Chrome or Edge for the live cleanest-runner feed, or send the same file to your buddy: same filters, his own paper game.</p>
-      <button class="btn btn-acid" type="button" id="downloadBtn">Download Sleepy-Runners.html</button>
-      <ol class="steps">
-        <li><b>PC:</b> open in Chrome or Edge, play the game, pin the tab next to your other game.</li>
-        <li><b>Phone:</b> open the file in Chrome for the live feed and paper game — no real money needed to play.</li>
-        <li><b>Buddy:</b> send the file by text or Discord — nothing to install on his end.</li>
-      </ol>
-      <h3>Footprint</h3>
-      <div class="spec">
-        <span>DOM nodes right now</span><span class="num" id="specDom">—</span>
-        <span>Rows on screen (cap)</span><span class="num" id="specRows">—</span>
-        <span>Feed refresh</span><span class="num" id="specPoll">—</span>
-        <span>Live tape</span><span class="num" id="specTape">—</span>
-        <span>Frameworks / chart libs</span><span class="num">none · hand-drawn SVG</span>
-        <span>Token images / video</span><span class="num">none</span>
-        <span>Background tab</span><span class="num">auto-pauses</span>
-        <span>File size</span><span class="num" id="specSize">—</span>
-      </div>
     </div>
   </div>
 
@@ -2227,7 +2198,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <h3>Security</h3>
     <p><b>App Lock</b> — an optional PIN, with fingerprint / face as the fast path, guarding the whole app and the Secure Area (wallet). <b>It is OFF by default</b> and stays off until you set a PIN and flip it on yourself. The lock screen is enforced by Android itself, not by this page, so reloading can't slip past it.</p>
     <div id="appLockWebNote" hidden>
-      <p style="margin-top:10px">App Lock lives in the <b>Android app</b> — you're on the website right now, and a web page can't lock itself. Grab the app (Settings → App &amp; website updates) and you'll find this same section working there.</p>
+      <p style="margin-top:10px">App Lock lives in the <b>Android app</b> — you're on the website right now, and a web page can't lock itself. Grab the app (Settings → App update) and you'll find this same section working there.</p>
     </div>
     <div id="appLockControls">
       <p id="appLockStatus" role="status" style="margin-top:10px">Checking App Lock…</p>
@@ -2268,7 +2239,6 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <span id="bannerText"></span>
     <span style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn-quiet btn-sm" type="button" id="bannerRetry">Retry live</button>
-      <button class="btn btn-acid btn-sm" type="button" id="bannerDownload">☰ Settings → Website update</button>
     </span>
   </div>
 
@@ -3136,8 +3106,10 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
        { "version": "32.0", "apkUrl": "https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk", "apkFallbackUrl": "<drive uc url>", "notes": "…" }
      https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk   (the APK)
      https://keliiyak.github.io/pump-fun-runners/                     (this page)
-   1. ☰ Settings → App & website updates fetches the manifest,
-      shows version + notes, one tap downloads/installs the APK.
+   1. The app silently fetches the manifest (v40: no update UI on
+      the website at all — the site serves the newest page by
+      itself; in the app a newer version downloads in the
+      background and offers ONE Install prompt when ready).
       v32: the APK itself is the PRIMARY download, straight from
       this same site — a plain file URL, no Drive, no sign-in, no
       "download anyway" interstitial (Chrome-through-Drive kept
@@ -3152,7 +3124,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '39.0';
+var APP_VERSION = '40.0';
 /* The version actually running, as Android reports it. In the APK
    the native bridge always wins — even if a future page stamp is
    ever missed, the checker can never nag a build that is already
@@ -3859,7 +3831,7 @@ function renderTerminal(force){
       p.textContent = 'It may have been filtered out as a skyrocket or dead-status coin \u2014 that is the filters working — no coin is safe.';
     } else if (!S.live) {
       b.textContent = 'Cleanest runners need the live feed';
-      p.textContent = 'The snapshot has no fresh ' + gateWindowTxt() + ' coins, and nothing unfiltered is shown as a runner in their place. Open \u2630 Settings \u2192 Website update, download the file, open it in Chrome/Edge and the filters fill from live launches, or hit Retry live.';
+      p.textContent = 'The snapshot has no fresh ' + gateWindowTxt() + ' coins, and nothing unfiltered is shown as a runner in their place. Hit Retry live — the filters fill from live launches as soon as the feed gets through.';
       var rb2 = el('button', 'btn btn-quiet btn-sm', 'Retry live');
       rb2.type = 'button'; rb2.addEventListener('click', function(){ refresh(true); });
       state.appendChild(b); state.appendChild(p); state.appendChild(el('br')); state.appendChild(rb2);
@@ -3916,7 +3888,7 @@ function renderStatus(){
   if (bsig !== S.bannerSig) {
     S.bannerSig = bsig;
     if (!S.live) {
-      $('bannerText').innerHTML = '<b>Live feed is blocked in this preview</b> — you are seeing the snapshot from ' + SNAPSHOT_AT + '. ☰ Settings → Website update, download the file and open it in Chrome/Edge (or your buddy does) and this section goes live on its own.';
+      $('bannerText').innerHTML = '<b>Live feed is blocked in this preview</b> — you are seeing the snapshot from ' + SNAPSHOT_AT + '. Open it somewhere the feed is not blocked and this section goes live on its own.';
       banner.hidden = false;
     } else if (S.rateLimited) {
       $('bannerText').innerHTML = '<b>Public feed is rate-limiting.</b> Showing the last update from ' + fmtClock(S.lastOk) + ' and backing off automatically — Eco mode avoids this while gaming.';
@@ -3933,14 +3905,6 @@ function renderStatus(){
   $('runnerCount').textContent = S.runnerCount;
   $('footMode').textContent = mode.label;
   $('solPrice').textContent = '$' + S.solPx.toFixed(2) + (S.solLive ? '' : ' (snapshot)');
-  $('specRows').textContent = $('shownCount').textContent + ' (' + effectiveRows() + ')';
-  $('specPoll').textContent = S.paused || S.hidden ? 'paused' : (mode.poll / 1000) + 's feed · ' + (mode.tick / 1000) + 's chart';
-  $('specTape').textContent = !mode.tape ? 'off (Eco)' : (S.tapeOn ? 'connected' : 'connecting…');
-  if (!$('settingsPanel').hidden) { // footprint math only while Settings is open
-    $('specDom').textContent = document.getElementsByTagName('*').length.toLocaleString('en-US');
-    if (!S.fileKb) { try { S.fileKb = Math.round(new Blob([buildDownloadHtml()]).size / 1024); } catch (e) {} }
-    if (S.fileKb) $('specSize').textContent = S.fileKb + ' KB, one file';
-  }
 }
 function renderAll(force){ renderChart(force); renderTerminal(force); renderStatus(); }
 /* Coalesce bursts (poll + tape + tick) into one paint per frame. */
@@ -4042,7 +4006,7 @@ function lookupMint(mint){
     var v = runnerVerdict(pool[mint]);
     toast(v.pass ? rows[0].symbol + ' passes the filters — still not safe.'
       : rows[0].symbol + ' is filtered out: ' + v.reason + '.', 8000);
-  }).catch(function(){ toast('Lookup failed — the live feed may be blocked in this preview. Try ☰ Settings → Website update.'); });
+  }).catch(function(){ toast('Lookup failed — the live feed may be blocked in this preview. Try again in a moment.'); });
 }
 
 /* ---------- live launch tape (PumpPortal websocket) ---------- */
@@ -6663,98 +6627,6 @@ function wireChartZoom(){
   }, { passive: false });
 }
 
-/* ---------- download (the shareable single file) ---------- */
-function buildDownloadHtml(){
-    var clone = document.documentElement.cloneNode(true);
-    Array.prototype.forEach.call(clone.querySelectorAll('script'), function(s){
-      if (s.id !== 'appScript' && s.id !== 'splashFailsafe') s.remove();
-    });
-    Array.prototype.forEach.call(clone.querySelectorAll('style'), function(s){
-      if (s.id !== 'appStyle') s.remove();
-    });
-    Array.prototype.forEach.call(clone.querySelectorAll('link'), function(l){
-      if (!/^data:/.test(l.getAttribute('href') || '')) l.remove();
-    });
-    var tb = clone.querySelector('#tbody'); if (tb) tb.innerHTML = '';
-    var pod = clone.querySelector('#podium'); if (pod) pod.innerHTML = '';
-    var tape = clone.querySelector('#tapeList'); if (tape) tape.innerHTML = '';
-    var banner = clone.querySelector('#banner'); if (banner) banner.hidden = true;
-    var ubanner = clone.querySelector('#updateBanner'); if (ubanner) ubanner.hidden = true;
-    var uprog = clone.querySelector('#updateProgress'); if (uprog) uprog.hidden = true;
-    var uagain = clone.querySelector('#settingsUpdateAgainBtn'); if (uagain) uagain.hidden = true;
-    /* Downloaded file opens with no warning — it only shows briefly when a wallet connects. */
-    var twWrap = clone.querySelector('#topWarningWrap');
-    if (twWrap) twWrap.hidden = true;
-    var tw = clone.querySelector('#topWarning');
-    if (tw) { tw.classList.remove('leaving'); }
-    var twCount = clone.querySelector('#topWarningCount'); if (twCount) twCount.textContent = '0:08';
-    var twBar = clone.querySelector('#topWarningBar'); if (twBar) twBar.style.width = '100%';
-    var settings = clone.querySelector('#settingsPanel'); if (settings) settings.hidden = true;
-    var scrim = clone.querySelector('#drawerScrim'); if (scrim) scrim.hidden = true;
-    var menuBtn = clone.querySelector('#menuBtn'); if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
-    var menuDot = clone.querySelector('#menuUpdateDot'); if (menuDot) menuDot.hidden = true;
-    var prof = clone.querySelector('#profilePanel'); if (prof) prof.hidden = true;
-    var profBtn = clone.querySelector('#profileBtn'); if (profBtn) profBtn.setAttribute('aria-expanded', 'false');
-    ['#settingsHome'].forEach(function(sel){ var n = clone.querySelector(sel); if (n) n.hidden = false; });
-    ['#settingsMoneyView', '#settingsUpdatesView', '#settingsPerformanceView', '#settingsTradingView'].forEach(function(sel){
-      var n = clone.querySelector(sel); if (n) n.hidden = true;
-    });
-    ['#gamePositions', '#profPositions', '#gameMissions', '#riskPositions', '#riskLog', '#riskStats'].forEach(function(sel){
-      var n = clone.querySelector(sel); if (n) n.innerHTML = '';
-    });
-    ['#botPositions', '#botLog', '#botStats'].forEach(function(sel){
-      var n = clone.querySelector(sel); if (n) n.innerHTML = '';
-    });
-    var adw = clone.querySelector('#adWrap'); if (adw) adw.hidden = true;
-    /* Downloaded file always opens on the Runners area, wherever you
-       were standing when you grabbed it. */
-    var hv = clone.querySelector('#homeView'); if (hv) hv.hidden = false;
-    var gv = clone.querySelector('#gameView'); if (gv) gv.hidden = true;
-    var av = clone.querySelector('#aiView'); if (av) av.hidden = true;
-    var wb = clone.querySelector('#walletBar'); if (wb) wb.classList.remove('connected');
-    /* Downloaded file starts locked: no wallet, no session, confirm re-armed. */
-    var sp2 = clone.querySelector('#securePill'); if (sp2) sp2.hidden = true;
-    var sst = clone.querySelector('#secureStateTxt'); if (sst) sst.textContent = '🔒 LOCKED · NO WALLET CONNECTED';
-    var sln = clone.querySelector('#secureLockNowBtn'); if (sln) sln.hidden = true;
-    var rpb = clone.querySelector('#realPumpBtn'); if (rpb) { rpb.classList.add('locked'); rpb.setAttribute('aria-disabled', 'true'); rpb.textContent = '🔒 Open on Pump.fun ↗ — confirm above first'; }
-    var rcb2 = clone.querySelector('#realConfirmBtn'); if (rcb2) rcb2.hidden = false;
-    var rcf2 = clone.querySelector('#realConfirmBox'); if (rcf2) rcf2.classList.remove('done');
-    var rw = clone.querySelector('#realWrap'); if (rw) rw.hidden = true;
-    var ww = clone.querySelector('#walletWrap'); if (ww) ww.hidden = true;
-    var wl = clone.querySelector('#walletList'); if (wl) wl.innerHTML = '';
-    var ws = clone.querySelector('#walletStatus'); if (ws) ws.textContent = '';
-    var csvg = clone.querySelector('#chartSvg'); if (csvg) csvg.innerHTML = '';
-    var ctip = clone.querySelector('#chartTip'); if (ctip) ctip.hidden = true;
-    var toastEl = clone.querySelector('#toast'); if (toastEl) { toastEl.hidden = true; toastEl.innerHTML = ''; }
-    var splash = clone.querySelector('#splash');
-    if (splash) { splash.hidden = false; splash.className = 'play'; }
-    var sStatus = clone.querySelector('#splashStatus');
-    if (sStatus) sStatus.textContent = 'Sleepy is waking up\u2026';
-    if (clone.querySelector('body')) clone.querySelector('body').className = 'splashing';
-    var sApp = clone.querySelector('#settingsApp'); if (sApp) sApp.hidden = false;
-    var sWeb = clone.querySelector('#settingsWebsite'); if (sWeb) sWeb.hidden = true;
-    Array.prototype.forEach.call(clone.querySelectorAll('[data-settings-tab]'), function(b){
-      b.setAttribute('aria-pressed', b.getAttribute('data-settings-tab') === 'app' ? 'true' : 'false');
-    });
-    return '<!doctype html>\n' + clone.outerHTML;
-}
-function downloadFile(){
-  try {
-    var blob = new Blob([buildDownloadHtml()], { type: 'text/html;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = 'Sleepy-Runners.html';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-    toast('Download started (' + Math.round(blob.size / 1024) + ' KB, one file). Open it in Chrome/Edge for the live cleanest-runner feed + paper game — or send that same file to your buddy, nothing for him to install.', 9000);
-  } catch (e) {
-    toast('Download is blocked inside this preview. Use the shell share/save on this page, or open Sleepy Runners on your PC browser and use ☰ Settings → Website update there.', 9000);
-  }
-}
-
-
 /* ---------- Cleanest Runners paper bot (fake money, never signs) ----------
    ONE bot, one job: learn the cleanest-runner game correctly on paper.
    The gate filters out dev-loaded skyrockets and dead-status coins
@@ -7779,7 +7651,7 @@ function renderBot(force){
     g.checking + ' checking. You and the autopilot only ever buy from the passed-filters list — and even those are not safe.';
   var st = $('botStatus');
   if (!BOT.running) st.innerHTML = 'Paused — AI Beta built-in. Start the autopilot only if you want Sleepy pressing on paper for you; The Game is yours to press yourself.';
-  else if (!S.live) st.innerHTML = '<b>Running, waiting for live feed</b> — paper trades only fire on live data, never the snapshot. ☰ Settings → Website update, download + open in Chrome to let it run.';
+  else if (!S.live) st.innerHTML = '<b>Running, waiting for live feed</b> — paper trades only fire on live data, never the snapshot. Open this page somewhere the live feed is not blocked to let it run.';
   else st.innerHTML = '<b>Autopilot running on paper</b> — filter-scanning the ' +
     cfg.runMinAgeSec + 's–' + cfg.runMaxAgeMin + 'm window every refresh, ' +
     Math.max(1, cfg.confirmScans) + '-scan confirmation, max 1 buy per scan, best cleanest setup wins. ' +
@@ -10197,14 +10069,6 @@ window.addEventListener('resize', function(){
   chartResizeTimer = setTimeout(function(){ S.chartDrawSig = ''; drawChart(); queueRender('terminal'); }, 180);
 });
 window.addEventListener('scroll', function(){ chartRect = null; }, { passive: true });
-function setSettingsTab(tab){
-  var app = tab !== 'website';
-  $('settingsApp').hidden = !app;
-  $('settingsWebsite').hidden = app;
-  Array.prototype.forEach.call(document.querySelectorAll('[data-settings-tab]'), function(b){
-    b.setAttribute('aria-pressed', (b.getAttribute('data-settings-tab') === (app ? 'app' : 'website')) ? 'true' : 'false');
-  });
-}
 var SETTINGS_VIEWS = { home: 'settingsHome', money: 'settingsMoneyView',
   updates: 'settingsUpdatesView', performance: 'settingsPerformanceView',
   trading: 'settingsTradingView', profile: 'settingsProfileView',
@@ -10216,13 +10080,14 @@ function showSettingsView(view){
     if (elx) elx.hidden = k !== view;
   });
   $('settingsPanel').scrollTop = 0;
-  /* Opening App & website updates refreshes the check quietly in
-     the background (throttled inside checkForUpdate) so the page is
-     already right when you land on it — downloading still only ever
-     starts from an Update tap. */
+  /* Opening App update refreshes the check quietly in the
+     background (throttled inside checkForUpdate) so the page is
+     already right when you land on it. In the app, a found update
+     downloads itself — no tap needed for that part. */
   if (view === 'updates' && typeof updateState !== 'undefined' &&
       typeof manifestReady === 'function' && manifestReady() &&
-      updateState.status !== 'checking' && updateState.status !== 'downloading') {
+      updateState.status !== 'checking' && updateState.status !== 'downloading' &&
+      updateState.status !== 'ready' && updateState.status !== 'installing') {
     checkForUpdate(false);
   }
   if (view === 'trading' && typeof renderTradingSettings === 'function') renderTradingSettings();
@@ -10230,8 +10095,7 @@ function showSettingsView(view){
   if (view === 'security' && typeof renderAppLockSettings === 'function') renderAppLockSettings();
 }
 function setSettings(open, view){
-  if (view === 'app' || view === 'website') { showSettingsView('updates'); setSettingsTab(view); }
-  else if (view) showSettingsView(view);
+  if (view) showSettingsView(view);
   else if (open) showSettingsView('home');
   $('settingsPanel').hidden = !open;
   $('drawerScrim').hidden = !open;
@@ -10252,9 +10116,6 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-settings-action]')
       showView('ai', { target: act === 'bot' ? 'botCard' : act === 'risk' ? 'riskCard' : null });
     else showView('game');
   });
-});
-Array.prototype.forEach.call(document.querySelectorAll('[data-settings-tab]'), function(b){
-  b.addEventListener('click', function(){ setSettingsTab(b.getAttribute('data-settings-tab')); });
 });
 
 /* ---------- wallet-connect warning: brief moment, and that's it ----------
@@ -10357,17 +10218,39 @@ $('replaySplashBtn').addEventListener('click', function(){
   playSplash();
 });
 
-/* ---------- in-app updates: manifest check -> APK download ---------- */
-var updateState = { status: 'idle', latest: '', apkUrl: '', apkFallback: '', usedFallback: false, notes: '', lastCheck: 0, dismissedFor: '', downloadAt: 0 };
-/* v34: the "a new version is ready" toast fires ONCE per version,
-   ever — the version it last announced is remembered across opens,
-   and so is a banner dismissal. The banner itself can stay as the
-   quiet standing reminder; the nag cannot come back. */
-var UPDATE_NAG_KEY = 'pumplite.updatenag.v1';
-var UPDATE_DISMISS_KEY = 'pumplite.updatdismiss.v1';
-try { updateState.dismissedFor = localStorage.getItem(UPDATE_DISMISS_KEY) || ''; } catch (e) {}
-function updateNagSeen(){ try { return localStorage.getItem(UPDATE_NAG_KEY) || ''; } catch (e) { return ''; } }
-function updateNagMark(v){ try { localStorage.setItem(UPDATE_NAG_KEY, v || ''); } catch (e) {} }
+/* ---------- app updates: silent check -> background download ->
+   ONE install prompt -> clean relaunch (v40) ----------
+   Cory's order: there is no website-update anything anymore. The
+   website serves the newest page by itself — always has — so every
+   "website update" surface (the Website tab, the download-the-file
+   flow, the banner, the nav dots) is GONE. Updates exist only
+   inside the Android app, and there they run like this:
+     1. The app checks silently — on launch, every few minutes,
+        and when you come back to it. No buttons, no banners.
+     2. A newer version downloads ITSELF in the background through
+        the native shell (DownloadManager, hidden notification).
+     3. When the download is ready, ONE prompt appears:
+        "Install update" (+ a Later that quiets it for the session).
+     4. Tapping it fires Android's installer — the one tap Android
+        itself owns. After the install, the app relaunches, notices
+        the new version on its own, says "Updated to vX" once, and
+        every leftover prompt/state is cleared.
+   On the plain website this module is inert: no check UI, no
+   prompt, nothing — the page you get is simply the current page.
+   The manifest fetch stays, but only as silent plumbing for the
+   app's version compare. */
+var updateState = { status: 'idle', latest: '', apkUrl: '', apkFallback: '', usedFallback: false, notes: '', lastCheck: 0, downloadAt: 0, nativePct: -1 };
+var UPDATE_PENDING_KEY = 'pumplite.updatepending.v1';
+var UPDATE_SEEN_KEY = 'pumplite.updateseen.v1';
+var UPDATE_LATER_KEY = 'pumplite.updatelater.v1';
+function inApp(){ return !!(window.SleepyNative && typeof window.SleepyNative.versionName === 'function'); }
+function nativeUpdater(){ return inApp() && typeof window.SleepyNative.startUpdateDownload === 'function' && typeof window.SleepyNative.updateState === 'function'; }
+function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function lsSet(k, v){ try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+function updatePendingGet(){ return lsGet(UPDATE_PENDING_KEY); }
+function updatePendingSet(v){ lsSet(UPDATE_PENDING_KEY, v || ''); }
+function updateLaterGet(){ try { return sessionStorage.getItem(UPDATE_LATER_KEY) || ''; } catch (e) { return ''; } }
+function updateLaterSet(v){ try { sessionStorage.setItem(UPDATE_LATER_KEY, v || ''); } catch (e) {} }
 function manifestReady(){ return UPDATE_MANIFEST_URL && UPDATE_MANIFEST_URL.indexOf('REPLACE-ME') < 0; }
 function cmpVersion(a, b){
   var pa = String(a).replace(/^v/i, '').split('.'), pb = String(b).replace(/^v/i, '').split('.');
@@ -10377,32 +10260,19 @@ function cmpVersion(a, b){
   }
   return 0;
 }
-/* Play Store-simple, as close as a direct APK gets: the app checks
-   by itself in the background, and when a new version exists ONE tap
-   on Update does the whole job — check + download in that same tap,
-   no coming back for a second tap. The only step Android itself
-   still owns outside the Play Store is its Install prompt when you
-   tap the finished download; everything before and after it is
-   handled here, including noticing on its own when the new version
-   is the one now running. */
-function freshApkUrl(){ return freshUrlFor(updateState.apkUrl); }
 function freshUrlFor(u){
-  /* Version + timestamp on the file URL every time, so the browser /
-     WebView can never hand back a cached copy of the OLD apk — that
-     stale file was half of the "had to go through it twice" bug. */
+  /* Version + timestamp on the file URL every time, so no cache
+     can hand back a stale copy of the OLD apk. */
   if (!u) return '';
   return u + (u.indexOf('?') >= 0 ? '&' : '?') +
     'v=' + encodeURIComponent(updateState.latest) + '&t=' + Date.now();
 }
-/* v32: the direct file on this site is the PRIMARY download —
-   a plain file URL, no Drive, no sign-in, no interstitial.
-   The manifest may name a primary (apkUrl) and a backup
-   (apkFallbackUrl — the Drive copy). A Drive URL is never the
-   primary: if a manifest still points at Drive, the direct site
-   file wins and Drive becomes the backup. Before the primary is
-   used, one quiet HEAD check confirms the file is really there;
-   if it isn't (or the check itself fails), the backup takes
-   over silently — the user just sees a download start. */
+/* The direct file on this site is the PRIMARY download — a plain
+   file URL, no Drive, no sign-in, no interstitial. The manifest may
+   name a primary (apkUrl) and a backup (apkFallbackUrl — the Drive
+   copy). A Drive URL is never the primary. Before the primary is
+   used, one quiet HEAD check confirms the file is really there; if
+   it isn't, the backup takes over silently. */
 function resolveApkTargets(m, done){
   var mApk = String((m && (m.apkUrl || m.apk_url || m.url)) || '');
   var mFb = String((m && (m.apkFallbackUrl || m.apk_fallback_url || m.fallbackUrl)) || '');
@@ -10429,6 +10299,9 @@ function resolveApkTargets(m, done){
       done();
     });
 }
+/* Legacy shell path (a native shell without the v40 updater
+   bridge): the old one-tap anchor download. Only ever a fallback —
+   the v40 shell + page ship together, so this is belt-and-braces. */
 function startApkDownload(forceFallback){
   if (!updateState.apkUrl) { checkForUpdate(true); return; }
   var url = updateState.apkUrl;
@@ -10439,10 +10312,6 @@ function startApkDownload(forceFallback){
   updateState.status = 'downloading';
   updateState.downloadAt = Date.now();
   renderUpdate();
-  /* A real link tap, not window.open: the APK WebView has no
-     multiple-windows support, so window.open('_blank') silently
-     does nothing in-app. A plain anchor navigation is handed to
-     the browser, which downloads the APK. */
   var a = document.createElement('a');
   a.href = freshUrlFor(url);
   a.rel = 'noopener';
@@ -10451,86 +10320,196 @@ function startApkDownload(forceFallback){
   if (a.parentNode) a.parentNode.removeChild(a);
   toast('Downloading Sleepy Runners v' + updateState.latest + ' — when it finishes, tap the download and hit Install. That\u2019s it, you\u2019re done.', 10000);
 }
+/* Ask the native shell to download the update in the background.
+   forceGate=true only from an explicit settings tap, so the
+   one-time install-permission walkthrough can reappear then —
+   silent retries never re-pop it. */
+function beginBackgroundDownload(forceGate){
+  if (!updateState.apkUrl) return;
+  if (!nativeUpdater()) { startApkDownload(); return; }
+  var res = '';
+  try { res = String(window.SleepyNative.startUpdateDownload(freshUrlFor(updateState.apkUrl), updateState.latest, !!forceGate) || ''); } catch (e) {}
+  if (res === 'ready') {
+    updateState.status = 'ready';
+    updateState.nativePct = 100;
+    updatePendingSet(updateState.latest);
+    renderUpdate();
+    return;
+  }
+  if (res === 'permission') {
+    /* The native gate is explaining / has explained the one-time
+       Allow switch. Stay in "available": when the user comes back
+       with the permission granted, the download starts itself. */
+    updateState.status = 'available';
+    renderUpdate();
+    return;
+  }
+  updateState.status = 'downloading';
+  updateState.downloadAt = Date.now();
+  updatePendingSet(updateState.latest);
+  renderUpdate();
+  pollNativeUpdate();
+}
+function nativeUpdateInfo(){
+  try { return JSON.parse(String(window.SleepyNative.updateState() || '{}')); } catch (e) { return {}; }
+}
+/* Fold the native download state into updateState. Returns true
+   when the native shell had anything to say. */
+function syncNativeUpdate(){
+  if (!nativeUpdater()) return false;
+  var info = nativeUpdateInfo();
+  if (!info || !info.state || info.state === 'idle') return false;
+  if (info.version && updateState.latest && info.version !== updateState.latest) return false;
+  if (!updateState.latest && info.version) updateState.latest = info.version;
+  if (info.state === 'downloading') {
+    updateState.status = 'downloading';
+    updateState.nativePct = (typeof info.pct === 'number') ? info.pct : -1;
+    if (!updateState.downloadAt) updateState.downloadAt = Date.now();
+    renderUpdate();
+    return true;
+  }
+  if (info.state === 'ready') {
+    updateState.status = 'ready';
+    updateState.nativePct = 100;
+    updatePendingSet(updateState.latest);
+    renderUpdate();
+    return true;
+  }
+  if (info.state === 'failed') {
+    if (updateState.status === 'downloading') updateState.status = 'available';
+    renderUpdate();
+    return true;
+  }
+  return false;
+}
+var nativePollTimer = 0;
+function pollNativeUpdate(){
+  if (nativePollTimer) return;
+  nativePollTimer = setInterval(function(){
+    syncNativeUpdate();
+    if (updateState.status !== 'downloading') {
+      clearInterval(nativePollTimer);
+      nativePollTimer = 0;
+    }
+  }, 2000);
+}
+/* The native shell calls this the moment a background download
+   finishes, so the prompt lands right away instead of on the
+   next poll tick. */
+window.__srUpdateReady = function(){ syncNativeUpdate(); };
+function installUpdateNow(){
+  hideInstallPrompt();
+  if (nativeUpdater()) {
+    var ok = false;
+    try { ok = !!window.SleepyNative.installUpdate(); } catch (e) {}
+    if (ok) {
+      updateState.status = 'installing';
+      renderUpdate();
+      return;
+    }
+    toast('That downloaded update couldn\u2019t be opened — grabbing a fresh copy.', 7000);
+    updateState.status = 'available';
+    renderUpdate();
+    beginBackgroundDownload(true);
+    return;
+  }
+  startApkDownload();
+}
+function hideInstallPrompt(){
+  var p = $('installPrompt');
+  if (p) p.hidden = true;
+}
 function renderUpdate(){
-  $('appVersionTxt').textContent = 'v' + installedVersion();
+  var verTxt = $('appVersionTxt');
+  if (verTxt) verTxt.textContent = 'v' + installedVersion();
   var dv = $('drawerVersion'); if (dv) dv.textContent = 'Sleepy Runners v' + installedVersion();
   var sBtn = $('settingsUpdateBtn'), status = $('updateStatus');
-  var st = updateState.status;
-  var avail = st === 'available' || st === 'downloading';
-  var dot = $('menuUpdateDot'); if (dot) dot.hidden = !avail;
-  var ndot = $('navUpdateDot'); if (ndot) ndot.hidden = !avail;
-  var tdot = $('tabUpdateDot'); if (tdot) tdot.hidden = !avail;
-  var badge = $('updateRowBadge'); if (badge) badge.hidden = !avail;
   var prog = $('updateProgress'), bar = $('updateProgressBar');
-  if (prog && bar) {
-    if (st === 'checking') { prog.hidden = false; prog.classList.add('indet'); bar.style.width = '38%'; }
-    else if (st === 'downloading') { prog.hidden = false; prog.classList.remove('indet'); bar.style.width = '72%'; }
-    else if (st === 'current' && updateState.downloadAt) { prog.hidden = false; prog.classList.remove('indet'); bar.style.width = '100%'; }
-    else { prog.hidden = true; prog.classList.remove('indet'); bar.style.width = '0'; }
+  var prompt = $('installPrompt'), pTxt = $('installPromptTxt');
+  if (!inApp()) {
+    /* Website: no update UI of any kind. The check button and the
+       progress bar hide; one plain line says why there's nothing
+       to do, and the Get-the-app link stays for new phones. */
+    if (sBtn) sBtn.hidden = true;
+    if (prog) prog.hidden = true;
+    var wn = $('updateWebNote'); if (wn) wn.hidden = false;
+    var an = $('updateAppNote'); if (an) an.hidden = true;
+    var pn = $('updateAppPermNote'); if (pn) pn.hidden = true;
+    if (status) status.textContent = 'You\u2019re on the website — it always shows the newest version by itself.';
+    if (prompt) prompt.hidden = true;
+    return;
   }
-  var again = $('settingsUpdateAgainBtn'); if (again) again.hidden = st !== 'downloading';
-  var banner = $('updateBanner'), bTxt = $('updateBannerTxt'), bBtn = $('updateBannerBtn');
-  if (banner && bTxt && bBtn) {
-    var showBanner = avail && updateState.dismissedFor !== updateState.latest;
-    banner.hidden = !showBanner;
-    if (showBanner && st === 'available') {
-      bTxt.innerHTML = '<b>Sleepy Runners v' + updateState.latest + ' is ready.</b> Just tap Update — one tap and it handles the rest.';
-      bBtn.textContent = 'Update';
-      bBtn.disabled = false;
-    } else if (showBanner && st === 'downloading') {
-      bTxt.innerHTML = '<b>Downloading v' + updateState.latest + '\u2026</b> When it finishes, tap the download and hit Install — then you\u2019re done.';
-      bBtn.textContent = 'Downloading\u2026';
-      bBtn.disabled = true;
+  var st = updateState.status;
+  /* The ONE prompt: only when a download is ready, and a Later
+     tap quiets it for the rest of this session. */
+  if (prompt) {
+    var showPrompt = st === 'ready' && updateLaterGet() !== updateState.latest;
+    prompt.hidden = !showPrompt;
+    if (showPrompt && pTxt) {
+      pTxt.innerHTML = '<b>Sleepy Runners v' + updateState.latest + ' is ready.</b> One tap installs it — the app reopens on the new version.';
     }
   }
-  if (st === 'available') {
-    sBtn.textContent = 'Update to v' + updateState.latest + ' — one tap';
-    status.textContent = 'A new version is ready' +
-      (updateState.notes ? ' — ' + updateState.notes : '') + '. Tap Update and it downloads right away. Nothing else to do here.';
-  } else if (st === 'downloading') {
-    sBtn.textContent = 'Downloading v' + updateState.latest + '\u2026';
-    status.textContent = 'Almost there: 1) wait for the download, 2) tap it and hit Install, 3) done — the app reopens on the new version and this page will say you\u2019re up to date.';
-  } else if (st === 'checking') {
-    sBtn.textContent = 'Checking\u2026';
-    status.textContent = 'Checking for a new version\u2026';
-  } else if (st === 'current') {
-    sBtn.textContent = 'Check for updates';
-    status.textContent = updateState.downloadAt
-      ? 'All done — you\u2019re on the newest version (v' + installedVersion() + ').'
-      : 'You\u2019re on the newest version (v' + installedVersion() + '). Nothing to do.';
-  } else if (st === 'error') {
-    sBtn.textContent = 'Try again';
-    status.textContent = 'Couldn\u2019t check just now — tap Try again in a moment.';
-  } else if (!manifestReady()) {
-    sBtn.textContent = 'Check for updates';
-    status.textContent = 'Update check isn\u2019t wired to a hosted manifest yet — once it is, new versions show here and one tap updates you. No hunting through Drive.';
-  } else {
-    sBtn.textContent = 'Check & update now';
-    status.textContent = 'Tap once — if a new version is out, it starts downloading in the same tap.';
+  if (prog && bar) {
+    if (st === 'downloading') {
+      prog.hidden = false;
+      if (updateState.nativePct >= 0) { prog.classList.remove('indet'); bar.style.width = updateState.nativePct + '%'; }
+      else { prog.classList.add('indet'); bar.style.width = '38%'; }
+    } else if (st === 'ready' || st === 'installing') {
+      prog.hidden = false; prog.classList.remove('indet'); bar.style.width = '100%';
+    } else if (st === 'checking') {
+      prog.hidden = false; prog.classList.add('indet'); bar.style.width = '38%';
+    } else { prog.hidden = true; prog.classList.remove('indet'); bar.style.width = '0'; }
   }
-  sBtn.disabled = st === 'checking';
+  if (sBtn && status) {
+    if (st === 'ready') {
+      sBtn.textContent = 'Install update — v' + updateState.latest;
+      sBtn.disabled = false;
+      status.textContent = 'Sleepy Runners v' + updateState.latest + ' is downloaded and ready' +
+        (updateState.notes ? ' — ' + updateState.notes : '') + '. One tap installs it.';
+    } else if (st === 'installing') {
+      sBtn.textContent = 'Opening the installer\u2026';
+      sBtn.disabled = true;
+      status.textContent = 'Android\u2019s installer is opening — tap Install there and the app reopens on v' + updateState.latest + '.';
+    } else if (st === 'downloading') {
+      sBtn.textContent = 'Downloading v' + updateState.latest + (updateState.nativePct >= 0 ? ' — ' + updateState.nativePct + '%' : '\u2026');
+      sBtn.disabled = true;
+      status.textContent = 'The new version is downloading itself in the background. When it\u2019s ready you\u2019ll get one Install prompt — nothing else to do.';
+    } else if (st === 'available') {
+      sBtn.textContent = 'Download v' + updateState.latest;
+      sBtn.disabled = false;
+      status.textContent = 'A new version (v' + updateState.latest + ') is out. If Android asked you to allow installs, flip Allow and the download starts itself — or tap Download.';
+    } else if (st === 'checking') {
+      sBtn.textContent = 'Checking\u2026';
+      sBtn.disabled = true;
+      status.textContent = 'Checking for a new version\u2026';
+    } else if (st === 'current') {
+      sBtn.textContent = 'Check for updates';
+      sBtn.disabled = false;
+      status.textContent = 'You\u2019re on the newest version (v' + installedVersion() + '). Nothing to do.';
+    } else if (st === 'error') {
+      sBtn.textContent = 'Check for updates';
+      sBtn.disabled = false;
+      status.textContent = 'Couldn\u2019t check just now — the app keeps trying on its own.';
+    } else {
+      sBtn.textContent = 'Check for updates';
+      sBtn.disabled = false;
+      status.textContent = 'The app checks on its own — new versions download themselves and offer one Install tap.';
+    }
+  }
 }
 function checkForUpdate(manual){
-  if (updateState.status === 'checking') return;
-  /* One tap is the whole flow: if we already know an update is
-     waiting (or a download was started), a tap means "do it" —
-     never "show me the same screen again". */
-  if (manual && updateState.apkUrl &&
-      (updateState.status === 'available' || updateState.status === 'downloading')) {
-    startApkDownload();
+  if (!inApp()) { renderUpdate(); return; }
+  if (updateState.status === 'checking' || updateState.status === 'installing') return;
+  if (updateState.status === 'ready') { if (manual) installUpdateNow(); return; }
+  if (updateState.status === 'downloading') { syncNativeUpdate(); return; }
+  if (manual && updateState.status === 'available' && updateState.apkUrl) {
+    beginBackgroundDownload(true);
     return;
   }
-  if (!manifestReady()) {
-    updateState.status = 'idle';
-    renderUpdate();
-    if (manual) toast('Update check isn\u2019t connected yet — once it is, new Sleepy Runners versions land right here in one tap. No hunting through Drive.', 8000);
-    return;
-  }
-  /* Background checks are quiet and throttled; a check right after a
-     download always goes fresh so the app notices on its own when
-     the installed version catches up. */
-  if (!manual && updateState.status !== 'downloading' && updateState.lastCheck &&
-      Date.now() - updateState.lastCheck < 20000) { renderUpdate(); return; }
+  if (!manifestReady()) { updateState.status = 'idle'; renderUpdate(); return; }
+  /* Background checks are quiet and throttled. */
+  if (!manual && updateState.lastCheck &&
+      Date.now() - updateState.lastCheck < 30000) { renderUpdate(); return; }
   var wasDownloading = updateState.status === 'downloading';
   updateState.status = 'checking';
   renderUpdate();
@@ -10547,54 +10526,69 @@ function checkForUpdate(manual){
       updateState.lastCheck = Date.now();
       updateState.latest = latest;
       updateState.notes = String((m && (m.notes || m.releaseNotes || m.changelog)) || '');
-      /* Pick the download target (direct file first, Drive backup
-         if the direct file isn't really there), then compare. */
       resolveApkTargets(m, function(){
         if (cmpVersion(latest, installedVersion()) > 0) {
+          /* Found one: it downloads itself, right now, in the
+             background. The next thing the user ever sees about
+             it is the single Install prompt when it's ready. */
           updateState.status = 'available';
           renderUpdate();
-          /* The manual tap that found the update also starts it —
-             check and download are one tap now, not two trips. */
-          if (manual) startApkDownload();
-          /* Background checks announce a version exactly once —
-             if this version was already announced on an earlier
-             open, stay quiet. The banner remains as the reminder. */
-          else if (updateNagSeen() !== latest) {
-            updateNagMark(latest);
-            toast('Sleepy Runners v' + latest + ' is ready — tap Update at the top of the app and you\u2019re done.', 8000);
-          }
+          beginBackgroundDownload(false);
         } else {
-          var justInstalled = !!updateState.downloadAt;
           updateState.status = 'current';
-          updateState.downloadAt = 0;
+          updateState.nativePct = -1;
+          if (updatePendingGet() && cmpVersion(installedVersion(), updatePendingGet()) >= 0) updatePendingSet('');
           renderUpdate();
-          if (justInstalled) toast('All done — you\u2019re on Sleepy Runners v' + installedVersion() + ' now.', 7000);
-          else if (manual) toast('Sleepy Runners v' + installedVersion() + ' — you\u2019re up to date. Nothing to do.');
+          if (manual) toast('Sleepy Runners v' + installedVersion() + ' — you\u2019re up to date. Nothing to do.');
         }
       });
     })
     .catch(function(){
       if (killer) clearTimeout(killer);
-      /* A failed re-check must not throw away a download already in
-         flight — keep that state so one tap can retry the file. */
       updateState.status = wasDownloading ? 'downloading' : 'error';
       renderUpdate();
       if (manual) toast('Couldn\u2019t reach the update check — try again in a bit.', 6000);
     });
 }
-$('settingsUpdateBtn').addEventListener('click', function(){ checkForUpdate(true); });
-var updAgainBtn = $('settingsUpdateAgainBtn');
-if (updAgainBtn) updAgainBtn.addEventListener('click', function(){
-  /* "Didn't start" after the direct file means try the backup
-     copy instead — silently, one more tap, same promise. If the
-     backup was already the one that ran, just run it again. */
-  startApkDownload(!updateState.usedFallback && !!updateState.apkFallback);
+/* Relaunch detection: if the installed version is newer than the
+   last one this page ever saw running, an update just landed.
+   Say so once, clear every leftover (pending marker, session
+   dismissal), and land on a clean "current" state — no prompt
+   can come back for a version that's already installed. */
+function detectJustUpdated(){
+  if (!inApp()) return;
+  var cur = installedVersion(), seen = lsGet(UPDATE_SEEN_KEY);
+  if (seen && cmpVersion(cur, seen) > 0) {
+    updatePendingSet('');
+    updateLaterSet('');
+    updateState.status = 'current';
+    updateState.downloadAt = 0;
+    toast('Updated to Sleepy Runners v' + cur + ' — you\u2019re on the newest version.', 7000);
+  }
+  if (cur !== seen) lsSet(UPDATE_SEEN_KEY, cur);
+}
+detectJustUpdated();
+if (nativeUpdater()) {
+  /* A download may have finished while the app was closed. */
+  if (syncNativeUpdate() && updateState.status === 'downloading') pollNativeUpdate();
+}
+$('settingsUpdateBtn').addEventListener('click', function(){
+  if (updateState.status === 'ready') { installUpdateNow(); return; }
+  if (updateState.status === 'available') { beginBackgroundDownload(true); return; }
+  checkForUpdate(true);
 });
-/* Get-the-app links (header nav + Settings): same promise as the
-   updater — the direct file first. One quick check on tap; if the
-   direct file can't be reached, the tap quietly goes to the
-   backup copy instead. Nobody lands on a Drive page unless the
-   direct file is genuinely down. */
+var installBtn = $('installPromptBtn');
+if (installBtn) installBtn.addEventListener('click', function(){ installUpdateNow(); });
+var installLater = $('installPromptLater');
+if (installLater) installLater.addEventListener('click', function(){
+  updateLaterSet(updateState.latest);
+  renderUpdate();
+});
+/* Get-the-app links (header nav + Settings): the direct file
+   first. One quick check on tap; if the direct file can't be
+   reached, the tap quietly goes to the backup copy instead.
+   Nobody lands on a Drive page unless the direct file is
+   genuinely down. */
 (function wireGetAppLinks(){
   var links = document.querySelectorAll('.get-app-link');
   for (var i = 0; i < links.length; i++) {
@@ -10617,24 +10611,26 @@ if (updAgainBtn) updAgainBtn.addEventListener('click', function(){
     })(links[i]);
   }
 })();
-var updBannerBtn = $('updateBannerBtn');
-if (updBannerBtn) updBannerBtn.addEventListener('click', function(){ checkForUpdate(true); });
-var updBannerX = $('updateBannerDismiss');
-if (updBannerX) updBannerX.addEventListener('click', function(){
-  updateState.dismissedFor = updateState.latest;
-  try { localStorage.setItem(UPDATE_DISMISS_KEY, updateState.latest || ''); } catch (e) {}
-  renderUpdate();
-});
-/* Coming back to the app (e.g. right after installing) re-checks on
-   its own, so a finished update clears itself instead of still
-   offering the same download a second time. */
+/* Coming back to the app: if a permission was just granted, the
+   waiting download starts itself; if a download was running, its
+   state catches up; if the last check went stale, check again —
+   all silently. */
 document.addEventListener('visibilitychange', function(){
-  if (document.hidden || !manifestReady()) return;
-  if (updateState.status === 'downloading' ||
-      (updateState.lastCheck && Date.now() - updateState.lastCheck > 30000)) {
+  if (document.hidden || !inApp()) return;
+  if (updateState.status === 'available') { beginBackgroundDownload(false); return; }
+  if (updateState.status === 'downloading') { syncNativeUpdate(); return; }
+  if (updateState.lastCheck && Date.now() - updateState.lastCheck > 60000) {
     checkForUpdate(false);
   }
 });
+/* Periodic silent check while the app sits open. */
+setInterval(function(){
+  if (document.hidden || !inApp()) return;
+  if (updateState.status === 'downloading') { syncNativeUpdate(); return; }
+  if (updateState.status === 'ready' || updateState.status === 'installing' ||
+      updateState.status === 'available' || updateState.status === 'checking') return;
+  checkForUpdate(false);
+}, 5 * 60 * 1000);
 $('menuBtn').addEventListener('click', function(e){
   e.stopPropagation();
   setProfile(false);
@@ -10698,12 +10694,6 @@ $('pauseBtn').addEventListener('click', function(){
 });
 $('refreshBtn').addEventListener('click', function(){ if (S.paused) { S.paused = false; startTape(); } refresh(true); });
 $('bannerRetry').addEventListener('click', function(){ refresh(true); startTape(); });
-$('bannerDownload').addEventListener('click', function(){
-  setSettings(true, 'website');
-  window.scrollTo(0, 0);
-  $('downloadBtn').focus();
-});
-$('downloadBtn').addEventListener('click', downloadFile);
 $('brandLink').addEventListener('click', function(e){
   e.preventDefault();
   if (currentView !== 'home') showView('home');
