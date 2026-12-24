@@ -1587,9 +1587,125 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
 .gate-note{margin:0 2px 12px;font-size:13.5px;color:var(--muted);line-height:1.55}
 .gate-note b{color:var(--text)}
 .drawer .gate-note{margin:10px 0 0}
+
+/* ===== v33: website pass — open nav everywhere + living background =====
+   The page stops acting like a phone app squeezed into a browser:
+   - the hamburger is retired as navigation at EVERY width (the element
+     stays in the DOM only so older wiring never errors). Desktop gets
+     the open top nav (Game / Runners / Leaderboard / AI Beta, Connect
+     Wallet, Settings, Get the app); phones get a fixed bottom tab bar
+     with the same direct buttons — one tap to anywhere, no digging.
+   - a living background: the Sleepy mascot as a big faint watermark
+     gliding slow, two smaller ghost runners trailing it, acid/Tiffany
+     glow blobs drifting, sparks floating up — all CSS/SVG, fixed,
+     pointer-events off, behind every panel. Cinema lives in the
+     background and the header sheen only; the boards stay instant.
+   - sections ease in once as they arrive (JS adds .pre-arrive only
+     when it can also watch them, so no-JS / reduced-motion visitors
+     never see a stuck-invisible section). */
+
+/* --- living background layer --- */
+.site-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:linear-gradient(180deg,rgba(230,255,0,.028),transparent 340px)}
+.bg-glow{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+.bg-glow-a{width:56vmax;height:56vmax;left:-18vmax;top:-24vmax;
+  background:radial-gradient(circle,rgba(230,255,0,.075),transparent 65%);
+  animation:bgDriftA 52s ease-in-out infinite alternate}
+.bg-glow-b{width:62vmax;height:62vmax;right:-22vmax;top:-16vmax;
+  background:radial-gradient(circle,rgba(10,186,181,.10),transparent 65%);
+  animation:bgDriftB 64s ease-in-out infinite alternate}
+.bg-glow-c{width:44vmax;height:44vmax;left:32vw;bottom:-30vmax;
+  background:radial-gradient(circle,rgba(92,225,216,.05),transparent 65%);
+  animation:bgDriftA 74s ease-in-out infinite alternate-reverse}
+@keyframes bgDriftA{from{transform:translate(0,0) scale(1)}to{transform:translate(6vmax,3.5vmax) scale(1.12)}}
+@keyframes bgDriftB{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-5vmax,4vmax) scale(.96)}}
+.bg-mascot{position:absolute;will-change:transform}
+.bg-mascot-main{width:min(540px,72vw);right:-70px;top:16vh;opacity:.055;
+  animation:bgGlide 46s ease-in-out infinite alternate}
+.bg-mascot-t1{width:190px;right:300px;top:calc(16vh + 190px);opacity:.038;
+  animation:bgGlide 46s ease-in-out -9s infinite alternate-reverse}
+.bg-mascot-t2{width:110px;right:470px;top:calc(16vh + 300px);opacity:.026;
+  animation:bgGlide 46s ease-in-out -19s infinite alternate}
+@keyframes bgGlide{from{transform:translate(0,0) rotate(-1.6deg)}to{transform:translate(-34px,26px) rotate(1.6deg)}}
+.bg-spark{position:absolute;color:var(--acid);opacity:.07;will-change:transform,opacity;
+  animation:sparkFloat 17s linear infinite}
+.bg-spark.s1{left:12vw;bottom:-30px;width:15px}
+.bg-spark.s2{left:47vw;bottom:-30px;width:10px;animation-duration:22s;animation-delay:-7s;color:var(--tif2)}
+.bg-spark.s3{left:74vw;bottom:-30px;width:18px;animation-duration:26s;animation-delay:-13s}
+.bg-spark.s4{left:88vw;bottom:-30px;width:9px;animation-duration:15s;animation-delay:-4s;color:var(--tif2)}
+@keyframes sparkFloat{0%{transform:translateY(0) rotate(0deg);opacity:0}
+  12%{opacity:.08}70%{opacity:.06}100%{transform:translateY(-108vh) rotate(160deg);opacity:0}}
+/* header sheen: a slow light sweep behind the sticky header's content */
+.hdr::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 30%,rgba(230,255,0,.05) 46%,rgba(92,225,216,.055) 54%,transparent 70%);
+  background-size:240% 100%;animation:hdrSheen 13s ease-in-out infinite alternate}
+@keyframes hdrSheen{from{background-position:110% 0}to{background-position:-30% 0}}
+
+/* --- nav: wallet + settings in the open (desktop) --- */
+.sn-btn.sn-wallet{color:var(--tif2);border-color:rgba(92,225,216,.45);font-weight:750}
+.sn-btn.sn-wallet:hover{background:rgba(92,225,216,.1);color:var(--tif2)}
+.sn-btn .nav-dot{position:absolute;top:5px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--acid);
+  box-shadow:0 0 0 3px rgba(230,255,0,.2);animation:rankPulse 1.2s ease-in-out infinite}
+#leaderboardSection{scroll-margin-top:196px}
+
+/* --- mobile: hamburger retired, bottom tab bar instead --- */
+.tab-bar{display:none}
+@media(max-width:1023px){
+  #menuBtn{display:none}
+  body{--bottom-padding:86px}
+  #leaderboardSection{scroll-margin-top:132px}
+  .tab-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
+    position:fixed;left:0;right:0;bottom:0;z-index:65;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+    background:rgba(5,7,10,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--line2)}
+  .tab-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:52px;padding:5px 2px;border-radius:12px;color:var(--muted);
+    font-size:10.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+    transition:color .18s ease,background .18s ease,transform .12s ease}
+  .tab-btn svg{flex-shrink:0}
+  .tab-btn:active{transform:scale(.94)}
+  .tab-btn[aria-pressed="true"]{color:var(--acid);background:rgba(230,255,0,.09)}
+  .tab-btn .nav-dot{position:absolute;top:6px;right:calc(50% - 17px);width:8px;height:8px;border-radius:50%;
+    background:var(--acid);box-shadow:0 0 0 3px rgba(230,255,0,.2);animation:rankPulse 1.2s ease-in-out infinite}
+}
+
+/* --- gentle motion: sections arrive, cards pop, buttons breathe --- */
+.pre-arrive{opacity:0;transform:translateY(16px)}
+.pre-arrive,.arrived{transition:opacity .55s ease,transform .55s cubic-bezier(.2,.9,.3,1)}
+.arrived{opacity:1;transform:none}
+.btn,.sn-btn,.set-row,.tab-btn{transition:background .18s ease,border-color .18s ease,color .18s ease,transform .12s ease,box-shadow .18s ease}
+.btn:active,.sn-btn:active{transform:scale(.97)}
+.b3-card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.podium-card{transition:transform .25s ease,border-color .25s ease}
+@media(hover:hover){
+  .b3-card:hover{transform:translateY(-2px);border-color:rgba(230,255,0,.45)}
+  .podium-card:hover{transform:translateY(-2px)}
+}
+.b3-pop{animation:b3Pop .45s cubic-bezier(.2,1.1,.35,1)}
+@keyframes b3Pop{0%{opacity:.3;transform:translateY(8px) scale(.985)}100%{opacity:1;transform:none}}
+
+/* reduced motion: the living background holds still, nothing slides */
+@media(prefers-reduced-motion:reduce){
+  .bg-glow,.bg-mascot,.bg-spark,.hdr::before,.b3-pop{animation:none!important}
+  .pre-arrive{opacity:1;transform:none}
+  .pre-arrive,.arrived{transition:none!important}
+}
 </style>
 </head>
 <body class="splashing">
+<div class="site-bg" aria-hidden="true">
+  <div class="bg-glow bg-glow-a"></div>
+  <div class="bg-glow bg-glow-b"></div>
+  <div class="bg-glow bg-glow-c"></div>
+  <svg class="bg-mascot bg-mascot-main" viewBox="0 0 64 64"><path d="M14 16c-3-6 1-11 6-12-1 5 1 8 4 10z" fill="#e6ff00"/><path d="M50 16c3-6-1-11-6-12 1 5-1 8-4 10z" fill="#e6ff00"/><path d="M44 8a24 24 0 1 0 12 34A27 27 0 0 1 44 8z" fill="#0abab5"/><circle cx="15" cy="40" r="3.4" fill="#e6ff00"/></svg>
+  <svg class="bg-mascot bg-mascot-t1" viewBox="0 0 64 64"><path d="M14 16c-3-6 1-11 6-12-1 5 1 8 4 10z" fill="#e6ff00"/><path d="M50 16c3-6-1-11-6-12 1 5-1 8-4 10z" fill="#e6ff00"/><path d="M44 8a24 24 0 1 0 12 34A27 27 0 0 1 44 8z" fill="#0abab5"/><circle cx="15" cy="40" r="3.4" fill="#e6ff00"/></svg>
+  <svg class="bg-mascot bg-mascot-t2" viewBox="0 0 64 64"><path d="M14 16c-3-6 1-11 6-12-1 5 1 8 4 10z" fill="#e6ff00"/><path d="M50 16c3-6-1-11-6-12 1 5-1 8-4 10z" fill="#e6ff00"/><path d="M44 8a24 24 0 1 0 12 34A27 27 0 0 1 44 8z" fill="#0abab5"/><circle cx="15" cy="40" r="3.4" fill="#e6ff00"/></svg>
+  <svg class="bg-spark s1" viewBox="0 0 24 24"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z" fill="currentColor"/></svg>
+  <svg class="bg-spark s2" viewBox="0 0 24 24"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z" fill="currentColor"/></svg>
+  <svg class="bg-spark s3" viewBox="0 0 24 24"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z" fill="currentColor"/></svg>
+  <svg class="bg-spark s4" viewBox="0 0 24 24"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z" fill="currentColor"/></svg>
+</div>
 <div id="splash" class="play" role="dialog" aria-label="Sleepy Runners opening animation.">
   <div class="sp-stars" aria-hidden="true"></div>
   <div class="sp-candles" aria-hidden="true">
@@ -1680,14 +1796,14 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <div class="profile-wrap">
         <button class="profile-chip" type="button" id="profileBtn" aria-haspopup="true" aria-expanded="false" aria-controls="profilePanel" aria-label="Your profile, paper money and open positions">
           <span class="profile-ava" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 64 64"><path d="M14 16c-3-6 1-11 6-12-1 5 1 8 4 10z" fill="#e6ff00"/><path d="M50 16c3-6-1-11-6-12 1 5-1 8-4 10z" fill="#e6ff00"/><path d="M44 8a24 24 0 1 0 12 34A27 27 0 0 1 44 8z" fill="#0abab5"/><g stroke="#04181a" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M17 33q4 3.4 8 0"/><path d="M33 33q4 3.4 8 0"/><path d="M24 43q5 4 10 0"/></g><circle cx="15" cy="40" r="3.4" fill="rgba(230,255,0,.8)"/></svg></span>
-          <span class="profile-main"><b>Sleepy Player</b><small id="profileRank">Level 1 · Rookie Runner</small></span>
+          <span class="profile-main"><b class="player-name" id="profileName">Sleepy Player</b><small id="profileRank">Level 1 · Rookie Runner</small></span>
           <span class="paper-tag" title="This balance is paper play money from The Game">PAPER</span><span class="num" id="hdrBank">$—</span>
           <span class="p-chev" aria-hidden="true">▾</span>
         </button>
         <div class="profile-panel" id="profilePanel" role="dialog" aria-label="Your profile" hidden>
           <div class="prof-head">
             <span class="profile-ava" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 64 64"><path d="M14 16c-3-6 1-11 6-12-1 5 1 8 4 10z" fill="#e6ff00"/><path d="M50 16c3-6-1-11-6-12 1 5-1 8-4 10z" fill="#e6ff00"/><path d="M44 8a24 24 0 1 0 12 34A27 27 0 0 1 44 8z" fill="#0abab5"/><g stroke="#04181a" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M17 33q4 3.4 8 0"/><path d="M33 33q4 3.4 8 0"/><path d="M24 43q5 4 10 0"/></g><circle cx="15" cy="40" r="3.4" fill="rgba(230,255,0,.8)"/></svg></span>
-            <span><b>Sleepy Player</b><small id="profileRank2">Level 1 · Rookie Runner</small></span>
+            <span><b class="player-name" id="profileName2">Sleepy Player</b><small id="profileRank2">Level 1 · Rookie Runner</small></span>
             <button class="prof-close" type="button" id="profClose" aria-label="Close profile">✕</button>
           </div>
           <div class="prof-stats">
@@ -1709,16 +1825,37 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <div class="wrap site-nav-in">
       <button class="sn-btn sn-game" type="button" data-nav-view="game" aria-pressed="false">The Game</button>
       <button class="sn-btn" type="button" data-nav-view="home" aria-pressed="false">Runners</button>
+      <button class="sn-btn" type="button" data-nav-board aria-pressed="false">Leaderboard</button>
       <button class="sn-btn" type="button" data-nav-view="ai" aria-pressed="false">AI Beta</button>
       <span class="sn-sep" aria-hidden="true"></span>
-      <button class="sn-btn sn-side" type="button" data-nav-settings="money">Money &amp; wallet</button>
-      <button class="sn-btn sn-side" type="button" data-nav-settings="trading">Trading</button>
-      <button class="sn-btn sn-side" type="button" data-nav-settings="performance">Performance</button>
-      <button class="sn-btn sn-side" type="button" data-nav-settings="updates">Updates<span class="nav-dot" id="navUpdateDot" hidden aria-hidden="true"></span></button>
+      <button class="sn-btn sn-wallet" type="button" id="navWalletBtn" aria-haspopup="dialog">Connect wallet</button>
+      <button class="sn-btn sn-side" type="button" data-nav-settings="home">Settings<span class="nav-dot" id="navUpdateDot" hidden aria-hidden="true"></span></button>
       <a class="sn-btn sn-app get-app-link" href="https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk" download title="Android app — tap to download, then tap the file to install">⬇ Get the app</a>
     </div>
   </nav>
 </header>
+<nav class="tab-bar" aria-label="Site sections — direct buttons, no menu to dig through">
+  <button class="tab-btn" type="button" data-nav-view="game" aria-pressed="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+    <span>Game</span>
+  </button>
+  <button class="tab-btn" type="button" data-nav-view="home" aria-pressed="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6.5 20v-5.5M11 20V6.5M15.5 20v-8M20 20V9.5"/></svg>
+    <span>Runners</span>
+  </button>
+  <button class="tab-btn" type="button" data-nav-board aria-pressed="false" aria-label="Leaderboard">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4.5a4 4 0 0 1-8 0z"/><path d="M8 5.5H5.2A2.8 2.8 0 0 0 8 9.3M16 5.5h2.8A2.8 2.8 0 0 1 16 9.3"/><path d="M12 12.5V16M8.5 20.5h7M12 16v4.5"/></svg>
+    <span>Board</span>
+  </button>
+  <button class="tab-btn" type="button" data-nav-view="ai" aria-pressed="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M8 4h8"/><circle cx="9.5" cy="13.5" r="1" fill="currentColor"/><circle cx="14.5" cy="13.5" r="1" fill="currentColor"/></svg>
+    <span>AI Beta</span>
+  </button>
+  <button class="tab-btn" type="button" data-nav-settings="home">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h3M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.3"/><circle cx="9" cy="16.5" r="2.3"/></svg>
+    <span>Settings</span><span class="nav-dot" id="tabUpdateDot" hidden aria-hidden="true"></span>
+  </button>
+</nav>
 <div class="wallet-bar" id="walletBar" role="status" aria-live="polite">
   <div class="wrap wallet-bar-in">
     <span class="wallet-dot" aria-hidden="true"></span>
@@ -1743,6 +1880,11 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
 
   <div class="drawer-view" id="settingsHome">
     <p class="drawer-intro">Everything lives in here — <b>your money &amp; wallet, the game and updates</b>. On the website these same sections sit out in the open in the top nav, no menu needed.</p>
+    <button class="set-row top" type="button" data-settings-view="profile">
+      <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg></span>
+      <span class="set-main"><span class="set-name">Profile</span><span class="set-sub">Your display name — the one on your profile chip up top. Yours to pick, lives on this device only.</span></span>
+      <span class="set-chev" aria-hidden="true">›</span>
+    </button>
     <button class="set-row top" type="button" data-settings-view="money">
       <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4M8 10v4M15 13h.01M18 10h.01"/><path d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.6l.9 4.5A3 3 0 0 0 7.6 17l1.7-1.7h5.4L16.4 17a3 3 0 0 0 4.6-1.9l.9-4.5A4.7 4.7 0 0 0 17.3 5z"/></svg></span>
       <span class="set-main"><span class="set-name">Money &amp; wallet</span><span class="set-sub">Press size, paper bankroll, spending guardrails, connect wallet, ad rewards.</span></span>
@@ -1938,6 +2080,17 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <p style="margin-top:8px">Cory plays with one fixed entry — $1.25, every time, no exceptions — because <b>pick your number and stick to it</b> beats chasing size when you're excited. A fixed entry is position sizing in disguise: the same slice of your bank on every coin, so no single coin can wreck you and a hot streak can't talk you into going bigger. Pick your number, make the four sizes yours, and let the panel do the rest. No promises — sizing discipline doesn't make any coin safer, it just keeps one bad coin from taking the whole bank with it.</p>
     <p style="margin-top:8px" id="tradingBankNote" role="status"></p>
   </div>
+
+  <div class="drawer-view" id="settingsProfileView" hidden>
+    <button class="drawer-back" type="button" data-settings-view="home">← Settings</button>
+    <h3>Profile</h3>
+    <p>Your <b>display name</b> — it sits on your profile chip up top and in your profile panel, right next to your level. Purely cosmetic: no account, nothing uploaded, it lives only in this browser / app on this device.</p>
+    <div class="field-grid" style="margin-top:12px">
+      <label>Display name<input id="playerNameInput" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Sleepy Player"></label>
+    </div>
+    <p style="margin-top:8px" id="playerNameNote" role="status"></p>
+    <p style="margin-top:8px">Clear the box and the name goes back to <b>Sleepy Player</b>. Call yourself whatever you like — the runners don't judge. Much.</p>
+  </div>
 </aside>
 
 <div class="wrap top-warning-wrap" id="topWarningWrap" hidden>
@@ -2032,7 +2185,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
   </section>
 
 
-  <section class="movers" aria-label="Cleanest runner leaderboard — no coin is safe">
+  <section class="movers" id="leaderboardSection" aria-label="Cleanest runner leaderboard — no coin is safe">
     <div class="controls" role="region" aria-label="Terminal controls">
       <label class="search">
         <span class="sr">Search by symbol, name or mint address</span>
@@ -2800,7 +2953,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '32.0';
+var APP_VERSION = '33.0';
 var UPDATE_MANIFEST_URL = 'https://keliiyak.github.io/pump-fun-runners/version.json';
 var APP_PUBLIC_URL = 'https://keliiyak.github.io/pump-fun-runners/';
 /* The app file itself, on this site — the simple path. */
@@ -5381,6 +5534,7 @@ function renderBest3(lanes){
     var p = picks[i];
     if (!p) {
       c.card.className = 'b3-card waiting';
+      c.card.dataset.mint = '';
       setText(c.rank, '···');
       setText(c.lane, 'WATCHING');
       setText(c.sym, 'Waiting for more runners');
@@ -5394,6 +5548,14 @@ function renderBest3(lanes){
     }
     var t = p.token, pos = paperPosition(t.mint);
     c.card.className = 'b3-card' + (i === 0 ? ' first' : '');
+    /* v33: a NEW coin taking the slot pops in gently; the same coin
+       ticking prices never re-triggers it (persistent card, mint-keyed). */
+    if (c.card.dataset.mint !== t.mint) {
+      c.card.dataset.mint = t.mint;
+      c.card.classList.remove('b3-pop');
+      void c.card.offsetWidth;
+      c.card.classList.add('b3-pop');
+    }
     setText(c.rank, '#' + (i + 1));
     setText(c.lane, 'FROM ' + p.lane + ' #' + p.laneRank);
     setText(c.sym, t.symbol + (pos ? ' · IN YOUR BOOK' : ''));
@@ -6581,6 +6743,58 @@ function wireEntrySettings(){
     });
   });
 }
+/* ---------- v33: your name on the door ----------
+   The profile used to be "Sleepy Player" for everybody. Now the
+   player picks their own display name (Settings → Profile). Purely
+   cosmetic and local: stored under its OWN key, no account, no
+   server, nothing about any save shape changes. Defaults to
+   "Sleepy Player" — Cory's name for the house player — until the
+   user types their own. */
+var PLAYER_NAME_KEY = 'pumplite.playername.v1';
+var PLAYER_NAME_DEFAULT = 'Sleepy Player';
+var PLAYER_NAME = loadPlayerName();
+function cleanPlayerName(v){
+  v = String(v == null ? '' : v).replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  return v || PLAYER_NAME_DEFAULT;
+}
+function loadPlayerName(){
+  try {
+    var raw = localStorage.getItem(PLAYER_NAME_KEY);
+    if (raw) return cleanPlayerName(raw);
+  } catch (e) { /* preview may block storage — the default stands */ }
+  return PLAYER_NAME_DEFAULT;
+}
+function savePlayerName(){
+  try { localStorage.setItem(PLAYER_NAME_KEY, PLAYER_NAME); } catch (e) { /* non-fatal */ }
+}
+function applyPlayerName(){
+  Array.prototype.forEach.call(document.querySelectorAll('.player-name'), function(elm){
+    elm.textContent = PLAYER_NAME;
+  });
+  var note = $('playerNameNote');
+  if (note) note.textContent = 'Right now: ' + PLAYER_NAME + '.';
+}
+function renderProfileSettings(){
+  var inp = $('playerNameInput');
+  if (inp && document.activeElement !== inp)
+    inp.value = PLAYER_NAME === PLAYER_NAME_DEFAULT ? '' : PLAYER_NAME;
+  applyPlayerName();
+}
+function wirePlayerName(){
+  var inp = $('playerNameInput');
+  if (inp) {
+    inp.addEventListener('input', function(){
+      PLAYER_NAME = cleanPlayerName(inp.value);
+      savePlayerName();
+      applyPlayerName();
+    });
+    inp.addEventListener('change', function(){
+      if (PLAYER_NAME !== PLAYER_NAME_DEFAULT)
+        toast('Name set — you\'re ' + PLAYER_NAME + ' now. It only lives on this device.');
+    });
+  }
+  applyPlayerName();
+}
 function freshBot(cfg){
   var c = cfg || Object.assign({}, BOT_RUNNER_DEFAULTS);
   return { mode: 'runners', cfg: c, running: false,
@@ -7683,6 +7897,8 @@ function wireGame(){
   /* v31: custom one-off size + the user's own entries everywhere */
   renderPaperSizes();
   wireEntrySettings();
+  /* v33: the player's own display name (Settings → Profile) */
+  wirePlayerName();
   var pcAmt = $('paperCustomAmt');
   if (pcAmt) pcAmt.addEventListener('input', renderPaperCtx);
   var pcBuy = $('paperCustomBuy');
@@ -9394,7 +9610,7 @@ function setSettingsTab(tab){
 }
 var SETTINGS_VIEWS = { home: 'settingsHome', money: 'settingsMoneyView',
   updates: 'settingsUpdatesView', performance: 'settingsPerformanceView',
-  trading: 'settingsTradingView' };
+  trading: 'settingsTradingView', profile: 'settingsProfileView' };
 function showSettingsView(view){
   if (!SETTINGS_VIEWS[view]) view = 'home';
   Object.keys(SETTINGS_VIEWS).forEach(function(k){
@@ -9412,6 +9628,7 @@ function showSettingsView(view){
     checkForUpdate(false);
   }
   if (view === 'trading' && typeof renderTradingSettings === 'function') renderTradingSettings();
+  if (view === 'profile' && typeof renderProfileSettings === 'function') renderProfileSettings();
 }
 function setSettings(open, view){
   if (view === 'app' || view === 'website') { showSettingsView('updates'); setSettingsTab(view); }
@@ -9634,6 +9851,7 @@ function renderUpdate(){
   var avail = st === 'available' || st === 'downloading';
   var dot = $('menuUpdateDot'); if (dot) dot.hidden = !avail;
   var ndot = $('navUpdateDot'); if (ndot) ndot.hidden = !avail;
+  var tdot = $('tabUpdateDot'); if (tdot) tdot.hidden = !avail;
   var badge = $('updateRowBadge'); if (badge) badge.hidden = !avail;
   var prog = $('updateProgress'), bar = $('updateProgressBar');
   if (prog && bar) {
@@ -9965,26 +10183,87 @@ safeStep(function(){ renderAll(true); });
 safeStep(renderBot);
 safeStep(function(){ return refresh(false); });
 safeStep(startTape);
+/* v33 fix: the website-nav script that follows this one drives the
+   same view/settings functions, but they live inside this closure —
+   the nav buttons (desktop top nav since v26, the tab bar now) were
+   calling names that did not exist in their scope and silently did
+   nothing. Expose exactly those two; no behavior changes. */
+window.showView = showView;
+window.setSettings = setSettings;
 window.SLEEPY_RUNNERS = window.LIGHT_RUNNERS = window.PUMPLITE = { state: S, selectChart: selectChart, bot: function(){ return BOT; }, aiBots: function(){ return AI.bots; }, wallet: function(){ return WALLET; }, verdict: function(t){ return runnerVerdict(t); }, best3: function(lanes){ return best3Picks(lanes); }, bestWhy: bestWhy, renderBest3: renderBest3, pumpLanes: pumpLanes, gateMode: function(){ return GATE_MODE; }, setGateMode: setGateMode, gateProfiles: GATE_PROFILES, entries: function(){ return { presets: ENTRY_CFG.presets.slice(), standard: ENTRY_CFG.standard }; }, refresh: function(){ return refresh(true); } };
 })();
 </script>
 <script>
-/* Website nav (wide screens): labeled section buttons under the header,
-   so nothing hides behind the hamburger. The Game / Runners / AI Beta
-   switch views; Money & wallet / Performance / Updates open the same
-   settings panel the hamburger opens on the phone — as a right sheet. */
+/* v33 website nav — every width, no hamburger: the desktop top nav and
+   the phone bottom tab bar carry the SAME direct buttons (The Game /
+   Runners / Leaderboard / AI Beta switch views; Settings opens the
+   settings panel; Connect Wallet rides along in the desktop nav).
+   Leaderboard is the Runners view scrolled to its leaderboard section,
+   so it gets its own pressed state on top of the view state. */
+var navSelBoard = false;
 function syncSiteNav(view){
   if (!view) view = (typeof currentView !== 'undefined') ? currentView : 'home';
+  var board = navSelBoard && view === 'home';
   Array.prototype.forEach.call(document.querySelectorAll('[data-nav-view]'), function(b){
-    b.setAttribute('aria-pressed', b.getAttribute('data-nav-view') === view ? 'true' : 'false');
+    var v = b.getAttribute('data-nav-view');
+    b.setAttribute('aria-pressed', (v === view && !(board && v === 'home')) ? 'true' : 'false');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-nav-board]'), function(b){
+    b.setAttribute('aria-pressed', board ? 'true' : 'false');
   });
 }
 Array.prototype.forEach.call(document.querySelectorAll('[data-nav-view]'), function(b){
-  b.addEventListener('click', function(){ showView(b.getAttribute('data-nav-view')); });
+  b.addEventListener('click', function(){ navSelBoard = false; showView(b.getAttribute('data-nav-view')); });
 });
 Array.prototype.forEach.call(document.querySelectorAll('[data-nav-settings]'), function(b){
   b.addEventListener('click', function(){ setSettings(true, b.getAttribute('data-nav-settings')); });
 });
+Array.prototype.forEach.call(document.querySelectorAll('[data-nav-board]'), function(b){
+  b.addEventListener('click', function(){
+    navSelBoard = true;
+    showView('home', { target: 'leaderboardSection' });
+    syncSiteNav('home');
+  });
+});
+/* Connect Wallet in the desktop nav: a mirror of the wallet bar's own
+   button — same label, and a click goes through the very same button,
+   so the existing wallet flow (picker / disconnect / secure area) is
+   the only flow there is. Nothing about wallet logic lives here. */
+(function(){
+  var navBtn = document.getElementById('navWalletBtn');
+  var barBtn = document.getElementById('walletBarBtn');
+  if (!navBtn || !barBtn) return;
+  function mirror(){
+    if (navBtn.textContent !== barBtn.textContent) navBtn.textContent = barBtn.textContent;
+    if (barBtn.hasAttribute('aria-haspopup')) navBtn.setAttribute('aria-haspopup', 'dialog');
+    else navBtn.removeAttribute('aria-haspopup');
+  }
+  navBtn.addEventListener('click', function(){ barBtn.click(); });
+  if (window.MutationObserver) {
+    new MutationObserver(mirror).observe(barBtn, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['aria-haspopup'] });
+  }
+  mirror();
+})();
+/* Sections ease in once as they arrive. The pre-state class is only
+   ever added by this script (never in the HTML), so a visitor with
+   reduced motion — or no IntersectionObserver — simply never gets
+   it and everything is just there, like always. */
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;
+  var els = document.querySelectorAll('.view > section, .view > .game-portal');
+  if (!els.length) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) {
+        en.target.classList.remove('pre-arrive');
+        en.target.classList.add('arrived');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: '0px 0px -3% 0px' });
+  Array.prototype.forEach.call(els, function(elm){ elm.classList.add('pre-arrive'); io.observe(elm); });
+})();
 syncSiteNav();
 </script>
 </body>
