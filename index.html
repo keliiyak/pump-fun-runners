@@ -1911,6 +1911,11 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <span class="set-main"><span class="set-name">Trading</span><span class="set-sub">Your entries, your size — standard entry + the buy panel's four sizes. Paper only.</span></span>
       <span class="set-chev" aria-hidden="true">›</span>
     </button>
+    <button class="set-row" type="button" data-settings-view="security">
+      <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg></span>
+      <span class="set-main"><span class="set-name">Security <span class="new-badge">NEW</span></span><span class="set-sub">App Lock — an optional PIN + fingerprint lock for the app and the Secure Area. Off unless you turn it on.</span></span>
+      <span class="set-chev" aria-hidden="true">›</span>
+    </button>
     <button class="set-row" type="button" data-settings-action="ai">
       <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M8 4h8"/><circle cx="9.5" cy="13.5" r="1" fill="currentColor"/><circle cx="14.5" cy="13.5" r="1" fill="currentColor"/></svg></span>
       <span class="set-main"><span class="set-name">AI Beta <span class="new-badge">BETA</span></span><span class="set-sub">Its own area — create your own AI bot, beta test it paper-only, tune + version it. Sleepy Autopilot + Risk Runner live there too.</span></span>
@@ -2014,6 +2019,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <button class="btn btn-acid" type="button" id="settingsUpdateBtn">Check &amp; update now</button>
       <button class="btn btn-quiet update-again" type="button" id="settingsUpdateAgainBtn" hidden>Download didn't start? Grab the APK again</button>
       <p style="margin-top:8px">One tap does the whole job: it checks and — if there's a new version — starts the download in that same tap. No second trip back here. When the download finishes, tap the APK in your downloads to install it over this version; your paper game stays put.</p>
+      <p style="margin-top:8px"><b>First in-app update?</b> Android may stop the install until Sleepy Runners is allowed to install its own updates. The app now catches that itself: tap Update, and if the permission is missing it explains and walks you to the exact settings switch — flip <b>Allow</b>, come back, tap Update once more. One-time thing; after that, updates just land.</p>
       <a class="btn btn-quiet get-app-link" href="https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk" download style="display:inline-flex;margin-top:10px;text-decoration:none">⬇ Download Sleepy Runners — Android app</a>
       <p style="margin-top:8px">Getting the app for a new phone is just this: tap to download, then tap the file to install. Straight from our own site — no Drive, no sign-in, no extra pages.</p>
     </div>
@@ -2090,6 +2096,27 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     </div>
     <p style="margin-top:8px" id="playerNameNote" role="status"></p>
     <p style="margin-top:8px">Clear the box and the name goes back to <b>Sleepy Player</b>. Call yourself whatever you like — the runners don't judge. Much.</p>
+  </div>
+
+  <div class="drawer-view" id="settingsSecurityView" hidden>
+    <button class="drawer-back" type="button" data-settings-view="home">← Settings</button>
+    <h3>Security</h3>
+    <p><b>App Lock</b> — an optional PIN, with fingerprint / face as the fast path, guarding the whole app and the Secure Area (wallet). <b>It is OFF by default</b> and stays off until you set a PIN and flip it on yourself. The lock screen is enforced by Android itself, not by this page, so reloading can't slip past it.</p>
+    <div id="appLockWebNote" hidden>
+      <p style="margin-top:10px">App Lock lives in the <b>Android app</b> — you're on the website right now, and a web page can't lock itself. Grab the app (Settings → App &amp; website updates) and you'll find this same section working there.</p>
+    </div>
+    <div id="appLockControls">
+      <p id="appLockStatus" role="status" style="margin-top:10px">Checking App Lock…</p>
+      <div class="field-grid" style="margin-top:12px">
+        <label>New PIN (4–6 digits)<input id="appLockPin1" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••"></label>
+        <label>Repeat PIN<input id="appLockPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••"></label>
+      </div>
+      <button class="btn btn-acid" type="button" id="appLockSetPinBtn" style="margin-top:10px">Set PIN</button>
+      <p id="appLockPinNote" role="status" style="margin-top:8px"></p>
+      <div class="lock-row"><span><b>Lock the app</b><br>Ask for the PIN when the app opens, after it has sat in the background past your Secure Area idle time, and before the wallet opens. Needs a PIN first.</span><input type="checkbox" id="appLockEnableToggle" aria-label="Lock the app"></div>
+      <div class="lock-row"><span><b>Unlock with fingerprint / face</b><br><span id="appLockBioSub">Offered first on the lock screen when your phone has it set up. The PIN always works as the fallback.</span></span><input type="checkbox" id="appLockBioToggle" aria-label="Unlock with fingerprint or face"></div>
+      <p style="margin-top:8px">The PIN itself is <b>never stored</b> — Android keeps only a salted scramble of it on this phone. Pick one you'll remember: if it's forgotten, the only way back in is reinstalling the app.</p>
+    </div>
   </div>
 </aside>
 
@@ -2930,7 +2957,12 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
    shell blocks external fetches; live data replaces it on first success. */
 /* App version + hosted update manifest + hosted page.
    APP_VERSION tracks the APK versionName (APK v15 = "15.0", this
-   build ships in APK v32) so the update compare is apples-to-apples.
+   build ships in APK v34) so the update compare is apples-to-apples.
+   v34: the compare no longer trusts this constant alone — inside
+   the APK the native bridge (window.SleepyNative) reports the
+   REALLY installed versionName/versionCode from Android itself,
+   and installedVersion() below prefers it. APP_VERSION stays as
+   the fallback for the plain website, where there is no APK.
    Host three files side by side and point UPDATE_MANIFEST_URL at
    the JSON — that one swap wires BOTH live features below:
      https://keliiyak.github.io/pump-fun-runners/version.json
@@ -2953,7 +2985,21 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '33.0';
+var APP_VERSION = '34.0';
+/* The version actually running, as Android reports it. In the APK
+   the native bridge always wins — even if a future page stamp is
+   ever missed, the checker can never nag a build that is already
+   current (that blind trust in a hand-stamped string, plus an
+   install Android silently blocked, was the v33 update loop). */
+function installedVersion(){
+  try {
+    if (window.SleepyNative && typeof window.SleepyNative.versionName === 'function') {
+      var v = String(window.SleepyNative.versionName() || '').replace(/^v/i, '');
+      if (v) return v;
+    }
+  } catch (e) {}
+  return APP_VERSION;
+}
 var UPDATE_MANIFEST_URL = 'https://keliiyak.github.io/pump-fun-runners/version.json';
 var APP_PUBLIC_URL = 'https://keliiyak.github.io/pump-fun-runners/';
 /* The app file itself, on this site — the simple path. */
@@ -4567,6 +4613,7 @@ function detectedWalletRow(entry){
   });
 }
 function openWalletPicker(){
+  if (!appLockGate()) return;
   announceWalletApp();
   setWalletStatus('');
   renderWalletList();
@@ -4689,6 +4736,90 @@ function disconnectWallet(){
     else done();
   } catch (e) { done(); }
 }
+/* ---------- App Lock (v34): native PIN + biometric gate ----------
+   The lock itself is enforced by Android (MainActivity): the PIN
+   lives there as a salted hash, the lock screen is native, and the
+   WebView stays covered until unlock succeeds — this page only
+   drives the settings and asks the native side to raise the lock
+   before the wallet opens. On the plain website there is no
+   bridge and App Lock simply doesn't exist. Default: OFF. */
+function appLockBridge(){
+  try { return (window.SleepyNative && typeof window.SleepyNative.appLockEnabled === 'function') ? window.SleepyNative : null; }
+  catch (e) { return null; }
+}
+function appLockOn(){ var b = appLockBridge(); if (!b) return false; try { return !!b.appLockEnabled(); } catch (e) { return false; } }
+function syncAppLockAutoLock(){
+  var b = appLockBridge(); if (!b || typeof b.setAutoLockMs !== 'function') return;
+  try { b.setAutoLockMs((typeof SECURE !== 'undefined' && SECURE.idleMs) || 300000); } catch (e) {}
+}
+function renderAppLockSettings(){
+  var b = appLockBridge();
+  var webNote = $('appLockWebNote'), ctl = $('appLockControls');
+  if (!b) { if (webNote) webNote.hidden = false; if (ctl) ctl.hidden = true; return; }
+  if (webNote) webNote.hidden = true; if (ctl) ctl.hidden = false;
+  var hasPin = false, enabled = false, bio = false, bioOk = false;
+  try { hasPin = !!b.appLockHasPin(); enabled = !!b.appLockEnabled(); bio = !!b.appLockBiometricEnabled(); bioOk = !!b.biometricAvailable(); } catch (e) {}
+  var st = $('appLockStatus');
+  if (st) st.textContent = !hasPin
+    ? '🔓 App Lock is off — no PIN set yet. Set one below to be able to turn it on.'
+    : enabled ? '🔒 App Lock is ON — the PIN is asked on open, after background idle, and before the wallet.'
+              : '🔓 App Lock is off — a PIN is set, flip "Lock the app" on whenever you want it.';
+  var setBtn = $('appLockSetPinBtn'); if (setBtn) setBtn.textContent = hasPin ? 'Change PIN' : 'Set PIN';
+  var enT = $('appLockEnableToggle'); if (enT) { enT.checked = enabled; enT.disabled = !hasPin; }
+  var bioT = $('appLockBioToggle'); if (bioT) { bioT.checked = bio && bioOk; bioT.disabled = !bioOk; }
+  var bioSub = $('appLockBioSub');
+  if (bioSub) bioSub.textContent = bioOk
+    ? 'Offered first on the lock screen. The PIN always works as the fallback.'
+    : 'No fingerprint or face is set up on this phone right now — add one in Android Settings → Security and this lights up. The PIN works either way.';
+}
+function wireAppLock(){
+  var setBtn = $('appLockSetPinBtn');
+  if (setBtn) setBtn.addEventListener('click', function(){
+    var b = appLockBridge(); if (!b) return;
+    var p1 = ($('appLockPin1').value || '').trim(), p2 = ($('appLockPin2').value || '').trim();
+    var note = $('appLockPinNote');
+    function say(t){ if (note) note.textContent = t; }
+    if (!/^\d{4,6}$/.test(p1)) { say('PIN must be 4–6 digits — numbers only.'); return; }
+    if (p1 !== p2) { say('The two PINs don\'t match — type the same one twice.'); return; }
+    var ok = false;
+    try { ok = !!b.appLockSetPin(p1); } catch (e) {}
+    $('appLockPin1').value = ''; $('appLockPin2').value = '';
+    say(ok ? 'PIN saved — Android keeps only a salted scramble of it, never the PIN itself.' : 'Android refused that PIN — try another.');
+    renderAppLockSettings();
+  });
+  var enT = $('appLockEnableToggle');
+  if (enT) enT.addEventListener('change', function(){
+    var b = appLockBridge(); if (!b) return;
+    var ok = false;
+    try { ok = !!b.appLockSetEnabled(!!enT.checked); } catch (e) {}
+    if (!ok && enT.checked) toast('Set a PIN first — App Lock can\'t turn on without one.', 6000);
+    renderAppLockSettings();
+  });
+  var bioT = $('appLockBioToggle');
+  if (bioT) bioT.addEventListener('change', function(){
+    var b = appLockBridge(); if (!b) return;
+    try { b.appLockSetBiometric(!!bioT.checked); } catch (e) {}
+    renderAppLockSettings();
+  });
+}
+/* Wallet gate: with App Lock on and the native session locked,
+   connecting a wallet first raises the native lock screen; the
+   picker opens only after a successful unlock calls back in. */
+var appLockPendingWallet = false;
+function appLockGate(){
+  var b = appLockBridge(); if (!b) return true;
+  var locked = false;
+  try { locked = !!b.appLockEnabled() && !b.sessionUnlocked(); } catch (e) { locked = false; }
+  if (!locked) return true;
+  appLockPendingWallet = true;
+  try { b.showLock(); } catch (e) {}
+  toast('🔒 App Lock is on — unlock to open the wallet.', 5000);
+  return false;
+}
+window.__onAppUnlocked = function(){
+  if (appLockPendingWallet) { appLockPendingWallet = false; openWalletPicker(); }
+};
+
 /* ---------- Secure area: auto-lock / session timeout / no keys ----------
    The wallet connection lives ONLY in memory (the WALLET object) —
    never in localStorage, cookies, or the downloaded file, and no
@@ -4898,6 +5029,7 @@ function wireWallet(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-secure-idle]'), function(b){
     b.addEventListener('click', function(){
       SECURE.idleMs = +b.getAttribute('data-secure-idle') || SECURE.idleMs;
+      syncAppLockAutoLock();
       Array.prototype.forEach.call(document.querySelectorAll('[data-secure-idle]'), function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       secureLastActivityAt = Date.now();
       if (secureIsConnected()) armSecureTimers();
@@ -9610,7 +9742,8 @@ function setSettingsTab(tab){
 }
 var SETTINGS_VIEWS = { home: 'settingsHome', money: 'settingsMoneyView',
   updates: 'settingsUpdatesView', performance: 'settingsPerformanceView',
-  trading: 'settingsTradingView', profile: 'settingsProfileView' };
+  trading: 'settingsTradingView', profile: 'settingsProfileView',
+  security: 'settingsSecurityView' };
 function showSettingsView(view){
   if (!SETTINGS_VIEWS[view]) view = 'home';
   Object.keys(SETTINGS_VIEWS).forEach(function(k){
@@ -9629,6 +9762,7 @@ function showSettingsView(view){
   }
   if (view === 'trading' && typeof renderTradingSettings === 'function') renderTradingSettings();
   if (view === 'profile' && typeof renderProfileSettings === 'function') renderProfileSettings();
+  if (view === 'security' && typeof renderAppLockSettings === 'function') renderAppLockSettings();
 }
 function setSettings(open, view){
   if (view === 'app' || view === 'website') { showSettingsView('updates'); setSettingsTab(view); }
@@ -9760,6 +9894,15 @@ $('replaySplashBtn').addEventListener('click', function(){
 
 /* ---------- in-app updates: manifest check -> APK download ---------- */
 var updateState = { status: 'idle', latest: '', apkUrl: '', apkFallback: '', usedFallback: false, notes: '', lastCheck: 0, dismissedFor: '', downloadAt: 0 };
+/* v34: the "a new version is ready" toast fires ONCE per version,
+   ever — the version it last announced is remembered across opens,
+   and so is a banner dismissal. The banner itself can stay as the
+   quiet standing reminder; the nag cannot come back. */
+var UPDATE_NAG_KEY = 'pumplite.updatenag.v1';
+var UPDATE_DISMISS_KEY = 'pumplite.updatdismiss.v1';
+try { updateState.dismissedFor = localStorage.getItem(UPDATE_DISMISS_KEY) || ''; } catch (e) {}
+function updateNagSeen(){ try { return localStorage.getItem(UPDATE_NAG_KEY) || ''; } catch (e) { return ''; } }
+function updateNagMark(v){ try { localStorage.setItem(UPDATE_NAG_KEY, v || ''); } catch (e) {} }
 function manifestReady(){ return UPDATE_MANIFEST_URL && UPDATE_MANIFEST_URL.indexOf('REPLACE-ME') < 0; }
 function cmpVersion(a, b){
   var pa = String(a).replace(/^v/i, '').split('.'), pb = String(b).replace(/^v/i, '').split('.');
@@ -9844,8 +9987,8 @@ function startApkDownload(forceFallback){
   toast('Downloading Sleepy Runners v' + updateState.latest + ' — when it finishes, tap the download and hit Install. That\u2019s it, you\u2019re done.', 10000);
 }
 function renderUpdate(){
-  $('appVersionTxt').textContent = 'v' + APP_VERSION;
-  var dv = $('drawerVersion'); if (dv) dv.textContent = 'Sleepy Runners v' + APP_VERSION;
+  $('appVersionTxt').textContent = 'v' + installedVersion();
+  var dv = $('drawerVersion'); if (dv) dv.textContent = 'Sleepy Runners v' + installedVersion();
   var sBtn = $('settingsUpdateBtn'), status = $('updateStatus');
   var st = updateState.status;
   var avail = st === 'available' || st === 'downloading';
@@ -9888,8 +10031,8 @@ function renderUpdate(){
   } else if (st === 'current') {
     sBtn.textContent = 'Check for updates';
     status.textContent = updateState.downloadAt
-      ? 'All done — you\u2019re on the newest version (v' + APP_VERSION + ').'
-      : 'You\u2019re on the newest version (v' + APP_VERSION + '). Nothing to do.';
+      ? 'All done — you\u2019re on the newest version (v' + installedVersion() + ').'
+      : 'You\u2019re on the newest version (v' + installedVersion() + '). Nothing to do.';
   } else if (st === 'error') {
     sBtn.textContent = 'Try again';
     status.textContent = 'Couldn\u2019t check just now — tap Try again in a moment.';
@@ -9942,20 +10085,26 @@ function checkForUpdate(manual){
       /* Pick the download target (direct file first, Drive backup
          if the direct file isn't really there), then compare. */
       resolveApkTargets(m, function(){
-        if (cmpVersion(latest, APP_VERSION) > 0) {
+        if (cmpVersion(latest, installedVersion()) > 0) {
           updateState.status = 'available';
           renderUpdate();
           /* The manual tap that found the update also starts it —
              check and download are one tap now, not two trips. */
           if (manual) startApkDownload();
-          else toast('Sleepy Runners v' + latest + ' is ready — tap Update at the top of the app and you\u2019re done.', 8000);
+          /* Background checks announce a version exactly once —
+             if this version was already announced on an earlier
+             open, stay quiet. The banner remains as the reminder. */
+          else if (updateNagSeen() !== latest) {
+            updateNagMark(latest);
+            toast('Sleepy Runners v' + latest + ' is ready — tap Update at the top of the app and you\u2019re done.', 8000);
+          }
         } else {
           var justInstalled = !!updateState.downloadAt;
           updateState.status = 'current';
           updateState.downloadAt = 0;
           renderUpdate();
-          if (justInstalled) toast('All done — you\u2019re on Sleepy Runners v' + APP_VERSION + ' now.', 7000);
-          else if (manual) toast('Sleepy Runners v' + APP_VERSION + ' — you\u2019re up to date. Nothing to do.');
+          if (justInstalled) toast('All done — you\u2019re on Sleepy Runners v' + installedVersion() + ' now.', 7000);
+          else if (manual) toast('Sleepy Runners v' + installedVersion() + ' — you\u2019re up to date. Nothing to do.');
         }
       });
     })
@@ -10008,6 +10157,7 @@ if (updBannerBtn) updBannerBtn.addEventListener('click', function(){ checkForUpd
 var updBannerX = $('updateBannerDismiss');
 if (updBannerX) updBannerX.addEventListener('click', function(){
   updateState.dismissedFor = updateState.latest;
+  try { localStorage.setItem(UPDATE_DISMISS_KEY, updateState.latest || ''); } catch (e) {}
   renderUpdate();
 });
 /* Coming back to the app (e.g. right after installing) re-checks on
@@ -10170,6 +10320,8 @@ safeStep(wireChartZoom);
 safeStep(wireGame);
 safeStep(wireRisk);
 safeStep(wireWallet);
+safeStep(wireAppLock);
+safeStep(syncAppLockAutoLock);
 safeStep(wireAiBeta);
 safeStep(syncSellControls);
 safeStep(syncBotModeUI);
