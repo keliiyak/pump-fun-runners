@@ -2737,7 +2737,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <div id="aiCompare"></div>
 
     <h3>Learn, swap the brain, get rewarded — the improvement loop</h3>
-    <p>When a bot has done its learning, don't throw it away. <b>Grab its full data-log transcript</b> below — settings it ran, every trade, and a flaw breakdown counted from its own exits — then use that transcript two ways: <b>(1) birth a brand-new bot</b> that inherits the lessons and starts patched against the parent's flaws, or <b>(2) brain-swap the SAME bot</b>: same name, same catalog slot, and the <b>same log keeps going</b> — while its books reset in that same press (positions cleared, cash back to its starting bank, run stats + reward progress zeroed), so the new brain starts clean and can be judged on its own trades. The old brain (its settings + what it understands) is swapped out for the new improved brain as its next version, so it can improve and improve and improve. And bots that actually trade well <b>earn rewards</b> for it — see the ladder under the panel.</p>
+    <p>When a bot has done its learning, don't throw it away. <b>Grab its full data-log transcript</b> below — settings it ran, every trade, and a flaw breakdown counted from its own exits — then use that transcript two ways: <b>(1) birth a brand-new bot</b> that inherits the lessons and starts patched against the parent's flaws, or <b>(2) brain-swap the SAME bot</b>: same name, same catalog slot, and the <b>same log keeps going</b> — while its books reset in that same press (positions cleared, cash back to its starting bank, run stats zeroed), so the new brain starts clean and can be judged on its own trades. Its <b>career record — reward points, tier and leaderboard standing — is lifetime</b>: it carries over every swap, so the fight for #1 is never wiped by a brain press. The old brain (its settings + what it understands) is swapped out for the new improved brain as its next version, so it can improve and improve and improve. And bots that actually trade well <b>earn rewards</b> for it — see the ladder under the panel.</p>
     <div class="inherit-panel" id="inheritPanel" aria-label="Grab a bot transcript — create a new bot from it, or brain-swap the same bot">
       <h4>🧬 Grab the transcript — then choose: new bot, or same bot / new brain</h4>
       <p style="font-size:13px;color:var(--muted);line-height:1.6">The transcript is the bot's whole memory in one grabbable block. The new brain — child or swapped-in — reads it, names the parent's flaws (rugs, vertical chases, stalls, peaks given back), and patches exactly those before it trades again. The parent is never deleted or changed by grabbing its log.</p>
@@ -2761,7 +2761,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
         <button class="btn btn-acid" type="button" id="inheritCreateBtn">🧬 Create NEW bot from this transcript</button>
         <button class="btn btn-acid" type="button" id="inheritSwapBtn">🧠 Brain-swap the SAME bot — new brain in</button>
       </div>
-      <p style="font-size:12.5px;color:var(--dim);line-height:1.55;margin-top:9px" id="inheritSwapNote">Brain-swap keeps the same bot and the same log — name and catalog slot stay, and a BRAIN SWAP entry marks the change in that continuing log. The books reset as part of that one press: open positions are cleared, cash returns to the starting bank, and run stats + reward progress start at zero. Only its brain (settings + understanding) is replaced, saved as its next version so Compare shows old brain vs new brain. It only works on your own catalog bots — the built-in books (Game / Autopilot / Risk Runner) can be parents for a new bot, but they can't be swapped.</p>
+      <p style="font-size:12.5px;color:var(--dim);line-height:1.55;margin-top:9px" id="inheritSwapNote">Brain-swap keeps the same bot and the same log — name and catalog slot stay, and a BRAIN SWAP entry marks the change in that continuing log. The books reset as part of that one press: open positions are cleared, cash returns to the starting bank, and run stats start at zero — but its career reward points, tier and leaderboard standing are lifetime and carry over untouched. Only its brain (settings + understanding) is replaced, saved as its next version so Compare shows old brain vs new brain. It only works on your own catalog bots — the built-in books (Game / Autopilot / Risk Runner) can be parents for a new bot, but they can't be swapped.</p>
       <details>
         <summary>Or paste a transcript in — birth a bot from any saved log</summary>
         <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:6px 0 9px">Copied a transcript earlier, or got one from another bot? Paste it here and Sleepy builds a fresh bot from it: it reads the settings + lessons out of the text, applies the same flaw fixes, and writes the transcript's lessons into the new bot's instructions so it starts out knowing them.</p>
@@ -3159,7 +3159,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '41.0';
+var APP_VERSION = '42.0';
 /* The version actually running, as Android reports it. In the APK
    the native bridge always wins — even if a future page stamp is
    ever missed, the checker can never nag a build that is already
@@ -8250,10 +8250,17 @@ function wireGame(){
     resetArmed = false;
     rg.textContent = 'Reset the game';
     var cfg = BOT.cfg;
+    /* v42: same split as the bots — the human's reward points, tier
+       and bonuses are a CAREER record and survive a game reset; only
+       the run books (cash, positions, run stats, current streak)
+       start fresh. */
+    var career = gameEnsureRewards();
+    var kept = { points: career.points, tier: career.tier, bonuses: career.bonuses, streak: 0, bestStreak: career.bestStreak || 0 };
     BOOKS.runners = freshBot(cfg);
     BOT = BOOKS.runners;
+    BOT.rewards = kept;
     saveBot(); renderBot(true);
-    toast('Game reset to ' + fmtUsd(cfg.bankroll) + ' play money. Fresh level, filter rules kept.');
+    toast('Game reset to ' + fmtUsd(cfg.bankroll) + ' play money. Fresh level, filter rules kept — your career reward points (' + kept.points + ' pts) and tier carry over.', 8000);
   });
 }
 
@@ -8757,6 +8764,7 @@ function aiLoad(){
     if (raw) {
       var saved = JSON.parse(raw);
       if (saved && Array.isArray(saved.bots)) {
+        var migrated = false;
         AI.bots = saved.bots.filter(function(b){ return b && b.id && b.cfg; });
         AI.seq = saved.seq || (AI.bots.length + 1);
         AI.bots.forEach(function(b){
@@ -8767,12 +8775,14 @@ function aiLoad(){
             b.versions = [{ v: b.version || 1, ts: b.createdAt || Date.now(), note: 'Created', cfg: Object.assign({}, b.cfg), stats: { closed: 0, wins: 0, pnl: 0 } }];
           if (!b.cooldown) b.cooldown = {};
           if (!b.rewards || typeof b.rewards !== 'object')
-            b.rewards = { points: 0, tier: 0, bonuses: 0, streak: 0 };
+            b.rewards = { points: 0, tier: 0, bonuses: 0, streak: 0, bestStreak: 0 };
           ['points','tier','bonuses','streak'].forEach(function(k){
             if (typeof b.rewards[k] !== 'number' || !isFinite(b.rewards[k])) b.rewards[k] = 0;
           });
           ['cash','closed','wins','realized'].forEach(function(k){ if (typeof b[k] !== 'number' || !isFinite(b[k])) b[k] = k === 'cash' ? b.cfg.bankroll : 0; });
+          if (aiCareerMigrate(b)) migrated = true;
         });
+        if (migrated) aiSave();
       }
     }
   } catch (e) { /* fresh catalog */ }
@@ -8987,7 +8997,7 @@ function aiSimpleBot(){
   var bot2 = { id: 'bot' + Date.now().toString(36) + (AI.seq++), name: name, version: 1,
     running: false, cfg: parsed.cfg, cash: parsed.cfg.bankroll, positions: [], log: [],
     cooldown: {}, closed: 0, wins: 0, realized: 0, createdAt: Date.now(), lastScanAt: 0,
-    rewards: { points: 0, tier: 0, bonuses: 0, streak: 0 },
+    rewards: { points: 0, tier: 0, bonuses: 0, streak: 0, bestStreak: 0 }, careerV42: 1,
     versions: [{ v: 1, ts: Date.now(), note: 'Created from Simple — two numbers in, proven rules did the rest · ' + aiDescribe(parsed.cfg).join(' · '),
       cfg: Object.assign({}, parsed.cfg), stats: { closed: 0, wins: 0, pnl: 0 } }] };
   aiLog(bot2, 'CREATED', name, '', 0, null, 'v1 saved from Simple — bank ' + fmtUsd(cfg.bankroll) + ', up to ' +
@@ -9027,7 +9037,7 @@ function aiSaveBot(){
   var bot2 = { id: 'bot' + Date.now().toString(36) + (AI.seq++), name: name, version: 1,
     running: false, cfg: parsed.cfg, cash: parsed.cfg.bankroll, positions: [], log: [],
     cooldown: {}, closed: 0, wins: 0, realized: 0, createdAt: Date.now(), lastScanAt: 0,
-    rewards: { points: 0, tier: 0, bonuses: 0, streak: 0 },
+    rewards: { points: 0, tier: 0, bonuses: 0, streak: 0, bestStreak: 0 }, careerV42: 1,
     versions: [{ v: 1, ts: Date.now(), note: 'Created — ' + aiDescribe(parsed.cfg).join(' · '),
       cfg: Object.assign({}, parsed.cfg), stats: { closed: 0, wins: 0, pnl: 0 } }] };
   aiLog(bot2, 'CREATED', name, '', 0, null, 'v1 saved to catalog — ' + parsed.understood.concat(aiDescribe(parsed.cfg)).join(' · '));
@@ -9094,6 +9104,7 @@ function rewardScore(r, posPnl, pos){
     var mult = rewardStreakMult(streakAfter);
     var pts = Math.round((8 + scale + mile) * mult);
     r.points += pts; r.streak = streakAfter;
+    if (streakAfter > (r.bestStreak || 0)) r.bestStreak = streakAfter;
     return { pts: pts, note: '+' + pts + ' pts · win close: 8 base' +
       (scale ? ' + ' + scale + ' size (' + profitMult.toFixed(1) + 'x profit)' : '') +
       (mile ? ' + ' + mile + ' peak milestone (' + peakMult.toFixed(1) + 'x peak)' : '') +
@@ -9110,11 +9121,70 @@ function rewardProgress(r){
     next: next, toGo: Math.max(0, next.pts - r.points) };
 }
 function aiEnsureRewards(bot){
-  if (!bot.rewards || typeof bot.rewards !== 'object') bot.rewards = { points: 0, tier: 0, bonuses: 0, streak: 0 };
-  ['points','tier','bonuses','streak'].forEach(function(k){
+  /* v42: bot.rewards IS the bot's CAREER record — points, tier and
+     bonuses are LIFETIME: they accumulate across every brain and
+     version and are NEVER reset by a brain swap (the leaderboard a
+     brain press could erase would be broken). `streak` is the only
+     run-scoped field (current consecutive wins; it feeds the streak
+     multiplier and resets with the books); `bestStreak` is career. */
+  if (!bot.rewards || typeof bot.rewards !== 'object') bot.rewards = { points: 0, tier: 0, bonuses: 0, streak: 0, bestStreak: 0 };
+  ['points','tier','bonuses','streak','bestStreak'].forEach(function(k){
     if (typeof bot.rewards[k] !== 'number' || !isFinite(bot.rewards[k])) bot.rewards[k] = 0;
   });
   return bot.rewards;
+}
+function aiTierFromPoints(points){
+  var n = 0;
+  AI_REWARD_TIERS.forEach(function(t){ if (points >= t.pts) n++; });
+  return n;
+}
+/* v42 recovery migration: v41's brain swap zeroed bot.rewards, wiping
+   career points for any bot swapped under v41. The points were never
+   lost on paper — every scoring event logged a '🏆 PTS' line ending
+   in its running total, and every tier pay logged a '🏆 REWARD' line
+   with its amount. Rebuild the career from the log: walk the PTS
+   totals oldest→newest; consecutive totals can only move by one
+   event (+win, +1 bank, −4 loss), so a drop of more than 4 means a
+   v41 wipe restarted the counter — bank the previous run's final
+   total and keep walking. Only provable numbers are restored; the
+   log is capped at 80 entries, so a bot whose early PTS lines have
+   scrolled off recovers only what its retained log still proves. */
+function aiDeriveCareerFromLog(bot){
+  var totals = [], rewardSum = 0, bestStreak = 0;
+  (bot.log || []).slice().reverse().forEach(function(e){
+    if (!e || typeof e.reason !== 'string') return;
+    if (e.action === '🏆 PTS') {
+      var m = e.reason.match(/(\d+) pts total/);
+      if (m) totals.push(parseInt(m[1], 10));
+      var sm = e.reason.match(/streak \((\d+) wins/);
+      if (sm) bestStreak = Math.max(bestStreak, parseInt(sm[1], 10));
+    }
+    if (e.action === '🏆 REWARD' && typeof e.usd === 'number' && isFinite(e.usd)) rewardSum += e.usd;
+  });
+  var offset = 0, prev = null;
+  totals.forEach(function(t){
+    if (prev !== null && t < prev - 4) offset += prev; // counter was wiped between these two lines
+    prev = t;
+  });
+  return { points: prev === null ? 0 : offset + prev, rewardSum: rewardSum, bestStreak: bestStreak };
+}
+function aiCareerMigrate(bot){
+  if (bot.careerV42) return false;
+  var r = aiEnsureRewards(bot);
+  var hasSwap = (bot.swaps || 0) > 0 || (bot.log || []).some(function(e){ return e && e.action === '🧠 BRAIN SWAP'; });
+  if (hasSwap) {
+    var d = aiDeriveCareerFromLog(bot);
+    if (d.points > r.points) {
+      r.points = d.points;
+      var tfp = aiTierFromPoints(d.points);
+      if (tfp > r.tier) r.tier = tfp;
+      if (d.rewardSum > r.bonuses) r.bonuses = d.rewardSum;
+    }
+    if (d.bestStreak > r.bestStreak) r.bestStreak = d.bestStreak;
+  }
+  if (r.streak > r.bestStreak) r.bestStreak = r.streak;
+  bot.careerV42 = 1;
+  return true;
 }
 function aiRewardCheck(bot, silent){
   var r = aiEnsureRewards(bot), paid = [];
@@ -9137,11 +9207,13 @@ function aiScoreClose(bot, posPnl, action, pos){
   if (action === 'BANK HALF') {
     var bankRes = rewardScore(r, null, pos);
     if (pos) aiLog(bot, '🏆 PTS', pos.symbol, pos.mint, 0, null, bankRes.note + ' · ' + r.points + ' pts total');
+    aiRefreshChase();
     return;
   }
   if (posPnl == null) return;
   var res = rewardScore(r, posPnl, pos);
   if (pos) aiLog(bot, '🏆 PTS', pos.symbol, pos.mint, 0, null, res.note + ' · ' + r.points + ' pts total');
+  aiRefreshChase(); // v42: the board re-ranks on every scored close, Chase flips live
 }
 /* ---------- The same hungry ladder for the human (The Game) ----------
    The player's own BOT book scores under the identical v39 table, so
@@ -9150,8 +9222,8 @@ function aiScoreClose(bot, posPnl, action, pos){
    losers — farming tiny safe wins barely moves the ladder. Tier
    crossings pay the same paper bonuses into the player's cash. */
 function gameEnsureRewards(){
-  if (!BOT.rewards || typeof BOT.rewards !== 'object') BOT.rewards = { points: 0, tier: 0, bonuses: 0, streak: 0 };
-  ['points','tier','bonuses','streak'].forEach(function(k){
+  if (!BOT.rewards || typeof BOT.rewards !== 'object') BOT.rewards = { points: 0, tier: 0, bonuses: 0, streak: 0, bestStreak: 0 };
+  ['points','tier','bonuses','streak','bestStreak'].forEach(function(k){
     if (typeof BOT.rewards[k] !== 'number' || !isFinite(BOT.rewards[k])) BOT.rewards[k] = 0;
   });
   return BOT.rewards;
@@ -9354,8 +9426,9 @@ function buildBotLogHarvest(){
     lines.push('Lineage: ' + (b.parentName ? 'learned from ' + b.parentName : 'original') + ' · brain swaps: ' + (b.swaps || 0));
     lines.push('Current books: cash ' + fmtUsd(b.cash) + ' · open ' + (b.positions || []).length +
       ' · closed ' + (b.closed || 0) + ' · wins ' + (b.wins || 0) + ' · realized P&L ' + fmtSignedUsd(b.realized || 0));
-    lines.push('Points / rewards: ' + rw.points + ' pts · tier ' + (rw.tier > 0 ? AI_REWARD_TIERS[rw.tier - 1].name : 'none') +
-      ' · bonuses ' + fmtUsd(rw.bonuses) + ' · streak ' + rw.streak);
+    lines.push('Points / rewards (CAREER, lifetime — never reset by brain swaps): ' + rw.points + ' pts · tier ' + (rw.tier > 0 ? AI_REWARD_TIERS[rw.tier - 1].name : 'none') +
+      ' · bonuses ' + fmtUsd(rw.bonuses) + ' · streak ' + rw.streak + ' · best streak ' + (rw.bestStreak || 0) +
+      (b.chase ? ' · 🏃 CHASING #1 (' + (b.chaseGap || 0) + ' pts back)' : ''));
     (b.versions || []).forEach(function(ver){ harvestVersionSection(b, ver).forEach(function(l){ lines.push(l); }); });
   });
   inheritSources().filter(function(src){ return src.kind !== 'custom'; }).forEach(function(src){
@@ -9366,7 +9439,7 @@ function buildBotLogHarvest(){
     lines.push('Record: ' + data.closed + ' closed · ' + data.wins + ' wins · P&L ' + fmtSignedUsd(data.pnl) + ' · cash ' + fmtUsd(data.cash));
     if (src.kind === 'game') {
       var grw2 = gameEnsureRewards();
-      lines.push('Points / rewards: ' + grw2.points + ' pts · tier ' + (grw2.tier > 0 ? AI_REWARD_TIERS[grw2.tier - 1].name : 'none') + ' · bonuses ' + fmtUsd(grw2.bonuses) + ' · streak ' + grw2.streak);
+      lines.push('Points / rewards (CAREER, lifetime): ' + grw2.points + ' pts · tier ' + (grw2.tier > 0 ? AI_REWARD_TIERS[grw2.tier - 1].name : 'none') + ' · bonuses ' + fmtUsd(grw2.bonuses) + ' · streak ' + grw2.streak + ' · best streak ' + (grw2.bestStreak || 0));
     }
     lines.push(buildTranscript(data).text);
   });
@@ -9408,7 +9481,8 @@ function downloadBotLogHarvest(){
      lineage recorded, transcript lessons written into instructions.
    - brainSwap(): the SAME custom bot keeps name / slot / log; its
      books reset in that same press (positions cleared, cash back to
-     the starting bank, run stats + reward progress zeroed), and its
+     the starting bank, run stats zeroed — v42: career points, tier
+     and leaderboard standing are lifetime and carry over), and its
      brain is replaced by the patched one, saved as its next version
      (Compare shows the swap; earlier version stats stay in versions). */
 var inheritSelId = '';
@@ -9598,7 +9672,7 @@ function createChildBot(){
     running: false, cfg: cfg, cash: cfg.bankroll, positions: [], log: [],
     cooldown: {}, closed: 0, wins: 0, realized: 0, createdAt: Date.now(), lastScanAt: 0,
     parentName: data.name + ' v' + data.version, parentId: inheritCache.src.id,
-    rewards: { points: 0, tier: 0, bonuses: 0, streak: 0 },
+    rewards: { points: 0, tier: 0, bonuses: 0, streak: 0, bestStreak: 0 }, careerV42: 1,
     versions: [{ v: 1, ts: Date.now(),
       note: 'Born from ' + data.name + ' v' + data.version + ' transcript — fixes: ' + built.fixes.join(' · '),
       cfg: Object.assign({}, cfg), stats: { closed: 0, wins: 0, pnl: 0 } }] };
@@ -9611,12 +9685,16 @@ function createChildBot(){
   var cat = $('aiCatalog'); if (cat) cat.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 function aiResetBotBooks(bot){
+  /* Run books reset (v41) — positions, cash, run closed/wins/realized.
+     v42 split: the CAREER record (points, tier, bonuses, best streak,
+     leaderboard standing) is lifetime and is NOT touched here; only
+     the current win streak restarts with the fresh books. */
   bot.cash = bot.cfg.bankroll;
   bot.positions = [];
   bot.closed = 0; bot.wins = 0; bot.realized = 0;
   bot.cooldown = {};
   bot.lastScanAt = 0; bot.lastExitScan = 0;
-  bot.rewards = { points: 0, tier: 0, bonuses: 0, streak: 0 };
+  aiEnsureRewards(bot).streak = 0;
 }
 function brainSwap(){
   if (!inheritCache) renderInherit();
@@ -9634,13 +9712,15 @@ function brainSwap(){
   bot.version += 1;
   bot.swaps = (bot.swaps || 0) + 1;
   bot.versions.push({ v: bot.version, ts: Date.now(),
-    note: '🧠 BRAIN SWAP #' + bot.swaps + ' — old brain out, transcript-fixed brain in; books reset in the same press (positions cleared, cash restored to the starting bank, run stats + reward progress zeroed) · ' + (changed.length ? changed.join(' · ') : 'no numeric settings changed — understanding updated from its own log'),
+    note: '🧠 BRAIN SWAP #' + bot.swaps + ' — old brain out, transcript-fixed brain in; books reset in the same press (positions cleared, cash restored to the starting bank, run stats zeroed) · career points/tier/leaderboard standing are lifetime and carry over · ' + (changed.length ? changed.join(' · ') : 'no numeric settings changed — understanding updated from its own log'),
     cfg: Object.assign({}, newCfg), stats: { closed: 0, wins: 0, pnl: 0 } });
   aiResetBotBooks(bot);
   aiLog(bot, '🧠 BRAIN SWAP', bot.name, '', 0, null,
     'v' + bot.version + ': same bot, same log, new brain learned from its own full transcript — fixes: ' + built.fixes.join(' · ') +
     ' · Books reset in this same press: positions cleared, cash restored to ' + fmtUsd(bot.cfg.bankroll) +
-    ', run stats + reward progress zeroed. Previous run in this log: ' + oldClosed + ' closed, ' + oldWins +
+    ', run stats zeroed. Career record kept (v42): ' + aiEnsureRewards(bot).points + ' pts · ' +
+    (aiEnsureRewards(bot).tier > 0 ? AI_REWARD_TIERS[aiEnsureRewards(bot).tier - 1].name : 'no tier yet') +
+    ' — points, tier and leaderboard standing are lifetime and never reset. Previous run in this log: ' + oldClosed + ' closed, ' + oldWins +
     ' wins, P&L ' + fmtSignedUsd(oldPnl) + ' (kept above + in version history).');
   aiCompareId = bot.id;
   aiSave(); renderAi();
@@ -9659,7 +9739,7 @@ function createBotFromPaste(){
     running: false, cfg: parsed.cfg, cash: parsed.cfg.bankroll, positions: [], log: [],
     cooldown: {}, closed: 0, wins: 0, realized: 0, createdAt: Date.now(), lastScanAt: 0,
     parentName: baseName + ' (pasted transcript)', parentId: 'paste',
-    rewards: { points: 0, tier: 0, bonuses: 0, streak: 0 },
+    rewards: { points: 0, tier: 0, bonuses: 0, streak: 0, bestStreak: 0 }, careerV42: 1,
     versions: [{ v: 1, ts: Date.now(), note: 'Born from a pasted transcript — ' + aiDescribe(parsed.cfg).join(' · '),
       cfg: Object.assign({}, parsed.cfg), stats: { closed: 0, wins: 0, pnl: 0 } }] };
   aiLog(bot, 'CREATED', bot.name, '', 0, null,
@@ -9710,6 +9790,7 @@ function renderAiCatalog(){
         ? ' · 🏆 ' + AI_REWARD_TIERS[brw.tier - 1].name
         : ' · ' + Math.max(0, AI_REWARD_TIERS[0].pts - brw.points) + ' pts to ' + AI_REWARD_TIERS[0].name));
       if (brw.streak >= 3) li.appendChild(document.createTextNode(' · 🔥 ' + brw.streak + '-win streak'));
+      if (b.chase) li.appendChild(document.createTextNode(' · 🏃 chasing #1 (' + (b.chaseGap || 0) + ' back)'));
       ol.appendChild(li);
     });
     lb.appendChild(ol);
@@ -9727,6 +9808,7 @@ function renderAiCatalog(){
       var tierName = AI_REWARD_TIERS[rw.tier - 1].name;
       head.appendChild(el('span', 'reward-tag' + (tierName === 'Legend' ? ' legend' : ''), '🏆 ' + tierName.toUpperCase() + (tierName === 'Legend' ? ' · GRADUATED' : '')));
     }
+    if (bot.chase) head.appendChild(el('span', 'reward-tag', '🏃 CHASING #1 · ' + (bot.chaseGap || 0) + ' PTS BACK'));
     head.appendChild(el('span', 'ai-run-state', bot.running ? '● BETA TESTING · PAPER' : '○ PAUSED'));
     card.appendChild(head);
     card.appendChild(el('p', 'ai-bot-sub', aiDescribe(bot.cfg).join(' · ')));
@@ -9749,6 +9831,7 @@ function renderAiCatalog(){
     if (rp.next) rpLabel.appendChild(el('b', '', rp.toGo + ' pts to ' + rp.next.name));
     else rpLabel.appendChild(el('b', '', 'MAX TIER'));
     if (rw.streak >= 3) rpLabel.appendChild(el('span', 'rp-streak', '🔥 ' + rw.streak + '-win streak'));
+    else if ((rw.bestStreak || 0) >= 3) rpLabel.appendChild(el('span', 'rp-streak', 'best streak 🔥 ' + rw.bestStreak));
     rpBox.appendChild(rpLabel);
     var rpTrack = el('div', 'reward-track');
     var rpFill = el('span', 'reward-fill');
@@ -9932,8 +10015,102 @@ function aiEntry(bot, t){
   aiSave();
   return true;
 }
+/* ---------- v42 Chase mode: the leaderboard drives behavior ----------
+   Cory: "fix the leaderboard to where it's constantly going so the
+   bots can always thrive on hitting number one… if they can't make
+   enough points to get to number one, make them move / thrive on
+   trying to get to number one. So they have to take the risk."
+   The board is live (career points, re-ranked every render/tick off
+   the same totals aiScoreClose writes). A bot more than CHASE_GAP
+   career points behind #1 is CHASING: its candidate gate steps ONE
+   notch looser (Strict→Normal, Normal→Loose, Loose stays Loose) and
+   its pick order hunts upside (momentum × room-to-run) instead of
+   raw momentum. The #1 bot (and anyone within the gap) plays its
+   configured profile straight. GUARDRAILS, non-negotiable house
+   rules: a chasing bot must ALSO pass the Loose profile gate — Chase
+   can never take a coin Loose would reject, no near-certain losers,
+   no gate bypass; stops / rug exits / bank rules are untouched;
+   paper only. Every Chase on/off transition is logged, so the
+   risk-taking is readable in the bot's log. */
+var CHASE_GAP = 25;
+function aiLeaderStanding(){
+  var top = -1, leader = null;
+  AI.bots.forEach(function(b){
+    var p = aiEnsureRewards(b).points;
+    if (p > top) { top = p; leader = b; }
+  });
+  return { points: Math.max(0, top), bot: leader };
+}
+function aiBotProfileName(cfg){
+  var fields = [['minLiq','minLiq'],['minVol','minVol'],['m5Min','m5Min'],['m5Max','m5Max'],['maxDevBuySol','maxDevBuySol'],['maxAgeMin','runMaxAgeMin']];
+  var best = 'strict', bestScore = -1;
+  ['strict','normal','loose'].forEach(function(name){
+    var p = GATE_PROFILES[name], s = 0;
+    fields.forEach(function(f){ if (cfg[f[0]] === p[f[1]]) s++; });
+    if (s > bestScore) { bestScore = s; best = name; }
+  });
+  return best;
+}
+function aiChaseProfileName(bot){
+  var base = aiBotProfileName(bot.cfg);
+  return base === 'strict' ? 'normal' : 'loose';
+}
+function aiChaseCfg(bot){
+  var p = GATE_PROFILES[aiChaseProfileName(bot)];
+  return Object.assign({}, bot.cfg, {
+    minLiq: p.minLiq, minVol: p.minVol, m5Min: p.m5Min, m5Max: p.m5Max,
+    maxAgeMin: p.runMaxAgeMin, maxDevBuySol: p.maxDevBuySol });
+}
+function aiLoosePass(bot, t){
+  var p = GATE_PROFILES.loose;
+  var cfg = Object.assign({}, BOT_RUNNER_DEFAULTS, bot.cfg, {
+    runMinAgeSec: p.runMinAgeSec, runMaxAgeMin: p.runMaxAgeMin,
+    m5Min: p.m5Min, m5Max: p.m5Max, runMinMcap: p.runMinMcap, runMaxMcap: p.runMaxMcap,
+    minLiq: p.minLiq, minVol: p.minVol, maxDevBuySol: p.maxDevBuySol,
+    minBuys5: p.minBuys5, buySellRatio: p.buySellRatio, maxChurn: p.maxChurn,
+    maxAvgTrade: p.maxAvgTrade, minLiqRatio: p.minLiqRatio, skyRampSec: p.skyRampSec });
+  return runnerVerdict(t, { cfg: cfg, positions: bot.positions, cooldown: bot.cooldown }).pass;
+}
+function aiRefreshChase(){
+  if (AI.bots.length < 2) {
+    AI.bots.forEach(function(b){ b.chase = false; b.chaseGap = 0; });
+    return;
+  }
+  var lead = aiLeaderStanding();
+  AI.bots.forEach(function(bot){
+    var pts = aiEnsureRewards(bot).points;
+    var gap = lead.points - pts;
+    var should = gap > CHASE_GAP;
+    var was = bot.chase;
+    bot.chaseGap = gap;
+    if (was === undefined) { bot.chase = should; return; } // first compute after load: set silently
+    if (should && !was) {
+      bot.chase = true;
+      aiLog(bot, '🏃 CHASE', bot.name, '', 0, null,
+        'Chasing #1 — ' + gap + ' pts back of ' + (lead.bot ? lead.bot.name : 'the leader') + ' (' + lead.points +
+        ' career pts). Gate steps one notch looser (' + aiBotProfileName(bot.cfg) + ' → ' + aiChaseProfileName(bot) +
+        ') and it hunts upside (momentum × room to run) until it takes the top spot. Stops and rug exits unchanged; ' +
+        'nothing the Loose gate rejects gets in — the risk is taken inside the filters, not around them.');
+    } else if (!should && was) {
+      bot.chase = false;
+      if (gap === 0) aiLog(bot, '👑 #1', bot.name, '', 0, null,
+        'Took #1 on the career leaderboard (' + pts + ' pts) — Chase off. Defending the top spot with its normal ' +
+        aiBotProfileName(bot.cfg) + ' profile now.');
+      else aiLog(bot, '🏃 CHASE OFF', bot.name, '', 0, null,
+        'Chase off — back within ' + CHASE_GAP + ' pts of #1 (' + gap + ' back). Normal ' +
+        aiBotProfileName(bot.cfg) + ' profile restored.');
+    }
+  });
+}
 function aiCandidate(bot, t){
-  var cfg = bot.cfg, now = Date.now();
+  /* v42: in Chase mode the checks run on the one-notch-looser cfg,
+     and the Loose gate is a hard floor on top of them. */
+  if (!aiCandidateCheck(bot, t, bot.chase ? aiChaseCfg(bot) : bot.cfg)) return false;
+  if (bot.chase && !aiLoosePass(bot, t)) return false;
+  return true;
+}
+function aiCandidateCheck(bot, t, cfg){
+  var now = Date.now();
   if (!t || !t.price || t.price <= 0 || !t.created) return false;
   var a = (now - t.created) / 1000;
   if (a < 20 || a > cfg.maxAgeMin * 60) return false;
@@ -10012,11 +10189,19 @@ function aiTickBot(bot){
   if (unbankedOpen(bot) >= cfg.maxOpen || bot.cash < cfg.entry) return;
   var candidates = Object.keys(pool).map(function(m){ return pool[m]; })
     .filter(function(t){ return aiCandidate(bot, t); })
-    .sort(function(x, y){ return (y.m5 || 0) - (x.m5 || 0); });
+    .sort(function(x, y){
+      if (bot.chase) { // v42: chasing bots hunt upside — momentum × room to run
+        var xs = (x.m5 || 0) * Math.min(20, RUN_ZONE_TOP / (x.mcap || RUN_ZONE_TOP));
+        var ys = (y.m5 || 0) * Math.min(20, RUN_ZONE_TOP / (y.mcap || RUN_ZONE_TOP));
+        return ys - xs;
+      }
+      return (y.m5 || 0) - (x.m5 || 0);
+    });
   if (candidates.length) aiEntry(bot, candidates[0]);
 }
 function aiTick(){
   var any = false;
+  aiRefreshChase(); // v42: standings first — Chase state is set before any bot scans
   AI.bots.forEach(function(bot){ if (bot.running) { any = true; aiTickBot(bot); } });
   if (any && currentView === 'ai') renderAi();
   else if (any) renderAiCatalog();
