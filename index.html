@@ -975,6 +975,11 @@ body.in-game .foot,body.in-ai .foot{display:none}
 .wallet-bar.connected .wallet-txt b{color:#ffb3b3}
 .wallet-btn{min-height:40px;padding:0 15px;border-radius:999px;border:1px solid rgba(92,225,216,.5);background:var(--tifbg);color:var(--tif2);font-weight:800;font-size:13px;white-space:nowrap}
 .wallet-bar.connected .wallet-btn{border-color:rgba(240,138,138,.6);background:rgba(240,138,138,.12);color:#ffb3b3}
+/* v45: inside the Runners view the bar is a panel in the view's own
+   grid (bordered, rounded) instead of a full-bleed global strip,
+   and [hidden] (set while a wallet is connected) always wins. */
+#homeView .wallet-bar{border:1px solid var(--line);border-radius:14px}
+.wallet-bar[hidden]{display:none}
 .paper-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:var(--tifbg);border:1px solid rgba(92,225,216,.5);color:var(--tif2);font-size:9.5px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
 .real-tag{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 11px;border-radius:999px;background:rgba(242,201,76,.12);border:1px solid rgba(242,201,76,.6);color:var(--amber);font-size:11px;font-weight:900;letter-spacing:.05em;white-space:nowrap}
 body.wallet-live .real-tag{background:rgba(240,138,138,.16);border-color:rgba(240,138,138,.75);color:#ffb3b3}
@@ -1988,14 +1993,8 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <span>Settings</span>
   </button>
 </nav>
-<div class="wallet-bar" id="walletBar" role="status" aria-live="polite">
-  <div class="wrap wallet-bar-in">
-    <span class="wallet-dot" aria-hidden="true"></span>
-    <span class="wallet-txt" id="walletBarTxt"><b>NO WALLET CONNECTED</b> · Main runners = real-money side (locked) · Paper money only in The Game + AI Beta.</span>
-    <span class="secure-pill" id="securePill" hidden>🔒 Auto-lock <span class="num" id="secureCount">—</span></span>
-    <button class="wallet-btn" type="button" id="walletBarBtn" aria-haspopup="dialog">Connect wallet</button>
-  </div>
-</div>
+<!-- v45: the wallet bar no longer lives here. It moved inside the
+     Runners view (its only home), as that view's first panel. -->
 <div class="install-prompt" id="installPrompt" role="dialog" aria-modal="true" aria-labelledby="installPromptTxt" hidden>
   <div class="install-prompt-card">
     <span class="install-prompt-txt" id="installPromptTxt"><b>Update ready.</b></span>
@@ -2269,6 +2268,20 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
 
 <main class="wrap layout" id="main">
 <div class="view" id="homeView" aria-label="Runners leaderboard area">
+
+  <!-- v45 Calm UI: the wallet bar lives HERE only — the Runners view
+       is the real-money side, the one place the connect nag is
+       relevant. It is not part of The Game, AI Beta, Board or
+       Settings output at all, and setWallet() hides it outright
+       while a wallet is connected. -->
+  <div class="wallet-bar" id="walletBar" role="status" aria-live="polite">
+    <div class="wallet-bar-in">
+      <span class="wallet-dot" aria-hidden="true"></span>
+      <span class="wallet-txt" id="walletBarTxt"><b>NO WALLET CONNECTED</b> · Main runners = real-money side (locked) · Paper money only in The Game + AI Beta.</span>
+      <span class="secure-pill" id="securePill" hidden>🔒 Auto-lock <span class="num" id="secureCount">—</span></span>
+      <button class="wallet-btn" type="button" id="walletBarBtn" aria-haspopup="dialog">Connect wallet</button>
+    </div>
+  </div>
 
   <div class="banner" id="banner" role="status" hidden>
     <span id="bannerText"></span>
@@ -3175,7 +3188,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '44.0';
+var APP_VERSION = '45.0';
 /* The version actually running, as Android reports it. In the APK
    the native bridge always wins — even if a future page stamp is
    ever missed, the checker can never nag a build that is already
@@ -4602,7 +4615,11 @@ function setWallet(address, entry, watchOnly){
   var nameUp = WALLET.name ? WALLET.name.toUpperCase() : 'WALLET';
   document.body.classList.toggle('wallet-live', WALLET.connected);
   var bar = $('walletBar'), txt = $('walletBarTxt'), btn = $('walletBarBtn');
-  if (bar) bar.classList.toggle('connected', WALLET.connected);
+  /* v45: the bar is the Runners view's connect nag — while a wallet
+     is connected it renders nowhere at all (the auto-lock countdown
+     still lives in Settings → Secure area). Disconnected, it shows
+     only inside the Runners view, where it now lives. */
+  if (bar) { bar.classList.toggle('connected', WALLET.connected); bar.hidden = WALLET.connected; }
   if (txt) txt.innerHTML = WALLET.connected
     ? (WALLET.watchOnly
       ? '<b>⚠ WATCHING ' + escHtml(shortAddr(WALLET.address)) + ' — READ-ONLY, REAL-CASH SIDE.</b> This app can\'t sign for that wallet. Buy/Sell on the main runners opens Pump.fun — whichever wallet you connect there spends <b>actual money, NOT paper</b>. Paper money only lives in The Game + AI Beta.'
