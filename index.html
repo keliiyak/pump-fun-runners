@@ -2037,7 +2037,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <label>Custom press $<input data-cfg="entry" type="number" min="0.25" step="0.25" inputmode="decimal"></label>
       <label>Paper bankroll $<input data-cfg="bankroll" type="number" min="5" step="5" inputmode="decimal"></label>
       <label>Max open positions<input data-cfg="maxOpen" type="number" min="1" max="10" step="1" inputmode="numeric"></label>
-      <label>Bank half at +$<input data-cfg="bankAtUsd" type="number" min="0.05" step="0.05" inputmode="decimal"></label>
+      <label>Bank half at % of entry<input data-cfg="bankAtPct" type="number" min="5" step="5" inputmode="decimal"></label>
     </div>
     <button class="btn btn-acid" type="button" id="watchAdBtn2">▶ Watch ad · +$10 paper</button>
     <button class="btn btn-tif" type="button" id="donateBtn3">Donate · 100× paper</button>
@@ -2650,7 +2650,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <label>Momentum 5m max %<input id="aiM5Max" type="number" min="10" step="10" inputmode="decimal" value="150"></label>
       <label>Max coin age (minutes)<input id="aiMaxAge" type="number" min="1" max="60" step="1" inputmode="numeric" value="5"></label>
       <label>Max dev buy (SOL)<input id="aiMaxDev" type="number" min="0" step="0.5" inputmode="decimal" value="2"></label>
-      <label>Bank half at +$<input id="aiBankAt" type="number" min="0.05" step="0.05" inputmode="decimal" value="0.40"></label>
+      <label>Bank half at % of entry<input id="aiBankAt" type="number" min="5" step="5" inputmode="decimal" value="50"></label>
       <label>Hard stop −%<input id="aiStop" type="number" min="5" max="95" step="5" inputmode="numeric" value="35"></label>
       <label>Trailing stop −%<input id="aiTrail" type="number" min="5" max="90" step="5" inputmode="numeric" value="35"></label>
       <label>Max hold (minutes)<input id="aiMaxHold" type="number" min="1" max="240" step="1" inputmode="numeric" value="20"></label>
@@ -2756,7 +2756,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
           <label>5m momentum max %<input id="botM5Max" type="number" step="5" inputmode="decimal"></label>
           <label>Confirm scans before buy<input id="botConfirm" type="number" min="1" max="5" step="1" inputmode="numeric"></label>
           <label>Rug exit: liq drop −%<input id="botRugDrop" type="number" min="10" max="90" step="5" inputmode="numeric"></label>
-          <label>Bank half at +$<input id="botBankAt" type="number" min="0.05" step="0.05" inputmode="decimal"></label>
+          <label>Bank half at % of entry<input id="botBankAt" type="number" min="5" step="5" inputmode="decimal"></label>
           <label>Hard stop −%<input id="botStop" type="number" min="5" max="90" step="1" inputmode="numeric"></label>
           <label>Runner trailing stop −%<input id="botTrail" type="number" min="5" max="90" step="1" inputmode="numeric"></label>
           <label>Max hold (minutes)<input id="botMaxHold" type="number" min="5" step="5" inputmode="numeric"></label>
@@ -2770,7 +2770,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
           <li><b>No coin is safe — passing is not safe.</b> A coin that passes is only less-bad right now: it can still rug, get dumped on, or go to zero in seconds. Most fresh coins do. That is why the board is often empty and why near-misses are watch-only with buys locked.</li>
           <li><b>Skyrocket / dev-loaded = filtered out.</b> Dev buy over <b>2 SOL</b> at mint, market cap already too high for its age, already graduated, or one whale-sized average trade — skipped, no matter how green the candle is. That's the dev pumping it stupidly high before you ever had a chance.</li>
           <li><b>Dead status = filtered out.</b> Liquidity under <b>$1.8K</b>, 5m volume under <b>$1K</b>, fewer than <b>12 buys</b>, buys not clearly beating sells, missing buy/sell data, wash churn, or already dumping 40% off its peak — skipped. If the status doesn't look right, it doesn't list and nobody's press touches it.</li>
-          <li><b>One bot, learning correctly.</b> $1.25 paper entries, one buy per scan, best cleanest setup wins, must pass <b>2 straight scans</b> without going vertical or dumping. Bank half at <b>+$0.40</b>, −35% stop needs a second harder dip, liquidity pulled 30% bails instantly, 20-minute time exit. Judge it after 20+ closed trades in the log — that's the lesson, on fake money.</li>
+          <li><b>One bot, learning correctly.</b> $1.25 paper entries, one buy per scan, best cleanest setup wins, must pass <b>2 straight scans</b> without going vertical or dumping. Bank half at <b>+50% of the entry</b>, −35% stop needs a second harder dip, liquidity pulled 30% bails instantly, 20-minute time exit. Judge it after 20+ closed trades in the log — that's the lesson, on fake money.</li>
         </ol>
         <p class="bot-note" id="noteRunners">Turbo mode (10s refresh, in ☰ Settings → Performance) fits this window best. Fills model real money: curve impact by liquidity, 1% curve fee, 0.0012 SOL priority+tip at the live SOL price, latency drift, 5% slippage tolerance (beat it and the fill fails), partial/no fill on a rug, glitch quotes rejected. Passing means less-bad right now, never safe — most fresh coins still go to zero, so this stays paper until the log proves green. It can never sign a real transaction.</p>
         </details>
@@ -2817,7 +2817,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
           <label>Max age (minutes)<input data-risk-cfg="maxAgeMin" type="number" min="1" max="60" step="1" inputmode="numeric"></label>
           <label>Min liquidity $<input data-risk-cfg="minLiq" type="number" min="0" step="100" inputmode="numeric"></label>
           <label>Max dev buy (SOL)<input data-risk-cfg="maxDevBuySol" type="number" min="0" step="1" inputmode="decimal"></label>
-          <label>Bank half at +$<input data-risk-cfg="bankAtUsd" type="number" min="0.05" step="0.05" inputmode="decimal"></label>
+          <label>Bank half at % of entry<input data-risk-cfg="bankAtPct" type="number" min="5" step="5" inputmode="decimal"></label>
           <label>Hard stop −%<input data-risk-cfg="stopPct" type="number" min="5" max="95" step="5" inputmode="numeric"></label>
           <label>Trailing stop −%<input data-risk-cfg="trailPct" type="number" min="5" max="95" step="5" inputmode="numeric"></label>
           <label>Rug exit: liq drop −%<input data-risk-cfg="rugDropPct" type="number" min="10" max="95" step="5" inputmode="numeric"></label>
@@ -2825,7 +2825,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
           <label>Slippage tolerance %<input data-risk-cfg="slipPct" type="number" min="0" max="50" step="1" inputmode="decimal"></label>
           <label>Priority + tip (SOL)<input data-risk-cfg="prioritySol" type="number" min="0" step="0.0002" inputmode="decimal"></label>
         </div>
-        <p class="bot-note">Full-send defaults: hottest 5m momentum wins, no dev-buy cap (99 SOL), no liquidity floor, no confirmation scans, −50% hard stop with no second-dip mercy, bank half at +$0.80, −40% trail, 10-minute max hold. Tune one knob at a time and judge by expectancy in the stats — that's the lesson. Every trade snapshots these settings into its log line, so you can see exactly which tuning produced which outcome.</p>
+        <p class="bot-note">Full-send defaults: hottest 5m momentum wins, no dev-buy cap (99 SOL), no liquidity floor, no confirmation scans, −50% hard stop with no second-dip mercy, bank half at +50% of entry, −40% trail, 10-minute max hold. Tune one knob at a time and judge by expectancy in the stats — that's the lesson. Every trade snapshots these settings into its log line, so you can see exactly which tuning produced which outcome.</p>
         </details>
       </div>
       <div>
@@ -3077,7 +3077,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '36.0';
+var APP_VERSION = '37.0';
 /* The version actually running, as Android reports it. In the APK
    the native bridge always wins — even if a future page stamp is
    ever missed, the checker can never nag a build that is already
@@ -5239,7 +5239,7 @@ function paperTrade(t){
   } else {
     var verdict = runnerVerdict(t);
     if (!verdict.pass) { toast(t.symbol + ' is filtered out (' + verdict.reason + ') — quick buy stays locked.'); return; }
-    if (BOT.positions.length >= BOT.cfg.maxOpen) {
+    if (unbankedOpen(BOT) >= BOT.cfg.maxOpen) {
       toast('Paper book is full (' + BOT.cfg.maxOpen + ' open). Sell one first, or raise Max open in ☰ Settings → Money & wallet.'); return;
     }
     if (BOT.cash < BOT.cfg.entry) {
@@ -5272,7 +5272,7 @@ function fullRiskBuy(t){
   if (!t) { toast('That coin just left the feed — pick another from the board.'); return; }
   if (gameMode === 'real') { mainTrade(t, 'buy'); return; }
   if (paperPosition(t.mint)) { paperTrade(t); return; }
-  if (BOT.positions.length >= BOT.cfg.maxOpen) {
+  if (unbankedOpen(BOT) >= BOT.cfg.maxOpen) {
     toast('Paper book is full (' + BOT.cfg.maxOpen + ' open). Sell one first, or raise Max open in Settings → Money & wallet.'); return;
   }
   if (BOT.cash < BOT.cfg.entry) {
@@ -5396,7 +5396,7 @@ function pumpBoardBuy(t){
   if (!t) { toast('That coin just left the feed — pick another from the board.'); return; }
   // PAPER ONLY, always — even when The Game below is flipped to Real.
   if (paperPosition(t.mint)) { paperTrade(t); return; }
-  if (BOT.positions.length >= BOT.cfg.maxOpen) {
+  if (unbankedOpen(BOT) >= BOT.cfg.maxOpen) {
     toast('Paper book is full (' + BOT.cfg.maxOpen + ' open). Sell one first, or raise Max open in Settings → Money & wallet.'); return;
   }
   if (BOT.cash < BOT.cfg.entry) {
@@ -6038,7 +6038,7 @@ function coachDiagnose(f){
   } else if (f.action === 'TRAIL EXIT') {
     cause = 'This one ran, then gave it back. After banking rules armed, it fell ' + BOT.cfg.trailPct + '% from its peak and the trailing exit closed it under water (' + fmtSignedUsd(f.pnl) + ' total). ' + f.reason +
       ' In plain words: the top came and went, and not enough was banked on the way up.';
-    fixes = ['Bank earlier: your bank-half trigger is +$' + BOT.cfg.bankAtUsd.toFixed(2) + ' — on fast coins, sell 50% by hand the moment you are up, instead of waiting for the rule.',
+    fixes = ['Bank earlier: your bank-half trigger is +' + bankPctLabel(BOT.cfg) + '% of the entry — on fast coins, sell 50% by hand the moment you are up, instead of waiting for the rule.',
       'Once a coin doubles your press in value, it owes you your entry back: sell enough to recover the press, let the rest ride free.',
       'A tighter trail (Settings → AI Beta bot rules) keeps more of the peak — trade-off: it also shakes you out of some runners that recover.'];
   } else if (f.action === 'TIME EXIT') {
@@ -6054,7 +6054,7 @@ function coachDiagnose(f){
       (dev != null && dev > 2 ? ' Entry note: the dev had loaded ' + dev.toFixed(2) + ' SOL at mint; those coins often dump on the first buyers.' : '') +
       (verdictTxt && verdictTxt.indexOf('PASS') !== 0 ? ' The board had flagged this entry: ' + verdictTxt + '.' : '') +
       ' Fees and slippage are in that number too — on a ' + (e ? fmtUsd(e.usd) : 'small') + ' press they take a real bite before price even moves.';
-    fixes = ['Decide the exit before you press: “bank half at +$' + BOT.cfg.bankAtUsd.toFixed(2) + ', out at −' + BOT.cfg.stopPct + '%” — then let the rules, not the wick, make the call.',
+    fixes = ['Decide the exit before you press: “bank half at +' + bankPctLabel(BOT.cfg) + '% of the entry, out at −' + BOT.cfg.stopPct + '%” — then let the rules, not the wick, make the call.',
       'If you sell by hand, sell into strength (a green push), not into the first red candle — panic exits pay the worst price in the pool.',
       'Replay the same setup on paper at the $0.25 press until the pattern feels boring. Boring is the goal before Real.'];
   }
@@ -6692,7 +6692,7 @@ var BOT_KEY_V2 = 'pumplite.paperbot.v2';
    at 2 SOL, real buy pressure (12+ buys, buys clearly beating sells),
    $1.8K+ liquidity, $1K+ 5m volume, no wash churn, no whale-average
    trades, not already dumping off its peak. $1.25 entries, bank half
-   at +$0.40, wide −35% stop that needs a second harder dip, instant
+   at +50% of the entry, wide −35% stop that needs a second harder dip, instant
    bail on a 30% liquidity pull, 20-minute time exit. */
 var BOT_RUNNERS = {
   maxOpen: 3, minLiq: 1800, minVol: 1000,
@@ -6705,7 +6705,7 @@ var BOT_RUNNERS = {
   minBuys5: 12, buySellRatio: 1.25, maxChurn: 8, maxAvgTrade: 350,
   minLiqRatio: 0.04, skyRampSec: 300,
   confirmScans: 2, rugDropPct: 30,
-  bankAtUsd: 0.40, stopPct: 35, trailPct: 35, maxHoldMin: 20, slipPct: 5,
+  bankAtPct: 50, stopPct: 35, trailPct: 35, maxHoldMin: 20, slipPct: 5,
   prioritySol: 0.0012, sellTaxPct: 0,
   strategyV: 3
 };
@@ -6715,6 +6715,25 @@ var BOT_RUNNERS = {
    bankroll they already have; this default only seeds fresh books. */
 var BOT_RUNNER_DEFAULTS = Object.assign({ bankroll: 10, entry: 1.25, sellPct: 100 }, BOT_RUNNERS);
 function botDefaults(){ return BOT_RUNNER_DEFAULTS; }
+/* v37: bank-point + entry-gate helpers, shared by all three paper
+   engines (Game book, Risk Runner, AI Beta bots).
+   - bankTriggerUsd: the bank-half trigger is a PERCENT of the
+     position's own entry cost (cfg.bankAtPct, default 50), not a
+     flat dollar amount — a $20 entry banks at +$10, a $1.25 entry
+     at +$0.63, so a runner that runs pays like one.
+   - unbankedOpen: a banked runner is house money riding, not a
+     slot used — it must NOT bench the bot. Entry gates count only
+     UNBANKED positions against maxOpen; the cash gate is unchanged. */
+function bankPctLabel(cfg){
+  return (cfg && typeof cfg.bankAtPct === 'number' && isFinite(cfg.bankAtPct) && cfg.bankAtPct > 0)
+    ? cfg.bankAtPct : 50;
+}
+function bankTriggerUsd(cfg, pos){
+  return (pos && pos.costUsd ? pos.costUsd : 0) * bankPctLabel(cfg) / 100;
+}
+function unbankedOpen(book){
+  return (book.positions || []).reduce(function(n, p){ return n + (p.banked ? 0 : 1); }, 0);
+}
 /* ---------- v29: board gate strictness profiles ----------
    Cory's design intent, in his words: the gate is SUPPOSED to carry
    some risk with a decent shot at reward. Hunting only the
@@ -7561,8 +7580,8 @@ function botTickBook(){
         '% stop at ' + fmtPrice(pos.lastPrice) + ' — first wick was ignored');
       changed = true; return;
     }
-    if (!pos.banked && pnlNow >= cfg.bankAtUsd) {
-      var bankRes = botSell(pos, 0.5, 'BANK HALF', 'banked half at +' + fmtUsd(pnlNow) + ' paper profit — runner rides');
+    if (!pos.banked && pnlNow >= bankTriggerUsd(cfg, pos)) {
+      var bankRes = botSell(pos, 0.5, 'BANK HALF', 'banked half at +' + fmtUsd(pnlNow) + ' paper profit — bank point was +' + fmtUsd(bankTriggerUsd(cfg, pos)) + ' (' + bankPctLabel(cfg) + '% of the ' + fmtUsd(pos.costUsd) + ' entry) — runner rides');
       if (bankRes.filled) {
         pos.banked = true;
         pos.peakValue = botNetValue(pos, pos.lastPrice);
@@ -7580,7 +7599,7 @@ function botTickBook(){
           ignoreLiqCap: true });
       changed = true; return;
     }
-    if (heldMin >= cfg.maxHoldMin) {
+    if (heldMin >= cfg.maxHoldMin && !(pos.banked && value > costLeft)) {
       botSell(pos, 1, 'TIME EXIT', 'max hold ' + cfg.maxHoldMin + 'm reached');
       changed = true; return;
     }
@@ -7626,7 +7645,7 @@ function botTickBook(){
       eligible: eligible.length, reasons: reasons,
       top: eligible.length ? eligible[0].symbol + ' (score ' + Math.round(botScore(eligible[0])) + ')' : '' };
     // one entry per scan max — never fill the book in the same second
-    if (eligible.length && BOT.positions.length < cfg.maxOpen && BOT.cash >= cfg.entry) {
+    if (eligible.length && unbankedOpen(BOT) < cfg.maxOpen && BOT.cash >= cfg.entry) {
       if (botEntry(eligible[0], botScore(eligible[0]))) changed = true;
     }
     changed = true; // seen/scan state moved
@@ -7646,7 +7665,7 @@ var BOT_FIELDS = [
   ['botMaxDevBuy','maxDevBuySol'],
   ['botM5Min','m5Min'], ['botM5Max','m5Max'],
   ['botConfirm','confirmScans'], ['botRugDrop','rugDropPct'],
-  ['botBankAt','bankAtUsd'], ['botStop','stopPct'], ['botTrail','trailPct'],
+  ['botBankAt','bankAtPct'], ['botStop','stopPct'], ['botTrail','trailPct'],
   ['botMaxHold','maxHoldMin'], ['botSlip','slipPct'],
   ['botPriority','prioritySol'], ['botSellTax','sellTaxPct']
 ];
@@ -8256,7 +8275,7 @@ function wireGame(){
    still apply: a glitched quote on a drained pool is never a win. */
 var RISK_KEY = 'pumplite.riskrunner.v1';
 var RISK_DEFAULTS = { bankroll: 25, entry: 2.5, maxOpen: 3, minM5: 50,
-  maxAgeMin: 10, minLiq: 0, maxDevBuySol: 99, bankAtUsd: 0.8,
+  maxAgeMin: 10, minLiq: 0, maxDevBuySol: 99, bankAtPct: 50,
   stopPct: 50, trailPct: 40, rugDropPct: 40, maxHoldMin: 10,
   slipPct: 8, prioritySol: 0.0012, sellTaxPct: 0 };
 function freshRisk(cfg){
@@ -8292,7 +8311,7 @@ function saveRisk(){
 function riskSettingsSnap(){
   var c = RISK.cfg;
   return { entry: c.entry, maxOpen: c.maxOpen, minM5: c.minM5, maxAgeMin: c.maxAgeMin,
-    minLiq: c.minLiq, maxDevBuySol: c.maxDevBuySol, bankAtUsd: c.bankAtUsd,
+    minLiq: c.minLiq, maxDevBuySol: c.maxDevBuySol, bankAtPct: c.bankAtPct,
     stopPct: c.stopPct, trailPct: c.trailPct, rugDropPct: c.rugDropPct,
     maxHoldMin: c.maxHoldMin, slipPct: c.slipPct, prioritySol: c.prioritySol };
 }
@@ -8329,7 +8348,7 @@ function fmtRiskSettings(st){
   return 'settings: entry $' + st.entry + ' · maxOpen ' + st.maxOpen +
     ' · minM5 ' + st.minM5 + '% · maxAge ' + st.maxAgeMin + 'm' +
     ' · minLiq $' + st.minLiq + ' · maxDevBuy ' + st.maxDevBuySol + ' SOL' +
-    ' · bankHalf +$' + st.bankAtUsd + ' · stop −' + st.stopPct + '%' +
+    ' · bankHalf ' + st.bankAtPct + '% of entry' + ' · stop −' + st.stopPct + '%' +
     ' · trail −' + st.trailPct + '% · rugDrop −' + st.rugDropPct + '%' +
     ' · maxHold ' + st.maxHoldMin + 'm · slip ' + st.slipPct + '%' +
     ' · priority ' + st.prioritySol + ' SOL';
@@ -8498,9 +8517,9 @@ function riskTickBook(){
         ' — no second-dip mercy on the risk book');
       changed = true; return;
     }
-    if (!pos.banked && pnlNow >= cfg.bankAtUsd) {
+    if (!pos.banked && pnlNow >= bankTriggerUsd(cfg, pos)) {
       var bankRes = riskSell(pos, 0.5, 'BANK HALF',
-        'banked half at +' + fmtUsd(pnlNow) + ' paper profit — risk runner rides');
+        'banked half at +' + fmtUsd(pnlNow) + ' paper profit — bank point was +' + fmtUsd(bankTriggerUsd(cfg, pos)) + ' (' + bankPctLabel(cfg) + '% of the ' + fmtUsd(pos.costUsd) + ' entry) — risk runner rides');
       if (bankRes.filled) { pos.banked = true; pos.peakValue = botNetValue(pos, pos.lastPrice, RISK); }
       changed = true; return;
     }
@@ -8514,7 +8533,7 @@ function riskTickBook(){
         fmtPrice(pos.sanePrice), { forceFill: true, forceClose: true, ignoreLiqCap: true });
       changed = true; return;
     }
-    if (heldMin >= cfg.maxHoldMin) {
+    if (heldMin >= cfg.maxHoldMin && !(pos.banked && value > costLeft)) {
       riskSell(pos, 1, 'TIME EXIT', 'max hold ' + cfg.maxHoldMin + 'm reached');
       changed = true;
     }
@@ -8544,7 +8563,7 @@ function riskTickBook(){
       reasons: reasons,
       top: candidates.length ? candidates[0].symbol + ' (risk score ' +
         Math.round(riskScore(candidates[0])) + ', 5m ' + fmtPct(candidates[0].m5) + ')' : '' };
-    if (candidates.length && RISK.positions.length < cfg.maxOpen && RISK.cash >= cfg.entry) {
+    if (candidates.length && unbankedOpen(RISK) < cfg.maxOpen && RISK.cash >= cfg.entry) {
       if (riskEntry(candidates[0])) changed = true;
     }
     changed = true;
@@ -8680,7 +8699,7 @@ function wireRisk(){
     RISK.cfg = Object.assign({}, RISK_DEFAULTS, { bankroll: keepBankroll, entry: keepEntry });
     saveRisk(); renderRisk();
     toast('Full-send rules restored: hottest 5m momentum, no dev-buy cap, no liquidity floor, ' +
-      'no confirmation, −50% hard stop, bank half at +$0.80, −40% trail, 10m max hold. Bankroll and entry kept.', 9000);
+      'no confirmation, −50% hard stop, bank half at +50% of entry, −40% trail, 10m max hold. Bankroll and entry kept.', 9000);
   });
   $('riskReset').addEventListener('click', function(){
     if (!riskResetArmed) {
@@ -8736,7 +8755,7 @@ function aiDefaults(){
      resizes a bot that already exists. */
   return { style: 'safe', entry: (typeof ENTRY_CFG !== 'undefined' ? ENTRY_CFG.standard : 1.25), bankroll: 25, maxOpen: 3,
     minLiq: 1800, minVol: 1000, m5Min: 20, m5Max: 150, maxAgeMin: 5,
-    maxDevBuySol: 2, bankAtUsd: 0.40, stopPct: 35, trailPct: 35,
+    maxDevBuySol: 2, bankAtPct: 50, stopPct: 35, trailPct: 35,
     maxHoldMin: 20, slipPct: 5, prioritySol: 0.0012, sellTaxPct: 0,
     rugDropPct: 30, filtersText: '', exitText: '', instructions: '' };
 }
@@ -8793,8 +8812,8 @@ function aiParseWords(cfg){
     c.style = 'balanced'; understood.push('Risk style: balanced — running up, decent liquidity, no cleanest-filter crowd test');
   }
   if (has(/bank half early|take profit (quick|early|fast)|sell half (early|quick)|quick profit/)) {
-    c.bankAtUsd = Math.min(c.bankAtUsd, 0.25);
-    understood.push('Bank half early: sells 50% at +' + fmtUsd(c.bankAtUsd) + ' paper profit, rest rides');
+    c.bankAtPct = Math.min(bankPctLabel(c), 25);
+    understood.push('Bank half early: sells 50% once profit reaches +' + c.bankAtPct + '% of the entry, rest rides');
   }
   if (has(/let it ride|hold longer|give it room|wide stop|don'?t panic/)) {
     c.stopPct = Math.max(c.stopPct, 50); c.trailPct = Math.max(c.trailPct, 40);
@@ -8823,7 +8842,8 @@ function aiParseWords(cfg){
   }
   if ((m = text.match(/momentum (?:over |above |at least )?\+?(\d{1,3})\s*%/))) { c.m5Min = +m[1]; understood.push('Filter: 5m momentum at least +' + c.m5Min + '% (from your words)'); }
   if ((m = text.match(/(?:out|max hold|hold) (?:in |within |after )?(\d{1,3})\s*(?:min|minute)/))) { c.maxHoldMin = +m[1]; understood.push('Time exit: out after ' + c.maxHoldMin + ' minutes (from your words)'); }
-  if ((m = text.match(/bank half at \+?\$?\s*(\d+(?:\.\d+)?)/))) { c.bankAtUsd = +m[1]; understood.push('Bank half at +' + fmtUsd(c.bankAtUsd) + ' paper profit (from your words)'); }
+  if ((m = text.match(/bank half at \+?(\d+(?:\.\d+)?)\s*%/))) { c.bankAtPct = +m[1]; understood.push('Bank half at +' + c.bankAtPct + '% of the entry (from your words)'); }
+  else if ((m = text.match(/bank half at \+?\$?\s*(\d+(?:\.\d+)?)/))) { c.bankAtPct = Math.max(5, Math.round((+m[1]) / Math.max(0.25, c.entry || 1.25) * 100 / 5) * 5); understood.push('Bank half at +' + fmtUsd(+m[1]) + ' on a ' + fmtUsd(c.entry || 1.25) + ' entry = +' + c.bankAtPct + '% of the entry (from your words)'); }
   if ((m = text.match(/max (\d{1,2}) (?:open |positions|trades)/))) { c.maxOpen = Math.max(1, Math.min(10, +m[1])); understood.push('Max ' + c.maxOpen + ' open positions (from your words)'); }
   return { cfg: c, understood: understood };
 }
@@ -8833,7 +8853,7 @@ function aiDescribe(cfg){
     'Style: ' + style + ' · entry ' + fmtUsd(cfg.entry) + ' paper · bankroll ' + fmtUsd(cfg.bankroll) + ' · max ' + cfg.maxOpen + ' open',
     'Filters: age ≤ ' + cfg.maxAgeMin + 'm · liquidity ≥ ' + fmtUsd(cfg.minLiq) + ' · 5m volume ≥ ' + fmtUsd(cfg.minVol) +
       ' · momentum +' + cfg.m5Min + '% to +' + cfg.m5Max + '% · dev buy ≤ ' + cfg.maxDevBuySol + ' SOL',
-    'Exits: bank 50% at +' + fmtUsd(cfg.bankAtUsd) + ' · hard stop −' + cfg.stopPct + '% · trail −' + cfg.trailPct +
+    'Exits: bank 50% at +' + bankPctLabel(cfg) + '% of entry · hard stop −' + cfg.stopPct + '% · trail −' + cfg.trailPct +
       '% after banking · time exit ' + cfg.maxHoldMin + 'm · rug bail on −' + cfg.rugDropPct + '% liquidity'
   ];
 }
@@ -8850,7 +8870,7 @@ function aiFormCfg(){
   base.m5Max = Math.max(10, n('aiM5Max', 150));
   base.maxAgeMin = Math.max(1, Math.min(60, n('aiMaxAge', 5)));
   base.maxDevBuySol = Math.max(0, n('aiMaxDev', 2));
-  base.bankAtUsd = Math.max(0.05, n('aiBankAt', 0.40));
+  base.bankAtPct = Math.max(5, n('aiBankAt', 50));
   base.stopPct = Math.max(5, Math.min(95, n('aiStop', 35)));
   base.trailPct = Math.max(5, Math.min(90, n('aiTrail', 35)));
   base.maxHoldMin = Math.max(1, Math.min(240, n('aiMaxHold', 20)));
@@ -8875,7 +8895,7 @@ function aiFillForm(bot){
   $('aiMaxOpen').value = c.maxOpen; $('aiMinLiq').value = c.minLiq;
   $('aiMinVol').value = c.minVol; $('aiM5Min').value = c.m5Min;
   $('aiM5Max').value = c.m5Max; $('aiMaxAge').value = c.maxAgeMin;
-  $('aiMaxDev').value = c.maxDevBuySol; $('aiBankAt').value = c.bankAtUsd;
+  $('aiMaxDev').value = c.maxDevBuySol; $('aiBankAt').value = bankPctLabel(c);
   $('aiStop').value = c.stopPct; $('aiTrail').value = c.trailPct;
   $('aiMaxHold').value = c.maxHoldMin;
   $('aiFilters').value = c.filtersText || '';
@@ -8894,7 +8914,7 @@ var AI_DIFF_FIELDS = [
   ['style','Risk style'], ['entry','Entry $'], ['bankroll','Bankroll $'],
   ['maxOpen','Max open'], ['minLiq','Min liquidity $'], ['minVol','Min 5m volume $'],
   ['m5Min','Momentum min %'], ['m5Max','Momentum max %'], ['maxAgeMin','Max age (min)'],
-  ['maxDevBuySol','Max dev buy SOL'], ['bankAtUsd','Bank half at +$'],
+  ['maxDevBuySol','Max dev buy SOL'], ['bankAtPct','Bank half at % of entry'],
   ['stopPct','Hard stop −%'], ['trailPct','Trail −%'], ['maxHoldMin','Max hold (min)'],
   ['filtersText','Filters (your words)'], ['exitText','Exit rules (your words)'],
   ['instructions','Instructions (your words)']
@@ -9019,7 +9039,7 @@ function inheritSourceData(src){
     return { name: 'Game paper book', version: 1, cfg: Object.assign(aiDefaults(), {
         entry: c.entry, bankroll: c.bankroll, maxOpen: c.maxOpen, minLiq: c.minLiq,
         minVol: c.minVol, m5Min: c.m5Min, m5Max: c.m5Max, maxAgeMin: c.runMaxAgeMin || 5,
-        maxDevBuySol: c.maxDevBuySol, bankAtUsd: c.bankAtUsd, stopPct: c.stopPct,
+        maxDevBuySol: c.maxDevBuySol, bankAtPct: c.bankAtPct, stopPct: c.stopPct,
         trailPct: c.trailPct, maxHoldMin: c.maxHoldMin, slipPct: c.slipPct,
         prioritySol: c.prioritySol, sellTaxPct: c.sellTaxPct, rugDropPct: c.rugDropPct,
         style: 'safe' }),
@@ -9030,7 +9050,7 @@ function inheritSourceData(src){
   return { name: 'Risk Runner', version: 1, cfg: Object.assign(aiDefaults(), {
       entry: rc.entry, bankroll: rc.bankroll, maxOpen: rc.maxOpen, minLiq: rc.minLiq,
       m5Min: rc.minM5, m5Max: 500, maxAgeMin: rc.maxAgeMin, maxDevBuySol: rc.maxDevBuySol,
-      bankAtUsd: rc.bankAtUsd, stopPct: rc.stopPct, trailPct: rc.trailPct,
+      bankAtPct: rc.bankAtPct, stopPct: rc.stopPct, trailPct: rc.trailPct,
       maxHoldMin: rc.maxHoldMin, slipPct: rc.slipPct, prioritySol: rc.prioritySol,
       sellTaxPct: rc.sellTaxPct, rugDropPct: rc.rugDropPct, style: 'risk' }),
     log: (RISK.log || []).map(function(l){
@@ -9063,9 +9083,9 @@ function inheritFixes(cfg, flaws, closed, pnl){
     fixes.push('Hard stops hit ' + c['STOP'] + '× → new brain stops chasing verticals (5m momentum capped at +' + patch.m5Max + '%) and presses smaller (' + fmtUsd(patch.entry) + ') until it proves itself. The stop itself stays — widening it is how a lesson becomes a rug-sized loss.');
   }
   if ((c['TRAIL EXIT'] || 0) >= 1 && (flaws.lossByAction['TRAIL EXIT'] || 0) < 0) {
-    bump('bankAtUsd', Math.max(0.15, Math.round(((cfg.bankAtUsd || 0.4) * 0.6) * 20) / 20));
+    bump('bankAtPct', Math.max(10, Math.round(bankPctLabel(cfg) * 0.6)));
     bump('trailPct', Math.max(15, (cfg.trailPct || 35) - 10));
-    fixes.push('Peaks were given back (trail exits closed red) → new brain banks half earlier (+' + fmtUsd(patch.bankAtUsd) + ') and trails tighter (−' + patch.trailPct + '%). Lock the win first, ride second.');
+    fixes.push('Peaks were given back (trail exits closed red) → new brain banks half earlier (+' + patch.bankAtPct + '% of entry) and trails tighter (−' + patch.trailPct + '%). Lock the win first, ride second.');
   }
   if ((c['TIME EXIT'] || 0) >= 2) {
     bump('m5Min', Math.min(60, (cfg.m5Min || 20) + 10));
@@ -9526,8 +9546,8 @@ function aiTickBot(bot){
       aiSell(bot, pos, 1, 'STOP', 'hit −' + cfg.stopPct + '% hard stop at ' + fmtPrice(pos.lastPrice));
       return;
     }
-    if (!pos.banked && pnlNow >= cfg.bankAtUsd) {
-      var res = aiSell(bot, pos, 0.5, 'BANK HALF', 'banked 50% at +' + fmtUsd(pnlNow) + ' paper profit — runner rides');
+    if (!pos.banked && pnlNow >= bankTriggerUsd(cfg, pos)) {
+      var res = aiSell(bot, pos, 0.5, 'BANK HALF', 'banked 50% at +' + fmtUsd(pnlNow) + ' paper profit — bank point was +' + fmtUsd(bankTriggerUsd(cfg, pos)) + ' (' + bankPctLabel(cfg) + '% of the ' + fmtUsd(pos.costUsd) + ' entry) — runner rides');
       if (res.filled) { pos.banked = true; pos.peakValue = botNetValue(pos, pos.lastPrice, { cfg: cfg }); }
       return;
     }
@@ -9541,7 +9561,7 @@ function aiTickBot(bot){
         { forceFill: true, forceClose: true, ignoreLiqCap: true });
       return;
     }
-    if (heldMin >= cfg.maxHoldMin) {
+    if (heldMin >= cfg.maxHoldMin && !(pos.banked && value > costLeft)) {
       aiSell(bot, pos, 1, 'TIME EXIT', 'max hold ' + cfg.maxHoldMin + 'm reached');
     }
   });
@@ -9549,7 +9569,7 @@ function aiTickBot(bot){
   var feedFresh = scanStamp && now - scanStamp < MODES[S.mode].poll * 2.5;
   if (!feedFresh || scanStamp === bot.lastScanAt) return;
   bot.lastScanAt = scanStamp;
-  if (bot.positions.length >= cfg.maxOpen || bot.cash < cfg.entry) return;
+  if (unbankedOpen(bot) >= cfg.maxOpen || bot.cash < cfg.entry) return;
   var candidates = Object.keys(pool).map(function(m){ return pool[m]; })
     .filter(function(t){ return aiCandidate(bot, t); })
     .sort(function(x, y){ return (y.m5 || 0) - (x.m5 || 0); });
@@ -9611,9 +9631,9 @@ function wireAiBeta(){
     $('aiStyle').value = 'risk'; $('aiEntry').value = 2.5; $('aiM5Min').value = 50;
     $('aiM5Max').value = 500; $('aiMinLiq').value = 0; $('aiMinVol').value = 0;
     $('aiMaxDev').value = 99; $('aiStop').value = 50; $('aiTrail').value = 40;
-    $('aiMaxHold').value = 10; $('aiBankAt').value = 0.8;
+    $('aiMaxHold').value = 10; $('aiBankAt').value = 50;
     $('aiFilters').value = 'Full send — chase the hottest runner, skyrockets ok.';
-    $('aiExits').value = 'Bank half at +$0.80, wide stop, out in 10 minutes max.';
+    $('aiExits').value = 'Bank half at +50% of entry, wide stop, out in 10 minutes max.';
     $('aiInstructions').value = 'Send it. This bot takes all the risk so I learn what not to do.';
     aiRenderUnderstand();
   });
