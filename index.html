@@ -1809,6 +1809,17 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
   white-space:normal;overflow-wrap:anywhere}
 .sheet-stats b{overflow-wrap:anywhere}
 .profile-main b{overflow:hidden;text-overflow:ellipsis}
+/* v43 font completion (LAST word on purpose — it must outrank the
+   v35 tail block above, which set .sheet-head h3 back to sans):
+   the display tier now covers EVERY section-level title in every
+   area. The AI Beta section titles (.ai-beta h2), the built-in bot
+   titles (.bot-head h2) and the sheet titles (.sheet-head h3) sat
+   in Inter while their same-rank Game/Runners titles wore Bungee —
+   that half-finished rollout is what "the font hasn't fully gone
+   through" looked like. Card names and subheads stay Inter (the
+   NAMES tier), body stays Inter, mono survives only for wallet
+   addresses and raw log/transcript dumps — as designed. */
+.ai-beta h2,.bot-head h2,.sheet-head h3{font-family:var(--display);font-weight:400;letter-spacing:0}
 </style>
 </head>
 <body class="splashing">
@@ -1902,8 +1913,8 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
         </g>
         <path d="M24 43q5 4 10 0" stroke="#04181a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
         <circle cx="15" cy="40" r="3.4" fill="rgba(230,255,0,.75)"/>
-        <text class="sm-z sm-z1" x="46" y="22" font-size="11" font-weight="800" fill="#e6ff00" font-family="ui-monospace,monospace">z</text>
-        <text class="sm-z sm-z2" x="52" y="14" font-size="14" font-weight="800" fill="#5ce1d8" font-family="ui-monospace,monospace">Z</text>
+        <text class="sm-z sm-z1" x="46" y="22" font-size="11" font-weight="800" fill="#e6ff00" font-family="Bungee,Inter,sans-serif">z</text>
+        <text class="sm-z sm-z2" x="52" y="14" font-size="14" font-weight="800" fill="#5ce1d8" font-family="Bungee,Inter,sans-serif">Z</text>
         <path class="sm-spark" d="M10 48l1.6 4 4 1.6-4 1.6L10 59l-1.6-3.8-4-1.6 4-1.6z" fill="#e6ff00"/>
       </svg>
       <span>Sleepy <b>Runners</b><small>NO COIN IS SAFE · CLEANEST ONLY · PUMP.FUN, BUT LIGHT</small></span>
@@ -2143,7 +2154,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       </div>
       <div class="update-progress" id="updateProgress" hidden aria-hidden="true"><i id="updateProgressBar"></i></div>
       <button class="btn btn-acid" type="button" id="settingsUpdateBtn">Check for updates</button>
-      <p id="updateAppNote" style="margin-top:8px">Updates run themselves: the app checks on its own, downloads the new version in the background, and shows one <b>Install update</b> prompt when it's ready. Tap it, tap Android's Install, and the app reopens on the new version — done.</p>
+      <p id="updateAppNote" style="margin-top:8px">Updates run themselves: the app checks on its own, downloads the new version in the background, and shows one <b>Install update</b> prompt when it's ready. Tap it and the app restarts itself on the new version — no installer screens to sit through. (Older Androids may still show their one system Install tap — that's Android's, not ours.)</p>
       <p id="updateAppPermNote" style="margin-top:8px"><b>First update ever?</b> Android may ask you to allow Sleepy Runners to install its own updates. The app catches that itself and walks you to the exact switch — flip <b>Allow</b> once, and updates just land from then on.</p>
       <p id="updateWebNote" style="margin-top:8px" hidden>You're on the <b>website</b> — it always shows the newest version by itself, so there's nothing to update here. Updates only exist inside the Android app.</p>
       <a class="btn btn-quiet get-app-link" href="https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk" download style="display:inline-flex;margin-top:10px;text-decoration:none">⬇ Download Sleepy Runners — Android app</a>
@@ -2523,8 +2534,8 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
         </g>
         <path d="M24 43q5 4 10 0" stroke="#04181a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
         <circle cx="15" cy="40" r="3.4" fill="rgba(230,255,0,.75)"/>
-        <text class="sm-z sm-z1" x="46" y="22" font-size="11" font-weight="800" fill="#e6ff00" font-family="ui-monospace,monospace">z</text>
-        <text class="sm-z sm-z2" x="52" y="14" font-size="14" font-weight="800" fill="#5ce1d8" font-family="ui-monospace,monospace">Z</text>
+        <text class="sm-z sm-z1" x="46" y="22" font-size="11" font-weight="800" fill="#e6ff00" font-family="Bungee,Inter,sans-serif">z</text>
+        <text class="sm-z sm-z2" x="52" y="14" font-size="14" font-weight="800" fill="#5ce1d8" font-family="Bungee,Inter,sans-serif">Z</text>
         <path class="sm-spark" d="M10 48l1.6 4 4 1.6-4 1.6L10 59l-1.6-3.8-4-1.6 4-1.6z" fill="#e6ff00"/>
       </svg>
       <div class="game-main">
@@ -3038,8 +3049,8 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
         </g>
         <path d="M24 43q5 4 10 0" stroke="#04181a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
         <circle cx="15" cy="40" r="3.4" fill="rgba(230,255,0,.75)"/>
-        <text class="sm-z sm-z1" x="46" y="22" font-size="11" font-weight="800" fill="#e6ff00" font-family="ui-monospace,monospace">z</text>
-        <text class="sm-z sm-z2" x="52" y="14" font-size="14" font-weight="800" fill="#5ce1d8" font-family="ui-monospace,monospace">Z</text>
+        <text class="sm-z sm-z1" x="46" y="22" font-size="11" font-weight="800" fill="#e6ff00" font-family="Bungee,Inter,sans-serif">z</text>
+        <text class="sm-z sm-z2" x="52" y="14" font-size="14" font-weight="800" fill="#5ce1d8" font-family="Bungee,Inter,sans-serif">Z</text>
         <path class="sm-spark" d="M10 48l1.6 4 4 1.6-4 1.6L10 59l-1.6-3.8-4-1.6 4-1.6z" fill="#e6ff00"/>
       </svg>
       <div class="ad-headline" id="adHeadline">Thermal Socks</div>
@@ -3159,7 +3170,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '42.0';
+var APP_VERSION = '43.0';
 /* The version actually running, as Android reports it. In the APK
    the native bridge always wins — even if a future page stamp is
    ever missed, the checker can never nag a build that is already
@@ -4025,6 +4036,16 @@ function refresh(manual){
     prunePool();
     if (ok) { S.live = true; S.lastOk = Date.now(); S.backoff = 0; S.rateLimited = false; }
     else { S.rateLimited = limited; S.backoff = Math.min(3, S.backoff + 1); }
+    /* v43: the splash narrates this real moment, once — the first
+       live data landing (or the first settle failing over to the
+       snapshot) is the last thing the loading screen has to say. */
+    if (!S.bootFeedDone) {
+      S.bootFeedDone = true;
+      if (typeof bootStatus === 'function') {
+        bootStatus(ok ? 'Live feed in — cleanest runners only. Let’s run.'
+                      : 'Feed is taking its time — opening on the snapshot…');
+      }
+    }
     queueRender('chart'); queueRender('terminal'); queueRender('status');
     if (typeof botTick === 'function') botTick();
     schedule();
@@ -6413,8 +6434,8 @@ function drawChart(force){
       '<circle cx="' + cx + '" cy="' + cy + '" r="46" fill="none" stroke="rgba(230,255,0,.4)" stroke-width="1.6" stroke-dasharray="5 8"/>' +
       '<path d="M' + (cx + 18) + ' ' + (cy - 34) + 'a38 38 0 1 0 18 50A42 42 0 0 1 ' + (cx + 18) + ' ' + (cy - 34) + 'z" fill="#0abab5" opacity="0.9"/>' +
       '<path d="M' + (cx - 30) + ' ' + (cy - 26) + 'q7 6 14 0M' + (cx - 4) + ' ' + (cy - 26) + 'q7 6 14 0" stroke="#04181a" stroke-width="3.4" stroke-linecap="round" fill="none"/>' +
-      '<text x="' + (cx + 34) + '" y="' + (cy - 30) + '" fill="#e6ff00" font-size="17" font-weight="800" font-family="ui-monospace,monospace">z</text>' +
-      '<text x="' + (cx + 46) + '" y="' + (cy - 44) + '" fill="#5ce1d8" font-size="22" font-weight="800" font-family="ui-monospace,monospace">Z</text>' +
+      '<text x="' + (cx + 34) + '" y="' + (cy - 30) + '" fill="#e6ff00" font-size="17" font-weight="800" font-family="Bungee,Inter,sans-serif">z</text>' +
+      '<text x="' + (cx + 46) + '" y="' + (cy - 44) + '" fill="#5ce1d8" font-size="22" font-weight="800" font-family="Bungee,Inter,sans-serif">Z</text>' +
       '<text x="' + cx + '" y="' + (cy + 84) + '" text-anchor="middle" fill="#eef2f6" font-size="19" font-weight="800">Nothing clean enough yet</text>' +
       '<text x="' + cx + '" y="' + (cy + 108) + '" text-anchor="middle" fill="#97a3b4" font-size="13.5">' +
         gw.sky + ' skyrockets + ' + gw.dead + ' dead-status filtered · ' + gw.checking + ' checking</text>' +
@@ -6475,7 +6496,7 @@ function drawChart(force){
     parts.push('<line x1="' + padL + '" x2="' + (padL + plotW) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) +
       '" stroke="rgba(255,255,255,.06)"/>');
     parts.push('<text x="' + (padL + plotW + 8) + '" y="' + (gy + 4).toFixed(1) +
-      '" fill="#76838f" font-size="11" font-family="ui-monospace,Menlo,monospace">' + fmtPrice(gp) + '</text>');
+      '" fill="#76838f" font-size="11" font-family="Inter,sans-serif">' + fmtPrice(gp) + '</text>');
   }
   var tFmt = function(ts){
     return chartTf().sec
@@ -6488,7 +6509,7 @@ function drawChart(force){
     : [0, 0.33, 0.66, 1].map(function(f){ return Math.min(candles.length - 1, Math.round(f * (candles.length - 1))); });
   labelIdx.forEach(function(i){
     parts.push('<text x="' + Math.max(padL + 26, Math.min(padL + plotW - 26, X(i))).toFixed(1) + '" y="' + (H - 7) +
-      '" text-anchor="middle" fill="#76838f" font-size="11" font-family="ui-monospace,Menlo,monospace">' +
+      '" text-anchor="middle" fill="#76838f" font-size="11" font-family="Inter,sans-serif">' +
       (candles[i].label || tFmt(candles[i].ts)) + '</text>');
   });
   var linePts = candles.map(function(c, i){ return X(i).toFixed(1) + ',' + Y(c.c).toFixed(1); }).join(' ');
@@ -6523,7 +6544,7 @@ function drawChart(force){
   parts.push('<rect x="' + (padL + plotW + 3) + '" y="' + (ly - 10).toFixed(1) + '" width="' + (padR - 6) +
     '" height="20" rx="5" fill="' + lineColor + '"/>');
   parts.push('<text x="' + (padL + plotW + padR / 2) + '" y="' + (ly + 4).toFixed(1) +
-    '" text-anchor="middle" fill="#071012" font-size="11" font-weight="700" font-family="ui-monospace,Menlo,monospace">' +
+    '" text-anchor="middle" fill="#071012" font-size="11" font-weight="700" font-family="Inter,sans-serif">' +
     fmtPrice(lp) + '</text>');
   parts.push('<circle class="pulse-halo" cx="' + X(candles.length - 1).toFixed(1) + '" cy="' + ly.toFixed(1) +
     '" r="9" fill="' + lineColor + '" opacity="0.28"/>');
@@ -7662,9 +7683,86 @@ function syncBotModeUI(){
   document.querySelector('.bot').classList.add('runners');
   syncBotInputs();
 }
+/* ---------- v43: signed view renders (the tab-switch fix) ----------
+   renderBot / renderGame / renderRisk / renderAi used to rebuild
+   their whole DOM from scratch on EVERY call — and showView calls
+   them on every single area switch, so hopping tabs re-created
+   hundreds of nodes (every bot card, every log list, both position
+   lists) even when nothing had changed since the last paint. That
+   rebuild storm was the "switching areas takes forever to load the
+   text" drag. Now each render first computes a cheap signature of
+   exactly the data it paints (money rounded to the cent — the same
+   precision the paint itself shows). Signature unchanged -> the DOM
+   on screen is already correct -> skip. Anything real changes (a
+   trade, a bank, points, a position moving a cent) -> the signature
+   moves and the render runs. force=true still bypasses, as before.
+   A 10-second bucket rides along where the paint shows held-times,
+   so ages still refresh on a beat instead of freezing. */
+function viewSigBucket(){ return Math.floor(Date.now() / 10000); }
+function posSig(pos, cfg){
+  return pos.mint + ':' + Math.round(botNetValue(pos, pos.lastPrice, cfg ? { cfg: cfg } : undefined) * 100) +
+    ':' + Math.round(pos.tokens * 1000) + ':' + (pos.banked ? 1 : 0);
+}
+function botViewSig(){
+  var g = gateStats();
+  var p = ['bot', BOT.running ? 1 : 0, BOT.cash.toFixed(2), BOT.closed, BOT.wins,
+    Math.round(BOT.realized * 100), BOT.positions.length,
+    BOT.cfg.entry, BOT.cfg.bankroll, BOT.cfg.maxOpen, BOT.cfg.runMinAgeSec, BOT.cfg.runMaxAgeMin,
+    g.pass, g.sky, g.dead, g.checking,
+    BOT.scanInfo ? BOT.scanInfo.at : 0, BOT.log.length,
+    BOT.log.length ? (BOT.log[0].ts + BOT.log[0].action) : '', viewSigBucket()];
+  BOT.positions.forEach(function(pos){ p.push(posSig(pos)); });
+  return p.join('|');
+}
+function gameViewSig(){
+  var p = ['game', BOT.cash.toFixed(2), BOT.closed, BOT.wins, Math.round(BOT.realized * 100),
+    BOT.adEarned || 0, BOT.adWatches || 0, BOT.donateCredited || 0, Math.round((BOT.donateUsd || 0) * 100),
+    BOT.manualPlays || 0, BOT.cfg.entry, BOT.cfg.bankroll, BOT.cfg.maxOpen,
+    BOT.positions.length, viewSigBucket()];
+  BOT.positions.forEach(function(pos){ p.push(posSig(pos) + ':' + (pos.owner || '')); });
+  var rw = gameEnsureRewards();
+  p.push(rw.points, rw.tier, rw.streak);
+  return p.join('|');
+}
+function riskViewSig(){
+  var p = ['risk', RISK.running ? 1 : 0, RISK.cash.toFixed(2), RISK.closed, RISK.wins,
+    Math.round(RISK.realized * 100), Math.round(RISK.grossWin * 100), Math.round(RISK.grossLoss * 100),
+    RISK.best == null ? 'n' : Math.round(RISK.best * 100), RISK.worst == null ? 'n' : Math.round(RISK.worst * 100),
+    RISK.cfg.entry, RISK.cfg.bankroll, RISK.cfg.maxOpen, RISK.positions.length,
+    RISK.scanInfo ? RISK.scanInfo.at : 0, RISK.log.length,
+    RISK.log.length ? (RISK.log[0].ts + RISK.log[0].action) : '', viewSigBucket()];
+  RISK.positions.forEach(function(pos){
+    p.push(pos.mint + ':' + Math.round(botNetValue(pos, pos.lastPrice, RISK) * 100) +
+      ':' + Math.round((pos.peakValue || 0) * 100) + ':' + (pos.banked ? 1 : 0));
+  });
+  return p.join('|');
+}
+function aiViewSig(){
+  var p = ['ai', AI.bots.length, aiCompareId || '', inheritSelId || '',
+    (typeof harvestOwnerUnlocked === 'function' && harvestOwnerUnlocked()) ? 1 : 0,
+    (typeof botLogSharingOn === 'function' && botLogSharingOn()) ? 1 : 0,
+    (typeof botLogAcknowledged === 'function' && botLogAcknowledged()) ? 1 : 0];
+  AI.bots.forEach(function(b){
+    var rw = b.rewards || {};
+    var parts = [b.id, b.name, b.version, b.running ? 1 : 0, b.cash.toFixed(2), b.closed, b.wins,
+      Math.round((b.realized || 0) * 100), b.positions.length,
+      rw.points || 0, rw.tier || 0, rw.bonuses || 0, rw.streak || 0, rw.bestStreak || 0,
+      b.chase ? 1 : 0, b.chaseGap || 0, b.swaps || 0, b.parentName || '',
+      b.log.length, b.log.length ? (b.log[0].ts + b.log[0].action) : '',
+      JSON.stringify(b.cfg)];
+    b.positions.forEach(function(pos){ parts.push(posSig(pos, b.cfg)); });
+    parts.push('vers:' + b.versions.map(function(v){
+      return v.v + ',' + v.stats.closed + ',' + v.stats.wins + ',' + Math.round(v.stats.pnl * 100);
+    }).join(';'));
+    p.push(parts.join('|'));
+  });
+  return p.join('~');
+}
 function renderBot(force){
   if (S.off.bot && S.botRendered && !force) { S.dirty.bot = 1; return; }
   S.dirty.bot = 0;
+  var bsig = botViewSig();
+  if (!force && bsig === renderBot._sig) { S.botRendered = true; return; }
   var cfg = BOT.cfg;
   var equity = botEquity();
   var total = equity - cfg.bankroll;
@@ -7766,6 +7864,7 @@ function renderBot(force){
   renderGame();
   if (typeof renderRisk === 'function') renderRisk();
   S.botRendered = true;
+  renderBot._sig = bsig;
 }
 var botResetArmed = false;
 function wireBot(){
@@ -7906,6 +8005,9 @@ function renderGamePositions(listEl){
 }
 function renderGame(){
   var bank = $('gameBank'); if (!bank) return;
+  var gsig = gameViewSig();
+  if (gsig === renderGame._sig) return;
+  renderGame._sig = gsig;
   var equity = botEquity();
   var rolling = equity - BOT.cfg.bankroll;
   bank.textContent = 'Play money ' + fmtUsd(equity) + ' equity · ' + fmtUsd(BOT.cash) +
@@ -8577,8 +8679,11 @@ function syncRiskInputs(){
     }
   });
 }
-function renderRisk(){
+function renderRisk(force){
   var statsEl = $('riskStats'); if (!statsEl) return;
+  var rsig = riskViewSig();
+  if (!force && rsig === renderRisk._sig) return;
+  renderRisk._sig = rsig;
   var cfg = RISK.cfg, equity = riskEquity(), total = equity - cfg.bankroll;
   var avgWin = RISK.wins ? RISK.grossWin / RISK.wins : null;
   var losses = RISK.closed - RISK.wins;
@@ -9921,7 +10026,12 @@ function renderAiCompare(){
     }).join(' → ')));
   }
 }
-function renderAi(){ renderAiCatalog(); renderAiCompare(); if (typeof renderInherit === 'function') renderInherit(); if (typeof renderOwnerHarvest === 'function') renderOwnerHarvest(); }
+function renderAi(){
+  var asig = aiViewSig();
+  if (asig === renderAi._sig) return;
+  renderAi._sig = asig;
+  renderAiCatalog(); renderAiCompare(); if (typeof renderInherit === 'function') renderInherit(); if (typeof renderOwnerHarvest === 'function') renderOwnerHarvest();
+}
 /* --- custom bot paper engine (same fill model as the built-ins) --- */
 function aiSell(bot, pos, fraction, action, reason, opts){
   opts = opts || {};
@@ -10405,9 +10515,12 @@ function showView(view, opts){
     safeStep(function(){ drawChart(); });
     queueRender('terminal'); queueRender('chart');
   } else if (view === 'ai') {
+    /* v43: no forced rebuilds on a switch — the signed renders
+       repaint only if their data actually moved while you were
+       away; otherwise the area is exactly as you left it, instantly. */
     renderAi();
-    renderBot(true);
-    if (typeof renderRisk === 'function') renderRisk(true);
+    renderBot();
+    if (typeof renderRisk === 'function') renderRisk();
   } else {
     renderGame();
     /* v27 instant play: the board is already rendered live on entry
@@ -10615,10 +10728,17 @@ if ($('topWarningHide')) $('topWarningHide').addEventListener('click', function(
 
 /* ---------- opening splash: Sleepy wakes up ---------- */
 var splashTimers = [];
-function splashStatusAt(ms, txt){
-  splashTimers.push(setTimeout(function(){
-    var el = $('splashStatus'); if (el) el.textContent = txt;
-  }, ms));
+/* v43: the splash status line narrates the REAL boot, not a timer.
+   bootStatus() is called by the actual load steps at the bottom of
+   this script (board snapshot absorbed -> feed fetch kicked -> first
+   live data landed) and by refresh() when the first fetch settles.
+   If a step already happened, its line gives way to the next; if the
+   splash is already gone, the call is a no-op. No staged fake lines:
+   if the feed is slow, "Pulling the latest coins…" stays up because
+   that is literally what the app is doing. */
+function bootStatus(txt){
+  var sp = $('splash'); if (!sp || sp.hidden) return;
+  var el = $('splashStatus'); if (el) el.textContent = txt;
 }
 function dismissSplash(){
   var sp = $('splash');
@@ -10643,9 +10763,8 @@ function playSplash(){
   sp.classList.add('play');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) { splashTimers.push(setTimeout(dismissSplash, 420)); return; }
-  splashStatusAt(620, 'Lighting the candles…');
-  splashStatusAt(1220, 'Filtering skyrockets + dead status…');
-  splashStatusAt(1920, 'Cleanest runners only. Let’s run.');
+  /* Status lines come from bootStatus() at the real load steps —
+     no timed script here anymore (v43). */
   splashTimers.push(setTimeout(dismissSplash, 2480));
 }
 /* No tap-to-skip and no key-to-skip: the loading screen plays out
@@ -10669,10 +10788,14 @@ $('replaySplashBtn').addEventListener('click', function(){
         the native shell (DownloadManager, hidden notification).
      3. When the download is ready, ONE prompt appears:
         "Install update" (+ a Later that quiets it for the session).
-     4. Tapping it fires Android's installer — the one tap Android
-        itself owns. After the install, the app relaunches, notices
-        the new version on its own, says "Updated to vX" once, and
-        every leftover prompt/state is cleared.
+     4. Tapping it installs the update. v43: on Android 12+ the
+        native shell installs through a PackageInstaller session
+        with user action not required (this app updating ITSELF is
+        the case that exists for) — no installer screen, no
+        Open/Done window; the app simply restarts on the new
+        version, notices it, says "Updated to vX" once, and clears
+        every leftover prompt/state. Older Androids keep the v40
+        installer-intent flow, unchanged.
    On the plain website this module is inert: no check UI, no
    prompt, nothing — the page you get is simply the current page.
    The manifest fetch stays, but only as silent plumbing for the
@@ -11207,7 +11330,7 @@ S.hot = SNAPSHOT.map(function(t){
 function safeStep(fn){ try { var r = fn(); if (r && r.catch) r.catch(function(){}); } catch (e) {} }
 safeStep(initView);
 safeStep(playSplash);
-safeStep(function(){ absorb(S.hot); });
+safeStep(function(){ bootStatus('Loading the board…'); absorb(S.hot); });
 safeStep(wireBot);
 safeStep(wireChartZoom);
 safeStep(wireGame);
@@ -11216,6 +11339,7 @@ safeStep(wireWallet);
 safeStep(wireAppLock);
 safeStep(syncAppLockAutoLock);
 safeStep(wireAiBeta);
+safeStep(function(){ bootStatus('Waking the bots…'); });
 safeStep(wireBotLogDisclosure);
 safeStep(syncSellControls);
 safeStep(syncBotModeUI);
@@ -11227,7 +11351,7 @@ safeStep(renderUpdate);
 if (manifestReady()) setTimeout(function(){ checkForUpdate(false); }, 900);
 safeStep(function(){ renderAll(true); });
 safeStep(renderBot);
-safeStep(function(){ return refresh(false); });
+safeStep(function(){ bootStatus('Pulling the latest coins…'); return refresh(false); });
 safeStep(startTape);
 /* v33 fix: the website-nav script that follows this one drives the
    same view/settings functions, but they live inside this closure —
