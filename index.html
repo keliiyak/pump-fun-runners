@@ -1203,8 +1203,8 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
 .fr-board h4{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .fr-note{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:8px}
 .fr-note b{color:var(--amber)}
-.fr-list{list-style:none;display:grid}
-.fr-list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.045);min-height:52px}
+.fr-list{list-style:none;display:grid;grid-template-columns:minmax(0,1fr)}
+.fr-list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.045);min-height:52px;min-width:0}
 .fr-list li:last-child{border-bottom:none}
 .fr-main{flex:1;min-width:0}
 .fr-sym{font-weight:800;font-size:14px}
@@ -1277,8 +1277,8 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
 .pb-lane.lane-hot h3 .pb-dot{background:var(--amber);box-shadow:0 0 0 3px rgba(242,201,76,.16)}
 .pb-lane.lane-trend h3 .pb-dot{background:#b48cf2;box-shadow:0 0 0 3px rgba(180,140,242,.16)}
 .pb-lane h3 span{font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.02em}
-.pb-list{list-style:none;display:grid;margin-top:6px}
-.pb-list li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.045);min-height:50px}
+.pb-list{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);margin-top:6px}
+.pb-list li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.045);min-height:50px;min-width:0}
 .pb-list li:last-child{border-bottom:none}
 .pb-main{flex:1;min-width:0}
 .pb-sym{font-weight:800;font-size:13.5px}
@@ -1482,6 +1482,58 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     box-shadow:-28px 0 70px rgba(0,0,0,.6);animation:drawerInR .32s cubic-bezier(.2,1.1,.35,1)}
 }
 @keyframes drawerInR{from{transform:translateX(102%)}to{transform:translateX(0)}}
+
+/* ===== v27: Game board fits the phone + live ticking rows + paper buy panel =====
+   Layout root cause fixed above: .pb-list / .fr-list were display:grid with
+   NO grid-template-columns, so the single implicit column sized to the
+   widest row's max-content (the nowrap stats line, ~515px) and every row
+   dragged its Buy button outside the lane/card on phones. Both lists now
+   use minmax(0,1fr) columns and min-width:0 rows, so rows wrap inside the
+   lane and the stats line ellipsizes instead of spilling. */
+/* Board rows now tick like the leaderboard rows: a live price + 5m that
+   flash green/red on change, and a per-row mini second-candle strip drawn
+   by the same drawMiniCandles() the leaderboard uses. */
+.pb-spark{display:block;margin-top:5px}
+.pb-spark svg{display:block;width:100%;height:30px}
+.pb-price{color:var(--text);font-weight:700;border-radius:4px}
+.pb-m5{font-weight:700;border-radius:4px}
+.pb-m5.up{color:var(--tif2)} .pb-m5.down{color:var(--down)} .pb-m5.flat{color:var(--muted)}
+.fr-price{color:var(--text);font-weight:700;border-radius:4px}
+.fr-m5{font-weight:700;border-radius:4px}
+.fr-m5.up{color:var(--tif2)} .fr-m5.down{color:var(--down)} .fr-m5.flat{color:var(--muted)}
+.pb-list li,.fr-list li{cursor:pointer}
+/* Paper buy panel: tap a board coin, press a size, bought. Paper only. */
+.paper-sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.paper-sizes button{min-height:52px;border-radius:11px;background:var(--acid);color:#0a0c02;
+  font-weight:850;font-size:15.5px;border:1px solid transparent}
+.paper-sizes button:hover{background:var(--acid2)}
+.paper-sizes button:active{transform:translateY(1px)}
+.paper-sizes button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #0a0c02,0 0 0 2px var(--acid)}
+.paper-sec-lbl{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:16px}
+.paper-pos{margin-top:10px;padding:11px 13px;border-radius:12px;background:rgba(92,225,216,.07);
+  border:1px solid rgba(92,225,216,.4);font-size:13.5px;line-height:1.55;color:var(--text)}
+.paper-sell-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.paper-sell-row .btn{flex:1;min-height:50px}
+/* Rank-picker option sub-line is an inline span: its nowrap text box
+   ignored the flex parent's shrink and stuck out past the card (measured
+   200px wide inside a 169px parent at 360px), inflating the page's
+   scrollWidth. As a block it ellipsizes inside its parent like the
+   board rows do. */
+.rank-opt .ro-sub{display:block}
+.rank-opt .ro-sym{display:block}
+@media(max-width:640px){
+  .game-main{min-width:0}
+  .paper-sizes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* The strip/promo action rows switch to a horizontal flex row at this
+     width, but .btn is white-space:nowrap with flex min-width:auto, so
+     the buttons refused to shrink and pushed past the card (Donate
+     button measured to x=370, Next promo to x=377 on a 360px screen).
+     Let them shrink and wrap their label instead. */
+  .game-actions .btn,.hp-actions .btn{min-width:0;white-space:normal;text-align:center;line-height:1.25}
+  /* Same nowrap-button trap in AI Beta's inherit panel: the swap button
+     alone measured 362px wide on a 360px screen. */
+  .inherit-actions .btn{min-width:0;white-space:normal;text-align:center;line-height:1.25}
+}
 </style>
 </head>
 <body class="splashing">
@@ -2449,6 +2501,51 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <p class="trade-note">Paper learning lives in The Game's Paper mode + AI Beta. Anything on the main runners — and The Game in Real mode — is your actual cash once a wallet is connected.</p>
   </div>
 </div>
+<div class="sheet-wrap" id="paperWrap" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="paperTitle">
+    <div class="sheet-head">
+      <div style="min-width:0">
+        <h3 id="paperTitle">Buy paper</h3>
+        <p id="paperSub"></p>
+      </div>
+      <button class="sheet-close" type="button" id="paperClose" aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-stats">
+      <div><span>Price</span><b id="paperPrice">—</b></div>
+      <div><span>Market cap</span><b id="paperMcap">—</b></div>
+      <div><span>Liquidity</span><b id="paperLiq">—</b></div>
+      <div><span>5m move</span><b id="paperM5">—</b></div>
+    </div>
+    <p class="trade-note" id="paperVerdict" role="status"></p>
+    <div id="paperSellZone" hidden>
+      <div class="paper-pos" id="paperPosInfo"></div>
+      <p class="paper-sec-lbl">Sell some or all of it</p>
+      <div class="paper-sell-row">
+        <span class="sell-ctl" role="group" aria-label="Sell percentage, 50 to 100 percent">
+          <span class="sell-lbl">Sell</span>
+          <span class="seg">
+            <button type="button" data-sell-pct="50" aria-pressed="false">50%</button>
+            <button type="button" data-sell-pct="75" aria-pressed="false">75%</button>
+            <button type="button" data-sell-pct="100" aria-pressed="true">100%</button>
+          </span>
+          <input class="sell-range" type="range" min="50" max="100" step="5" value="100" aria-label="Sell percentage slider, 50 to 100 percent">
+          <span class="sell-pct-label">100%</span>
+        </span>
+        <button class="btn btn-acid" type="button" id="paperSellBtn">Sell 100%</button>
+      </div>
+      <p class="paper-sec-lbl">Or add more</p>
+    </div>
+    <p class="paper-sec-lbl" id="paperBuyLbl">Press a size — buys instantly, paper only</p>
+    <div class="paper-sizes" role="group" aria-label="Paper buy size — tap one to buy instantly">
+      <button type="button" data-paper-size="0.5" aria-pressed="false">$0.50</button>
+      <button type="button" data-paper-size="1.25" aria-pressed="false">$1.25</button>
+      <button type="button" data-paper-size="2.5" aria-pressed="false">$2.50</button>
+      <button type="button" data-paper-size="5" aria-pressed="false">$5</button>
+    </div>
+    <p class="trade-note" id="paperCash"></p>
+    <p class="trade-note">Paper only — this panel lives in The Game and never touches your real wallet. Same fill maths as real pump.fun: curve impact, fees, priority + tip, slippage and failed fills all apply, so the lesson is real even though the money isn't.</p>
+  </div>
+</div>
 <div class="sheet-wrap" id="adWrap" hidden>
   <div class="sheet ad-sheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
     <div class="sheet-head">
@@ -2579,7 +2676,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '19.0';
+var APP_VERSION = '27.0';
 var UPDATE_MANIFEST_URL = 'https://keliiyak.github.io/pump-fun-runners/version.json';
 var APP_PUBLIC_URL = 'https://keliiyak.github.io/pump-fun-runners/';
 var MODES = {
@@ -4677,37 +4774,80 @@ function fullRiskBuy(t){
   S.podiumSig = '';
   renderBot(true); renderChartHead(); renderTerminal(true);
 }
+function frRow(t){
+  var li = el('li');
+  li.dataset.frMint = t.mint;
+  var main = el('div', 'fr-main');
+  var top = el('div');
+  top.appendChild(el('span', 'fr-sym'));
+  top.appendChild(el('span', 'fr-flag'));
+  main.appendChild(top);
+  var sub = el('div', 'fr-sub');
+  sub.appendChild(document.createTextNode('mcap '));
+  sub.appendChild(el('span', 'fr-mcap'));
+  sub.appendChild(document.createTextNode(' · liq '));
+  sub.appendChild(el('span', 'fr-liq'));
+  sub.appendChild(document.createTextNode(' · '));
+  sub.appendChild(el('span', 'fr-price'));
+  sub.appendChild(document.createTextNode(' · 5m '));
+  sub.appendChild(el('span', 'fr-m5'));
+  sub.appendChild(document.createTextNode(' · '));
+  sub.appendChild(el('span', 'fr-age'));
+  sub.appendChild(el('span', 'fr-reason'));
+  main.appendChild(sub);
+  li.appendChild(main);
+  var b = el('button', 'fr-buy', 'Buy paper');
+  b.type = 'button';
+  b.setAttribute('data-fr-buy', t.mint);
+  li.appendChild(b);
+  li._e = { sym: li.querySelector('.fr-sym'), flag: li.querySelector('.fr-flag'),
+    mcap: li.querySelector('.fr-mcap'), liq: li.querySelector('.fr-liq'),
+    price: li.querySelector('.fr-price'), m5: li.querySelector('.fr-m5'),
+    age: li.querySelector('.fr-age'), reason: li.querySelector('.fr-reason'), buy: b };
+  li._prev = null;
+  updateFrRow(li, t);
+  return li;
+}
+function updateFrRow(li, t){
+  var e = li._e; if (!e) return;
+  var pos = paperPosition(t.mint);
+  var f = boardFlag(t, pos);
+  setText(e.sym, t.symbol);
+  setText(e.flag, f.txt);
+  if (e.flag.className !== f.cls) e.flag.className = f.cls;
+  setText(e.mcap, fmtUsd(t.mcap));
+  setText(e.liq, fmtUsd(t.liq));
+  if (li._prev && li._prev.price != null && t.price != null && t.price !== li._prev.price) {
+    var dir = t.price > li._prev.price ? 1 : -1;
+    flashNum(e.price, dir); flashNum(e.m5, dir);
+  }
+  li._prev = { price: t.price };
+  setPrice(e.price, t.price);
+  setText(e.m5, fmtPct(t.m5));
+  var m5cls = 'fr-m5 ' + (t.m5 == null || t.m5 === 0 ? 'flat' : t.m5 > 0 ? 'up' : 'down');
+  if (e.m5.className !== m5cls) e.m5.className = m5cls;
+  setText(e.age, fmtAgePrecise(t.created));
+  setText(e.reason, (f.verdict.pass || pos) ? '' : ' · ' + f.verdict.reason);
+  var lbl = pos && gameMode !== 'real' ? 'Sell ' + sellPct() + '% paper' : gameMode === 'real' ? 'Buy real' : 'Buy paper';
+  setText(e.buy, lbl);
+  var bcls = 'fr-buy' + (gameMode === 'real' ? ' real' : '');
+  if (e.buy.className !== bcls) e.buy.className = bcls;
+}
 function renderFullRiskBoard(){
   var list = $('fullRiskBoard'); if (!list) return;
   var toks = fullRiskTokens();
   var empty = $('fullRiskEmpty'); if (empty) empty.hidden = toks.length > 0;
-  var sig = gameMode + '|' + BOT.positions.map(function(p){ return p.mint; }).join(',') + '|' +
-    toks.map(function(t){ return t.mint + ':' + Math.round((t.m5 || 0) / 5) + ':' + (t.price || 0); }).join('|');
-  if (list.dataset.sig === sig) return;
-  list.dataset.sig = sig;
-  list.innerHTML = '';
+  if (!list._rows) list._rows = {};
+  var keep = {};
   toks.forEach(function(t){
-    var pos = paperPosition(t.mint);
-    var v = runnerVerdict(t);
-    var li = el('li');
-    var main = el('div', 'fr-main');
-    var top = el('div');
-    top.appendChild(el('span', 'fr-sym', t.symbol));
-    var flagTxt = pos ? 'OPEN IN YOUR BOOK' : v.pass ? 'PASSED · STILL NOT SAFE'
-      : v.cat === 'sky' ? 'SKYROCKET / DEV-LOADED' : v.cat === 'dead' ? 'DEAD STATUS' : 'OUTSIDE WINDOW';
-    var flagCls = pos ? 'win' : v.pass ? 'pass' : v.cat === 'sky' ? 'sky' : v.cat === 'dead' ? 'dead' : 'win';
-    top.appendChild(el('span', 'fr-flag ' + flagCls, flagTxt));
-    main.appendChild(top);
-    main.appendChild(el('div', 'fr-sub',
-      'mcap ' + fmtUsd(t.mcap) + ' · liq ' + fmtUsd(t.liq) + ' · 5m ' + fmtPct(t.m5) +
-      ' · ' + fmtAgePrecise(t.created) + (v.pass || pos ? '' : ' · ' + v.reason)));
-    li.appendChild(main);
-    var b = el('button', 'fr-buy' + (gameMode === 'real' ? ' real' : ''),
-      pos && gameMode !== 'real' ? 'Sell ' + sellPct() + '% paper' : gameMode === 'real' ? 'Buy real' : 'Buy paper');
-    b.type = 'button';
-    b.setAttribute('data-fr-buy', t.mint);
-    li.appendChild(b);
+    keep[t.mint] = 1;
+    var li = list._rows[t.mint];
+    if (!li) { li = frRow(t); list._rows[t.mint] = li; }
+    else updateFrRow(li, t);
     list.appendChild(li);
+  });
+  Object.keys(list._rows).forEach(function(m){
+    if (!keep[m]) { list._rows[m].remove(); delete list._rows[m]; }
   });
 }
 /* ---------- Pump.fun board up front: New / Runner-ups / Hot / Trending ----------
@@ -4758,38 +4898,223 @@ function pumpBoardBuy(t){
   S.podiumSig = '';
   renderBot(true); renderChartHead(); renderTerminal(true);
 }
-function pbRow(t){
+/* ---------- v27 paper buy panel + fast board tick ----------
+   Tapping any coin on the board (its row or its Buy paper button) opens
+   ONE panel for that coin: press-size buttons that buy instantly at that
+   size, and — when the coin is already in the paper book — the same
+   sell-% flow the main side uses (50/75/100 seg + slider + Sell button).
+   The rank picker's Buy button lands on this same panel, so both paths
+   end in the same place with no dead ends. Paper only, always. */
+var paperSheetMint = '';
+function openPaperSheet(t){
+  if (!t) { toast('That coin just left the feed — pick another from the board.'); return; }
+  paperSheetMint = t.mint;
+  updatePaperSheet(t);
+  $('paperWrap').hidden = false;
+}
+function closePaperSheet(){
+  paperSheetMint = '';
+  var w = $('paperWrap'); if (w) w.hidden = true;
+}
+function updatePaperSheet(t){
+  if (!t) return;
   var pos = paperPosition(t.mint);
   var v = runnerVerdict(t);
+  $('paperTitle').textContent = t.symbol + (pos ? ' — in your paper book' : ' — buy paper');
+  $('paperSub').textContent = pos
+    ? 'You hold this one on paper. Sell a slice below, or press a size to add more.'
+    : 'Press a size and it buys instantly — paper only, your real wallet is never touched.';
+  $('paperPrice').textContent = fmtPrice(t.price);
+  $('paperMcap').textContent = fmtUsd(t.mcap);
+  $('paperLiq').textContent = fmtUsd(t.liq);
+  var m5El = $('paperM5');
+  m5El.textContent = fmtPct(t.m5);
+  m5El.style.color = (t.m5 || 0) > 0 ? 'var(--tif2)' : (t.m5 || 0) < 0 ? 'var(--down)' : '';
+  $('paperVerdict').textContent = pos
+    ? 'Open in your paper book. ' + (v.pass
+        ? 'It passed the safe Runner filters too (still not safe — passing only means less-bad right now).'
+        : 'The safe side flags it ' + v.cat.toUpperCase() + ' (' + v.reason + ') — this is the lesson the Game exists for.')
+    : v.pass
+      ? 'This one passed the safe Runner filters (still not safe — passing only means less-bad right now). Learn its shape here on paper first.'
+      : 'The safe side filters this one out — ' + (v.cat === 'sky' ? 'SKYROCKET / DEV-LOADED' : v.cat === 'dead' ? 'DEAD STATUS' : 'OUTSIDE THE SAFE WINDOW') + ' (' + v.reason + '). Here it stays buyable on paper only, so you can learn what it does to a bankroll for free.';
+  var sellZone = $('paperSellZone');
+  sellZone.hidden = !pos;
+  if (pos) {
+    var val = (pos.shares || 0) * (t.price || 0);
+    var pnl = val - (pos.cost || 0);
+    $('paperPosInfo').innerHTML = 'Holding <b>' + escHtml(t.symbol) + '</b> · in for <b>' + fmtUsd(pos.cost) + '</b> · worth <b>' +
+      fmtUsd(val) + '</b> · <b style="color:' + (pnl >= 0 ? 'var(--tif2)' : 'var(--down)') + '">' + (pnl >= 0 ? '+' : '−') + fmtUsd(Math.abs(pnl)).slice(0) + '</b> so far.';
+    $('paperSellBtn').textContent = 'Sell ' + sellPct() + '%';
+    $('paperBuyLbl').textContent = 'Or add more — press a size';
+  } else {
+    $('paperBuyLbl').textContent = 'Press a size — buys instantly, paper only';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-paper-size]'), function(b){
+    b.setAttribute('aria-pressed', Math.abs(parseFloat(b.getAttribute('data-paper-size')) - BOT.cfg.entry) < 0.001 ? 'true' : 'false');
+  });
+  $('paperCash').textContent = 'Paper cash ready: ' + fmtUsd(BOT.cash) + ' · ' + BOT.positions.length + ' of ' + BOT.cfg.maxOpen + ' paper slots open.';
+}
+function paperBuyAmount(t, amt){
+  if (!t) { toast('That coin just left the feed — pick another from the board.'); return; }
+  if (!paperPosition(t.mint) && BOT.positions.length >= BOT.cfg.maxOpen) {
+    toast('Paper book is full (' + BOT.cfg.maxOpen + ' open). Sell one first, or raise Max open in Settings → Money & wallet.'); return;
+  }
+  if (BOT.cash < 0.25) {
+    toast('Not enough paper cash (' + fmtUsd(BOT.cash) + ' left). Watch a house ad for +$10 paper, or sell a paper position to free some up.', 9000); return;
+  }
+  var verdict = runnerVerdict(t);
+  var cashBefore = BOT.cash;
+  var ok = botEntry(t, runnerScore(t), true, { fullRisk: true, verdict: verdict, usd: amt });
+  if (ok) { BOT.manualPlays = (BOT.manualPlays || 0) + 1; saveBot(); }
+  var spent = cashBefore - BOT.cash;
+  toast(ok
+    ? 'Bought ' + fmtUsd(spent) + ' PAPER of ' + t.symbol + ' — paper only, your real wallet was never touched' +
+      (verdict.pass ? ' (passed the clean filters too — still not safe).' : ' — the clean list flags it ' + verdict.cat.toUpperCase() + ' (' + verdict.reason + '), which is exactly what this paper board is for: learn it free.') +
+      ' Watch it in Your positions below — and if it fails, ask Sleepy Coach at the bottom.'
+    : 'Paper buy did not fill — the coin moved through your slippage tolerance. That fail is logged too; Sleepy Coach below can explain it.', 9000);
+  if (ok) closePaperSheet();
+  S.podiumSig = '';
+  renderBot(true); renderChartHead(); renderTerminal(true);
+}
+/* Fast board tick: while The Game is on screen, the coins actually shown
+   on the board refresh on the mode's chart-tick cadence (1s Turbo / 2s
+   Normal / 5s Eco, floored at 2s) instead of waiting for the slow feed
+   poll — that is what makes prices, percents, flashes and the mini
+   candles visibly move like the Runners side. One batched DexScreener
+   call for the displayed mints only; a 429 backs off like the chart poll. */
+var boardTickAt = 0, boardTickInflight = false, boardTickFails = 0, boardTickBackoffUntil = 0;
+function boardMints(){
+  var seen = {}, out = [];
+  Array.prototype.forEach.call(document.querySelectorAll('#gameView li[data-pb-mint], #gameView li[data-fr-mint]'), function(li){
+    var m = li.dataset.pbMint || li.dataset.frMint;
+    if (m && !seen[m]) { seen[m] = 1; out.push(m); }
+  });
+  return out;
+}
+function tickBoardRows(){
+  if (currentView !== 'game') return;
+  var lanes = pumpLanes();
+  renderPumpLane('pbNew', 'pbNewEmpty', lanes.newCoins);
+  renderPumpLane('pbRunnerUps', 'pbRunnerUpsEmpty', lanes.runnerUps);
+  renderPumpLane('pbHot', 'pbHotEmpty', lanes.hot);
+  renderPumpLane('pbTrending', 'pbTrendingEmpty', lanes.trending);
+  renderFullRiskBoard();
+  if (paperSheetMint && pool[paperSheetMint]) updatePaperSheet(pool[paperSheetMint]);
+}
+function boardTick(force){
+  if (currentView !== 'game' || document.hidden || S.paused) return;
+  var now = Date.now();
+  var interval = Math.max(MODES[S.mode] ? MODES[S.mode].tick : 2000, 2000) * (boardTickFails >= 3 ? 5 : 1);
+  if (!force && (boardTickInflight || now < boardTickBackoffUntil || now - boardTickAt < interval)) { tickBoardRows(); return; }
+  var mints = boardMints();
+  if (!mints.length) { tickBoardRows(); return; }
+  boardTickAt = now; boardTickInflight = true;
+  getJSON(DS_TOKENS + mints.slice(0, 30).map(encodeURIComponent).join(',')).then(function(json){
+    var rows = fromDex(json);
+    if (rows.length) { absorb(rows); S.live = true; }
+    boardTickFails = 0;
+  }).catch(function(err){
+    boardTickFails++;
+    if (err && err.status === 429) boardTickBackoffUntil = Date.now() + 20000;
+  }).then(function(){
+    boardTickInflight = false;
+    tickBoardRows();
+  });
+}
+function boardFlag(t, pos){
+  var v = runnerVerdict(t);
+  var txt = pos ? 'OPEN IN YOUR BOOK' : v.pass ? 'PASSED · STILL NOT SAFE'
+    : v.cat === 'sky' ? 'SKYROCKET / DEV-LOADED' : v.cat === 'dead' ? 'DEAD STATUS' : 'OUTSIDE WINDOW';
+  var cls = pos ? 'win' : v.pass ? 'pass' : v.cat === 'sky' ? 'sky' : v.cat === 'dead' ? 'dead' : 'win';
+  return { txt: txt, cls: 'fr-flag ' + cls, verdict: v };
+}
+/* Board rows are PERSISTENT (same pattern as the leaderboard's buildRow /
+   updateRow): built once per mint, then updated in place — price and 5m
+   flash green/red on change via flashNum(), and the mini candle strip is
+   redrawn by drawMiniCandles() from the coin's live tick history. The old
+   build rebuilt every row's innerHTML on a coarse signature, so the board
+   looked frozen between polls and flickered when it did move. */
+function pbRow(t){
   var li = el('li');
+  li.dataset.pbMint = t.mint;
   var main = el('div', 'pb-main');
   var top = el('div');
-  top.appendChild(el('span', 'pb-sym', t.symbol));
-  var flagTxt = pos ? 'OPEN IN YOUR BOOK' : v.pass ? 'PASSED · STILL NOT SAFE'
-    : v.cat === 'sky' ? 'SKYROCKET / DEV-LOADED' : v.cat === 'dead' ? 'DEAD STATUS' : 'OUTSIDE WINDOW';
-  var flagCls = pos ? 'win' : v.pass ? 'pass' : v.cat === 'sky' ? 'sky' : v.cat === 'dead' ? 'dead' : 'win';
-  top.appendChild(el('span', 'fr-flag ' + flagCls, flagTxt));
+  top.appendChild(el('span', 'pb-sym'));
+  top.appendChild(el('span', 'fr-flag'));
   main.appendChild(top);
-  main.appendChild(el('div', 'pb-sub',
-    fmtAgePrecise(t.created) + ' old · mcap ' + fmtUsd(t.mcap) + ' · liq ' + fmtUsd(t.liq) +
-    ' · 5m ' + fmtPct(t.m5) + ' · vol ' + fmtUsd(t.vol5 != null ? t.vol5 : t.vol24)));
+  var sub = el('div', 'pb-sub');
+  sub.appendChild(el('span', 'pb-age'));
+  sub.appendChild(document.createTextNode(' · mcap '));
+  sub.appendChild(el('span', 'pb-mcap'));
+  sub.appendChild(document.createTextNode(' · liq '));
+  sub.appendChild(el('span', 'pb-liq'));
+  sub.appendChild(document.createTextNode(' · '));
+  sub.appendChild(el('span', 'pb-price'));
+  sub.appendChild(document.createTextNode(' · 5m '));
+  sub.appendChild(el('span', 'pb-m5'));
+  sub.appendChild(document.createTextNode(' · vol '));
+  sub.appendChild(el('span', 'pb-vol'));
+  main.appendChild(sub);
+  var spark = el('span', 'pb-spark');
+  var svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 132 44'); svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  spark.appendChild(svg);
+  main.appendChild(spark);
   li.appendChild(main);
-  var b = el('button', 'pb-buy', pos ? 'Sell ' + sellPct() + '% paper' : 'Buy paper');
+  var b = el('button', 'pb-buy', 'Buy paper');
   b.type = 'button';
   b.setAttribute('data-pb-buy', t.mint);
-  b.setAttribute('aria-label', (pos ? 'Sell paper position in ' : 'Buy paper ') + t.symbol + ' — paper only, never touches your real wallet');
   li.appendChild(b);
+  li._e = { sym: li.querySelector('.pb-sym'), flag: li.querySelector('.fr-flag'),
+    age: li.querySelector('.pb-age'), mcap: li.querySelector('.pb-mcap'), liq: li.querySelector('.pb-liq'),
+    price: li.querySelector('.pb-price'), m5: li.querySelector('.pb-m5'), vol: li.querySelector('.pb-vol'),
+    svg: svg, buy: b };
+  li._prev = null; li._ssig = '';
+  updatePbRow(li, t);
   return li;
+}
+function updatePbRow(li, t){
+  var e = li._e; if (!e) return;
+  var pos = paperPosition(t.mint);
+  var f = boardFlag(t, pos);
+  setText(e.sym, t.symbol);
+  setText(e.flag, f.txt);
+  if (e.flag.className !== f.cls) e.flag.className = f.cls;
+  setText(e.age, fmtAgePrecise(t.created) + ' old');
+  setText(e.mcap, fmtUsd(t.mcap));
+  setText(e.liq, fmtUsd(t.liq));
+  if (li._prev && li._prev.price != null && t.price != null && t.price !== li._prev.price) {
+    var dir = t.price > li._prev.price ? 1 : -1;
+    flashNum(e.price, dir); flashNum(e.m5, dir);
+  }
+  li._prev = { price: t.price };
+  setPrice(e.price, t.price);
+  setText(e.m5, fmtPct(t.m5));
+  var m5cls = 'pb-m5 ' + (t.m5 == null || t.m5 === 0 ? 'flat' : t.m5 > 0 ? 'up' : 'down');
+  if (e.m5.className !== m5cls) e.m5.className = m5cls;
+  setText(e.vol, fmtUsd(t.vol5 != null ? t.vol5 : t.vol24));
+  var ssig = [t.price, t.h24, t.h6, t.h1, t.m5, t.hist ? t.hist.length : 0].join('|');
+  if (li._ssig !== ssig) { li._ssig = ssig; drawMiniCandles(e.svg, t, 132, 44); }
+  var lbl = pos ? 'Sell ' + sellPct() + '% paper' : 'Buy paper';
+  setText(e.buy, lbl);
+  e.buy.setAttribute('aria-label', 'Open the paper panel for ' + t.symbol + ' — buy sizes and sell, paper only, never touches your real wallet');
 }
 function renderPumpLane(listId, emptyId, toks){
   var list = $(listId); if (!list) return;
   var empty = $(emptyId); if (empty) empty.hidden = toks.length > 0;
-  var sig = BOT.positions.map(function(p){ return p.mint; }).join(',') + '|' +
-    toks.map(function(t){ return t.mint + ':' + Math.round((t.m5 || 0) / 5) + ':' + (t.price || 0); }).join('|');
-  if (list.dataset.sig === sig) return;
-  list.dataset.sig = sig;
-  list.innerHTML = '';
-  toks.forEach(function(t){ list.appendChild(pbRow(t)); });
+  if (!list._rows) list._rows = {};
+  var keep = {};
+  toks.forEach(function(t){
+    keep[t.mint] = 1;
+    var li = list._rows[t.mint];
+    if (!li) { li = pbRow(t); list._rows[t.mint] = li; }
+    else updatePbRow(li, t);
+    list.appendChild(li);
+  });
+  Object.keys(list._rows).forEach(function(m){
+    if (!keep[m]) { list._rows[m].remove(); delete list._rows[m]; }
+  });
 }
 function renderPumpBoard(){
   if (!$('pumpBoard')) return;
@@ -4876,7 +5201,7 @@ function renderRankPicker(lanes){
   m5El.style.color = (sel.m5 || 0) > 0 ? 'var(--tif2)' : (sel.m5 || 0) < 0 ? 'var(--down)' : '';
   var buyBtn = $('rankDetailBuy');
   if (buyBtn) {
-    buyBtn.textContent = pos2 ? 'Sell ' + sellPct() + '% paper — ' + sel.symbol : 'Buy paper — ' + sel.symbol + ' · learn it free';
+    buyBtn.textContent = pos2 ? 'Paper panel — ' + sel.symbol + ' (sell or add)' : 'Paper panel — ' + sel.symbol + ' · pick a size, learn it free';
     buyBtn.setAttribute('data-rank-buy', sel.mint);
   }
   var chartBtn = $('rankDetailChart');
@@ -5150,9 +5475,9 @@ document.addEventListener('click', function(e){
   var gm = e.target.closest('[data-gm]');
   if (gm) { setGameMode(gm.getAttribute('data-gm')); return; }
   var fr = e.target.closest('[data-fr-buy]');
-  if (fr) { var t = pool[fr.getAttribute('data-fr-buy')]; if (t) fullRiskBuy(t); return; }
+  if (fr) { var t = pool[fr.getAttribute('data-fr-buy')]; if (t) { if (gameMode === 'real') fullRiskBuy(t); else openPaperSheet(t); } return; }
   var pb = e.target.closest('[data-pb-buy]');
-  if (pb) { var t2 = pool[pb.getAttribute('data-pb-buy')]; if (t2) pumpBoardBuy(t2); return; }
+  if (pb) { var t2 = pool[pb.getAttribute('data-pb-buy')]; if (t2) openPaperSheet(t2); return; }
   var rt = e.target.closest('[data-rank-tab]');
   if (rt) {
     gameRank = Math.max(1, Math.min(3, +rt.getAttribute('data-rank-tab') || 1));
@@ -5172,7 +5497,13 @@ document.addEventListener('click', function(e){
     return;
   }
   var rbuy = e.target.closest('[data-rank-buy]');
-  if (rbuy) { var t3 = pool[rbuy.getAttribute('data-rank-buy')]; if (t3) pumpBoardBuy(t3); return; }
+  if (rbuy) { var t3 = pool[rbuy.getAttribute('data-rank-buy')]; if (t3) openPaperSheet(t3); return; }
+  /* v27: tapping anywhere on a board row opens that coin's paper panel —
+     the same panel its Buy paper button opens. */
+  var pbLi = e.target.closest('li[data-pb-mint]');
+  if (pbLi) { var t4 = pool[pbLi.getAttribute('data-pb-mint')]; if (t4) openPaperSheet(t4); return; }
+  var frLi = e.target.closest('li[data-fr-mint]');
+  if (frLi && gameMode !== 'real') { var t5 = pool[frLi.getAttribute('data-fr-mint')]; if (t5) openPaperSheet(t5); return; }
   var rchart = e.target.closest('[data-rank-chart]');
   if (rchart) {
     var m4 = rchart.getAttribute('data-rank-chart');
@@ -5987,7 +6318,7 @@ function botSell(pos, fraction, action, reason, opts){
 function botEntry(t, score, manual, opts){
   opts = opts || {};
   var cfg = BOT.cfg;
-  var entryUsd = Math.min(cfg.entry, BOT.cash);
+  var entryUsd = Math.min(opts.usd != null ? opts.usd : cfg.entry, BOT.cash);
   if (entryUsd < 0.25) return false;
   var q = botFillQuote('buy', { cfg: cfg, dex: t.dex, quote: t.price, liq: t.liq,
     m5: t.m5, usd: entryUsd, mint: t.mint, salt: 'entry:' + Math.floor(Date.now() / 1000) });
@@ -6780,6 +7111,19 @@ function wireGame(){
   }
   $('adClaim').addEventListener('click', function(){ closeAd(true); });
   $('adClose').addEventListener('click', function(){ closeAd(false); });
+  /* v27 paper panel wiring */
+  $('paperClose').addEventListener('click', function(){ closePaperSheet(); });
+  $('paperWrap').addEventListener('click', function(e){ if (e.target === this) closePaperSheet(); });
+  $('paperSellBtn').addEventListener('click', function(){
+    var t = pool[paperSheetMint];
+    if (t && paperPosition(t.mint)) { paperTrade(t); closePaperSheet(); }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-paper-size]'), function(b){
+    b.addEventListener('click', function(){
+      var t = pool[paperSheetMint];
+      if (t) paperBuyAmount(t, parseFloat(b.getAttribute('data-paper-size')));
+    });
+  });
   $('adWrap').addEventListener('click', function(e){ if (e.target === this) closeAd(false); });
   // Background tabs throttle timers — re-check elapsed time on any tap
   // or return to the tab so a finished ad can always be claimed.
@@ -8369,6 +8713,10 @@ function showView(view, opts){
     if (typeof renderRisk === 'function') renderRisk(true);
   } else {
     renderGame();
+    /* v27 instant play: the board is already rendered live on entry
+       (rows + paper cash ready, Buy buttons live) — fire an immediate
+       board tick so prices are moving the second you land. */
+    boardTick(true);
   }
 }
 function initView(){
@@ -8901,6 +9249,7 @@ setInterval(function(){
   // Runners roll into/out of the 30s–5m window between polls — check
   // every 3s (was every 1s: the old tick rebuilt the whole list).
   chartTickPoll();
+  boardTick();
   if (tickCount % 3 === 0) queueRender('terminal');
   if (tickCount % 30 === 0) queueRender('status');
 }, 1000);
