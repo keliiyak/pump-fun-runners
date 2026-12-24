@@ -1545,6 +1545,10 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
 .paper-sizes button:hover{background:var(--acid2)}
 .paper-sizes button:active{transform:translateY(1px)}
 .paper-sizes button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #0a0c02,0 0 0 2px var(--acid)}
+/* v31: custom one-off size row in the paper panel */
+.paper-custom{display:flex;align-items:stretch;gap:8px;margin-top:10px;flex-wrap:wrap}
+.paper-custom .amt-input{flex:1;min-width:130px;justify-content:center}
+.paper-custom .btn{flex:1;min-width:130px;min-height:44px}
 .paper-sec-lbl{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:16px}
 .paper-pos{margin-top:10px;padding:11px 13px;border-radius:12px;background:rgba(92,225,216,.07);
   border:1px solid rgba(92,225,216,.4);font-size:13.5px;line-height:1.55;color:var(--text)}
@@ -1706,6 +1710,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <button class="sn-btn" type="button" data-nav-view="ai" aria-pressed="false">AI Beta</button>
       <span class="sn-sep" aria-hidden="true"></span>
       <button class="sn-btn sn-side" type="button" data-nav-settings="money">Money &amp; wallet</button>
+      <button class="sn-btn sn-side" type="button" data-nav-settings="trading">Trading</button>
       <button class="sn-btn sn-side" type="button" data-nav-settings="performance">Performance</button>
       <button class="sn-btn sn-side" type="button" data-nav-settings="updates">Updates<span class="nav-dot" id="navUpdateDot" hidden aria-hidden="true"></span></button>
     </div>
@@ -1754,6 +1759,11 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <button class="set-row" type="button" data-settings-view="performance">
       <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg></span>
       <span class="set-main"><span class="set-name">Performance</span><span class="set-sub">Eco for gaming, Turbo for the 30s–5m runner window.</span></span>
+      <span class="set-chev" aria-hidden="true">›</span>
+    </button>
+    <button class="set-row" type="button" data-settings-view="trading">
+      <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M15 9.2c-.6-1-1.7-1.4-3-1.4-1.7 0-3 .9-3 2.2 0 3 6 1.8 6 4 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.5-3-1.4"/></svg></span>
+      <span class="set-main"><span class="set-name">Trading</span><span class="set-sub">Your entries, your size — standard entry + the buy panel's four sizes. Paper only.</span></span>
       <span class="set-chev" aria-hidden="true">›</span>
     </button>
     <button class="set-row" type="button" data-settings-action="ai">
@@ -1898,6 +1908,30 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <button type="button" data-gate-mode="loose" aria-pressed="false">Loose</button>
     </div>
     <p class="gate-note"><b>Normal</b> (default) is the run zone — 30 seconds to 7 minutes old, market cap $5K–$35K, up +10% to +300% in 5 minutes, $800+ liquidity, dev buy up to 3 SOL. <b>Strict</b> is the old tight gate (30s–5m, +20% to +150%, $4K–$30K) — the perfect-coin hunt, so the board is often empty. <b>Loose</b> runs 30 seconds to 20 minutes and up to $150K market cap, wide enough to catch the 15–20 minute moment where a coin either breaks down or skyrockets. Every level only cuts the near-certain losers — instant rugs, dev dumps, no liquidity, dead coins. The risk that's left is yours to take, and passing is <b>still not safe</b> at any level.</p>
+  </div>
+
+  <div class="drawer-view" id="settingsTradingView" hidden>
+    <button class="drawer-back" type="button" data-settings-view="home">← Settings</button>
+    <h3>Trading — your entries</h3>
+    <p>Position sizing is personal. Set your entries how <b>you</b> want them — these size <b>paper</b> buys in The Game only. The real-wallet Runners side is untouched by anything here.</p>
+    <h3>My standard entry</h3>
+    <div class="field-grid" style="margin-top:12px">
+      <label>Standard entry $<input id="stdEntryInput" type="number" min="0.25" max="500" step="0.25" inputmode="decimal"></label>
+    </div>
+    <p style="margin-top:8px" id="stdEntryNote" role="status"></p>
+    <p style="margin-top:8px">Your standard entry is the size that comes <b>pre-picked (highlighted)</b> in the paper buy panel — including when you tap Buy on a Best 3 card — and the entry size <b>new AI Beta bots</b> start with. Changing it never reaches back: bots you already made and positions you already hold keep their sizes.</p>
+    <h3>Buy panel sizes</h3>
+    <p style="margin-top:8px">The four quick-size buttons in the paper buy panel. Make them yours:</p>
+    <div class="field-grid" style="margin-top:12px">
+      <label>Size 1 $<input data-entry-preset="0" type="number" min="0.25" max="500" step="0.25" inputmode="decimal"></label>
+      <label>Size 2 $<input data-entry-preset="1" type="number" min="0.25" max="500" step="0.25" inputmode="decimal"></label>
+      <label>Size 3 $<input data-entry-preset="2" type="number" min="0.25" max="500" step="0.25" inputmode="decimal"></label>
+      <label>Size 4 $<input data-entry-preset="3" type="number" min="0.25" max="500" step="0.25" inputmode="decimal"></label>
+    </div>
+    <p style="margin-top:8px">Sizes run from $0.25 (smaller buys get eaten by fees in the fill maths) to $500. One-off size instead? The buy panel has a custom amount box too — type any size, tap Buy custom.</p>
+    <h3>Why a standard entry?</h3>
+    <p style="margin-top:8px">Cory plays with one fixed entry — $1.25, every time, no exceptions — because <b>pick your number and stick to it</b> beats chasing size when you're excited. A fixed entry is position sizing in disguise: the same slice of your bank on every coin, so no single coin can wreck you and a hot streak can't talk you into going bigger. Pick your number, make the four sizes yours, and let the panel do the rest. No promises — sizing discipline doesn't make any coin safer, it just keeps one bad coin from taking the whole bank with it.</p>
+    <p style="margin-top:8px" id="tradingBankNote" role="status"></p>
   </div>
 </aside>
 
@@ -2612,9 +2646,14 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <p class="paper-sec-lbl" id="paperBuyLbl">Press a size — buys instantly, paper only</p>
     <div class="paper-sizes" role="group" aria-label="Paper buy size — tap one to buy instantly">
       <button type="button" data-paper-size="0.5" aria-pressed="false">$0.50</button>
-      <button type="button" data-paper-size="1.25" aria-pressed="false">$1.25</button>
+      <button type="button" data-paper-size="1.25" aria-pressed="true">$1.25</button>
       <button type="button" data-paper-size="2.5" aria-pressed="false">$2.50</button>
       <button type="button" data-paper-size="5" aria-pressed="false">$5</button>
+    </div>
+    <p class="trade-note" id="paperSizeCtx" role="status"></p>
+    <div class="paper-custom">
+      <span class="amt-input">$<input id="paperCustomAmt" type="number" min="0.25" max="500" step="0.25" inputmode="decimal" placeholder="Custom" aria-label="Custom paper buy amount in dollars"></span>
+      <button class="btn btn-tif" type="button" id="paperCustomBuy">Buy custom size</button>
     </div>
     <p class="trade-note" id="paperCash"></p>
     <p class="trade-note">Paper only — this panel lives in The Game and never touches your real wallet. Same fill maths as real pump.fun: curve impact, fees, priority + tip, slippage and failed fills all apply, so the lesson is real even though the money isn't.</p>
@@ -2750,7 +2789,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       or another app's browser — that is why "go to Phantom"
       never connected.) Set APP_PUBLIC_URL only if the hosted
       page lives somewhere other than next to version.json. */
-var APP_VERSION = '30.0';
+var APP_VERSION = '31.0';
 var UPDATE_MANIFEST_URL = 'https://keliiyak.github.io/pump-fun-runners/version.json';
 var APP_PUBLIC_URL = 'https://keliiyak.github.io/pump-fun-runners/';
 var MODES = {
@@ -5032,9 +5071,11 @@ function updatePaperSheet(t){
   } else {
     $('paperBuyLbl').textContent = 'Press a size — buys instantly, paper only';
   }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-paper-size]'), function(b){
-    b.setAttribute('aria-pressed', Math.abs(parseFloat(b.getAttribute('data-paper-size')) - BOT.cfg.entry) < 0.001 ? 'true' : 'false');
-  });
+  /* v31: quick sizes + highlight come from the user's own entries
+     (Settings → Trading) — the standard entry is the lit one, and
+     the size line says what it means as a share of the paper bank. */
+  renderPaperSizes();
+  renderPaperCtx();
   $('paperCash').textContent = 'Paper cash ready: ' + fmtUsd(BOT.cash) + ' · ' + BOT.positions.length + ' of ' + BOT.cfg.maxOpen + ' paper slots open.';
 }
 function paperBuyAmount(t, amt){
@@ -6177,7 +6218,7 @@ function buildDownloadHtml(){
     var prof = clone.querySelector('#profilePanel'); if (prof) prof.hidden = true;
     var profBtn = clone.querySelector('#profileBtn'); if (profBtn) profBtn.setAttribute('aria-expanded', 'false');
     ['#settingsHome'].forEach(function(sel){ var n = clone.querySelector(sel); if (n) n.hidden = false; });
-    ['#settingsMoneyView', '#settingsUpdatesView', '#settingsPerformanceView'].forEach(function(sel){
+    ['#settingsMoneyView', '#settingsUpdatesView', '#settingsPerformanceView', '#settingsTradingView'].forEach(function(sel){
       var n = clone.querySelector(sel); if (n) n.hidden = true;
     });
     ['#gamePositions', '#profPositions', '#gameMissions', '#riskPositions', '#riskLog', '#riskStats'].forEach(function(sel){
@@ -6361,6 +6402,167 @@ function setGateMode(m){
   toast('Runner strictness: ' + p.label + ' — ' + gateWindowTxt(p) + ' old, mcap ' +
     fmtUsd(p.runMinMcap) + '–' + fmtUsd(p.runMaxMcap) + ', 5m ' + gatePct(p.m5Min) + ' to ' + gatePct(p.m5Max) +
     '. Filters cut the worst of it; the rest is your risk. Still not safe.', 6000);
+}
+/* ---------- v31: your entries, your size ----------
+   Position sizing is personal (Cory, from a stop-loss / position-
+   sizing video he shared): the gate decides WHAT is worth a look,
+   but how much goes in is the trader's own call. Cory's own entry
+   is FIXED at $1.25 for his finances — that fixed number IS his
+   position sizing, the same slice of his bank on every coin. The
+   app now lets any user set entries their own way:
+   - four editable quick sizes in the paper buy panel,
+   - a custom one-off amount right in the panel,
+   - one "standard entry" that comes pre-picked in the panel (and
+     the Best 3 buy flow, which lands on the same panel) and seeds
+     the entry of NEW AI Beta bots.
+   Stored under its OWN key — no existing save shape changes, and
+   the defaults are exactly the old hardcoded values, so an
+   existing user sees no change until they edit something. Paper
+   side only: nothing here touches the Runners board/gate or any
+   real-money flow. Changing the standard never reaches back into
+   existing bots or open positions — their saved sizes stand. */
+var ENTRY_KEY = 'pumplite.entries.v1';
+var ENTRY_MIN = 0.25, ENTRY_MAX = 500;
+var ENTRY_CFG = loadEntries();
+function entryClean(v, dflt){
+  v = parseFloat(v);
+  if (!isFinite(v) || v <= 0) return dflt;
+  return Math.min(ENTRY_MAX, Math.max(ENTRY_MIN, Math.round(v * 100) / 100));
+}
+function loadEntries(){
+  var out = { presets: [0.5, 1.25, 2.5, 5], standard: 1.25 };
+  try {
+    var raw = localStorage.getItem(ENTRY_KEY);
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (s && Array.isArray(s.presets))
+        for (var i = 0; i < 4; i++) out.presets[i] = entryClean(s.presets[i], out.presets[i]);
+      if (s) out.standard = entryClean(s.standard, out.standard);
+    }
+  } catch (e) { /* preview may block storage — defaults stand */ }
+  return out;
+}
+function saveEntries(){
+  try { localStorage.setItem(ENTRY_KEY, JSON.stringify(ENTRY_CFG)); } catch (e) { /* non-fatal */ }
+}
+function fmtEntry(v){
+  if (v == null || !isFinite(v)) return '—';
+  return '$' + (Math.abs(v % 1) < 0.001 ? String(Math.round(v)) : v.toFixed(2));
+}
+/* What share of the whole paper bank (cash + open positions at
+   their last marks — the same equity number the header shows) an
+   amount is. Plain words, no false precision. */
+function entryBankPct(amt){
+  var bank = 0;
+  try { bank = botEquity(); } catch (e) { bank = 0; }
+  if (!isFinite(amt) || !(bank > 0)) return '';
+  var pct = amt / bank * 100;
+  if (pct >= 100) return 'more than your whole paper bank';
+  if (pct >= 10) return 'about ' + Math.round(pct) + '% of your paper bank';
+  if (pct >= 1) return 'about ' + parseFloat(pct.toFixed(1)) + '% of your paper bank';
+  return 'under 1% of your paper bank';
+}
+function paperCtxText(amt){
+  var pct = entryBankPct(amt);
+  return fmtUsd(amt) + (pct ? ' · ' + pct : '');
+}
+/* Rebuild the four quick-size buttons from ENTRY_CFG and light the
+   standard entry. The buttons are the same elements the panel has
+   always had — only their values/labels move. */
+function renderPaperSizes(){
+  var btns = document.querySelectorAll('[data-paper-size]');
+  Array.prototype.forEach.call(btns, function(b, i){
+    var v = ENTRY_CFG.presets[i];
+    if (v == null) return;
+    b.setAttribute('data-paper-size', String(v));
+    b.textContent = fmtEntry(v);
+    b.setAttribute('aria-pressed', Math.abs(v - ENTRY_CFG.standard) < 0.001 ? 'true' : 'false');
+  });
+}
+/* The plain-words size line under the quick sizes: the standard
+   entry by default, the custom amount while one is typed. */
+function renderPaperCtx(){
+  var elx = $('paperSizeCtx');
+  if (!elx) return;
+  var inp = $('paperCustomAmt');
+  var cv = inp ? parseFloat(inp.value) : NaN;
+  if (isFinite(cv) && cv > 0) {
+    elx.textContent = 'Custom size: ' + paperCtxText(entryClean(cv, ENTRY_CFG.standard)) +
+      ' — tap Buy custom size when you\'re ready.';
+  } else {
+    elx.textContent = 'Your standard entry: ' + paperCtxText(ENTRY_CFG.standard) +
+      ' — it\'s the highlighted size above. Make it yours in ☰ Settings → Trading.';
+  }
+}
+/* Settings → Trading: fill the fields from ENTRY_CFG and keep the
+   bank note honest about what the standard entry means in %. */
+function renderTradingSettings(){
+  var std = $('stdEntryInput');
+  if (std && document.activeElement !== std) std.value = ENTRY_CFG.standard;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-entry-preset]'), function(inp){
+    if (document.activeElement === inp) return;
+    var i = +inp.getAttribute('data-entry-preset');
+    if (ENTRY_CFG.presets[i] != null) inp.value = ENTRY_CFG.presets[i];
+  });
+  var note = $('stdEntryNote');
+  if (note) note.textContent = 'Right now: ' + paperCtxText(ENTRY_CFG.standard) + '.';
+  var bank = $('tradingBankNote');
+  if (bank) {
+    var eq = 0;
+    try { eq = botEquity(); } catch (e) { eq = 0; }
+    bank.textContent = eq > 0
+      ? 'Your paper bank is ' + fmtUsd(eq) + ' (cash + open positions), so your ' + fmtUsd(ENTRY_CFG.standard) +
+        ' standard entry is ' + entryBankPct(ENTRY_CFG.standard) + ' — same slice, every coin.'
+      : '';
+  }
+}
+/* After any entry change: persist, refresh the panel + settings,
+   and — only while the AI Beta form is in fresh "New bot" state —
+   carry the new standard into its entry field so the next bot
+   created starts at the new size. Existing bots are never touched:
+   their saved cfg.entry stands (aiLoad merges saved over defaults,
+   and the tune form only opens on a bot the user picked). */
+function applyEntrySettings(msg){
+  saveEntries();
+  renderPaperSizes();
+  renderPaperCtx();
+  renderTradingSettings();
+  if (typeof aiEditingId !== 'undefined' && !aiEditingId) {
+    var ae = $('aiEntry');
+    if (ae) ae.value = ENTRY_CFG.standard;
+    if (typeof aiRenderUnderstand === 'function') aiRenderUnderstand();
+  }
+  if (msg) toast(msg, 6000);
+}
+function wireEntrySettings(){
+  var std = $('stdEntryInput');
+  if (std) std.addEventListener('change', function(){
+    var v = parseFloat(std.value);
+    if (!isFinite(v) || v <= 0 || v > ENTRY_MAX) {
+      toast('Standard entry needs to be a number from $0.25 to $' + ENTRY_MAX + ' — kept ' + fmtUsd(ENTRY_CFG.standard) + '.');
+      std.value = ENTRY_CFG.standard;
+      return;
+    }
+    ENTRY_CFG.standard = entryClean(v, ENTRY_CFG.standard);
+    std.value = ENTRY_CFG.standard;
+    applyEntrySettings('Standard entry: ' + fmtUsd(ENTRY_CFG.standard) + ' (' + (entryBankPct(ENTRY_CFG.standard) || 'paper') +
+      '). It\'s now the highlighted size in the buy panel, and new AI Beta bots start there. Bots and positions you already have keep their sizes.');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-entry-preset]'), function(inp){
+    inp.addEventListener('change', function(){
+      var i = +inp.getAttribute('data-entry-preset');
+      var v = parseFloat(inp.value);
+      if (!isFinite(v) || v <= 0 || v > ENTRY_MAX) {
+        toast('Buy sizes run from $0.25 to $' + ENTRY_MAX + ' — kept ' + fmtUsd(ENTRY_CFG.presets[i]) + ' in that slot.');
+        inp.value = ENTRY_CFG.presets[i];
+        return;
+      }
+      ENTRY_CFG.presets[i] = entryClean(v, ENTRY_CFG.presets[i]);
+      inp.value = ENTRY_CFG.presets[i];
+      applyEntrySettings('Buy panel sizes updated — the panel now offers ' +
+        ENTRY_CFG.presets.map(fmtEntry).join(' · ') + '.');
+    });
+  });
 }
 function freshBot(cfg){
   var c = cfg || Object.assign({}, BOT_RUNNER_DEFAULTS);
@@ -7461,6 +7663,21 @@ function wireGame(){
       if (t) paperBuyAmount(t, parseFloat(b.getAttribute('data-paper-size')));
     });
   });
+  /* v31: custom one-off size + the user's own entries everywhere */
+  renderPaperSizes();
+  wireEntrySettings();
+  var pcAmt = $('paperCustomAmt');
+  if (pcAmt) pcAmt.addEventListener('input', renderPaperCtx);
+  var pcBuy = $('paperCustomBuy');
+  if (pcBuy) pcBuy.addEventListener('click', function(){
+    var t = pool[paperSheetMint];
+    if (!t) { toast('That coin just left the feed — pick another from the board.'); return; }
+    var v = parseFloat(pcAmt ? pcAmt.value : '');
+    if (!isFinite(v) || v <= 0) { toast('Type a custom size first — any amount from $0.25 up.'); return; }
+    if (v < ENTRY_MIN) { toast('Sizes start at $0.25 — smaller buys get eaten by fees in the fill maths, so the panel won\'t pretend they filled.'); return; }
+    if (v > ENTRY_MAX) { toast('Custom sizes top out at $' + ENTRY_MAX + ' of paper — that\'s plenty for one press.'); return; }
+    paperBuyAmount(t, Math.round(v * 100) / 100);
+  });
   $('adWrap').addEventListener('click', function(e){ if (e.target === this) closeAd(false); });
   // Background tabs throttle timers — re-check elapsed time on any tap
   // or return to the tab so a finished ad can always be claimed.
@@ -8056,7 +8273,11 @@ var AI_KEY = 'pumplite.aibeta.v1';
 var AI = { bots: [], seq: 1 };
 var aiEditingId = null, aiCompareId = null;
 function aiDefaults(){
-  return { style: 'safe', entry: 1.25, bankroll: 25, maxOpen: 3,
+  /* v31: a NEW bot starts at the user's standard entry (Settings →
+     Trading, default $1.25). Saved bots merge their own cfg over
+     these defaults in aiLoad, so changing the standard later never
+     resizes a bot that already exists. */
+  return { style: 'safe', entry: (typeof ENTRY_CFG !== 'undefined' ? ENTRY_CFG.standard : 1.25), bankroll: 25, maxOpen: 3,
     minLiq: 1800, minVol: 1000, m5Min: 20, m5Max: 150, maxAgeMin: 5,
     maxDevBuySol: 2, bankAtUsd: 0.40, stopPct: 35, trailPct: 35,
     maxHoldMin: 20, slipPct: 5, prioritySol: 0.0012, sellTaxPct: 0,
@@ -9155,7 +9376,8 @@ function setSettingsTab(tab){
   });
 }
 var SETTINGS_VIEWS = { home: 'settingsHome', money: 'settingsMoneyView',
-  updates: 'settingsUpdatesView', performance: 'settingsPerformanceView' };
+  updates: 'settingsUpdatesView', performance: 'settingsPerformanceView',
+  trading: 'settingsTradingView' };
 function showSettingsView(view){
   if (!SETTINGS_VIEWS[view]) view = 'home';
   Object.keys(SETTINGS_VIEWS).forEach(function(k){
@@ -9172,6 +9394,7 @@ function showSettingsView(view){
       updateState.status !== 'checking' && updateState.status !== 'downloading') {
     checkForUpdate(false);
   }
+  if (view === 'trading' && typeof renderTradingSettings === 'function') renderTradingSettings();
 }
 function setSettings(open, view){
   if (view === 'app' || view === 'website') { showSettingsView('updates'); setSettingsTab(view); }
@@ -9651,7 +9874,7 @@ safeStep(function(){ renderAll(true); });
 safeStep(renderBot);
 safeStep(function(){ return refresh(false); });
 safeStep(startTape);
-window.SLEEPY_RUNNERS = window.LIGHT_RUNNERS = window.PUMPLITE = { state: S, selectChart: selectChart, bot: function(){ return BOT; }, aiBots: function(){ return AI.bots; }, wallet: function(){ return WALLET; }, verdict: function(t){ return runnerVerdict(t); }, best3: function(lanes){ return best3Picks(lanes); }, bestWhy: bestWhy, renderBest3: renderBest3, pumpLanes: pumpLanes, gateMode: function(){ return GATE_MODE; }, setGateMode: setGateMode, gateProfiles: GATE_PROFILES, refresh: function(){ return refresh(true); } };
+window.SLEEPY_RUNNERS = window.LIGHT_RUNNERS = window.PUMPLITE = { state: S, selectChart: selectChart, bot: function(){ return BOT; }, aiBots: function(){ return AI.bots; }, wallet: function(){ return WALLET; }, verdict: function(t){ return runnerVerdict(t); }, best3: function(lanes){ return best3Picks(lanes); }, bestWhy: bestWhy, renderBest3: renderBest3, pumpLanes: pumpLanes, gateMode: function(){ return GATE_MODE; }, setGateMode: setGateMode, gateProfiles: GATE_PROFILES, entries: function(){ return { presets: ENTRY_CFG.presets.slice(), standard: ENTRY_CFG.standard }; }, refresh: function(){ return refresh(true); } };
 })();
 </script>
 <script>
