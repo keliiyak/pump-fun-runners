@@ -1,10 +1,10 @@
 {
   "apkFallbackUrl": "https://drive.google.com/uc?export=download&id=137cLEqSgzw8BE--2YO0bkV7J5v3BPXAD",
   "apkUrl": "https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk",
-  "assistantEndpoint": "",
+  "assistantEndpoint": "https://book-q4s81msrlj.tail9ed996.ts.net",
   "assistantModel": "sleepy",
   "major": false,
-  "notes": "Sleepy Runners v57 — the fingerprint prompt finally minds your setting. If you told App Lock to stay unlocked for a while (Settings → Security: 30 seconds, 1, 5, or 30 minutes), the app now honors that across restarts too: reopen the app inside your window and it just opens — no fingerprint, no PIN. Before, every fresh start asked anyway, whatever you had picked; the setting only worked while the app had stayed alive in the background. Past your window, or right after you tap Lock now, it asks again exactly like before. Nothing else changed.",
-  "pageVersion": "2026.12.24-18",
+  "notes": "Sleepy Runners v57 \u2014 the fingerprint prompt finally minds your setting. If you told App Lock to stay unlocked for a while (Settings \u2192 Security: 30 seconds, 1, 5, or 30 minutes), the app now honors that across restarts too: reopen the app inside your window and it just opens \u2014 no fingerprint, no PIN. Before, every fresh start asked anyway, whatever you had picked; the setting only worked while the app had stayed alive in the background. Past your window, or right after you tap Lock now, it asks again exactly like before. Nothing else changed.",
+  "pageVersion": "2026.12.24-19",
   "version": "57.0"
 }
