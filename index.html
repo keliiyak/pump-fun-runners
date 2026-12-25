@@ -12184,6 +12184,26 @@ document.addEventListener('visibilitychange', function(){
   else if (!S.paused) { refresh(false); startTape(); }
   renderStatus();
 });
+/* v50: the Android shell's background-refresh service calls this
+   once a minute while the app sits backgrounded (BgRefreshService
+   -> MainActivity.performBackgroundTick). refresh() refuses to
+   run while the page tracks itself hidden (S.hidden), so for this
+   one call we present as visible; refresh()'s completion re-checks
+   S.hidden — restored by then — inside schedule(), so exactly ONE
+   feed + bot cycle runs per tick and no background timer chain
+   starts. The tape (a visual) is never started here, a paused feed
+   stays paused, and in the foreground this is a no-op: the normal
+   loop owns the foreground. Bot state advances and saves exactly
+   as a foreground cycle would; painting defers to the return,
+   whose own visibility refresh re-renders everything anyway. */
+window.__srBackgroundTick = function(){
+  try {
+    if (S.paused || !document.hidden) return;
+    var wasHidden = S.hidden;
+    S.hidden = false;
+    try { refresh(false); } finally { S.hidden = wasHidden; }
+  } catch (e) {}
+};
 window.addEventListener('pagehide', function(){ clearTimer(); abortInflight(); stopTape(); });
 var tickCount = 0;
 setInterval(function(){
