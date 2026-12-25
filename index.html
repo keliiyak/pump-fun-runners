@@ -1105,6 +1105,12 @@ body.wallet-live .pod-actions .buy.real-sell{background:rgba(240,138,138,.16);co
 .resurrect-allowance input{min-height:44px;padding:9px 11px;border-radius:9px;background:var(--bg);border:1px solid var(--line2);font-size:14px;width:100%;color:var(--text);font-family:var(--mono);margin-top:6px}
 .resurrect-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 .resurrect-note{color:var(--dim);font-size:12.5px;line-height:1.5;margin-top:9px}
+.brain-groups{display:grid;gap:9px;margin-top:11px}
+.brain-group{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.25)}
+.brain-group b{font-size:13px;flex:1 1 100%;color:var(--text)}
+.brain-group label{font-size:12.5px;color:var(--muted);font-weight:650;display:flex;gap:5px;align-items:center;min-height:34px;cursor:pointer}
+#brainExportCode,#brainImportCode{width:100%;margin-top:6px;min-height:96px;max-height:220px;padding:11px 12px;border-radius:11px;background:var(--bg);border:1px solid var(--line2);color:var(--text);font-family:var(--mono);font-size:12px;line-height:1.5}
+#brainCrossMine{min-height:44px;padding:9px 11px;border-radius:9px;background:var(--bg);border:1px solid var(--line2);font-size:14px;width:100%;color:var(--text);margin-top:4px}
 .compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .compare-col{padding:14px 15px;border-radius:15px;background:#0f1013;border:1px solid var(--line)}
 .compare-col.after{border-color:rgba(92,225,216,.55)}
@@ -2949,6 +2955,53 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
         <li><b>750 pts · Legend</b> — +$50 paper bonus + Legend badge + flagged <b>“graduated the test run”</b> in its card: the paper record is strong enough that a real-money conversation is earned. It still never signs anything itself — that call is always yours.</li>
       </ul>
       <span>Bonuses are paper money paid into that bot's own book, so a rewarded bot trades with a bigger bankroll — exactly why the reward has to be earned on closed, logged trades only. No points for open positions, no points for luck that hasn't closed yet.</span>
+    </div>
+    <div class="inherit-panel" id="brainSharePanel" aria-label="Brain sharing — export a brain code, import a brain code, or cross two brains into a mutation">
+      <h4>🧬 Brain sharing — send a brain, import a brain, cross two into a mutation</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6">A <b>brain code</b> is only a bot's settings — its name and the rules it runs under. <b>No wallet, no keys, no balances, nothing personal travels in it</b> — copy it into any chat and anyone running Sleepy Runners can import it and run the same brain on their own paper bank. Run a friend's brain as-is and see if it beats yours — or <b>cross it with one of your own bots</b>: choose which parent each part of the child's brain comes from and find out if the mutant out-trades both parents. Every import and every cross writes its family history into the child's own log, so the experiment stays readable later.</p>
+      <div class="inherit-grid">
+        <label>Export — whose brain?
+          <select id="brainExportSource" aria-label="Whose brain to export"></select>
+        </label>
+        <label>Child's name (import / cross — blank keeps the brain's name)
+          <input id="brainChildName" type="text" maxlength="40" placeholder="e.g. Sniper Jr" autocomplete="off">
+        </label>
+      </div>
+      <label style="display:block;font-size:12px;color:var(--muted);font-weight:650;margin-top:11px">Brain code — copy it, send it anywhere
+        <textarea id="brainExportCode" readonly spellcheck="false" aria-label="Exported brain code"></textarea>
+      </label>
+      <div class="inherit-actions">
+        <button class="btn btn-acid" type="button" id="brainExportBtn">🧠 Export brain — copy the code</button>
+      </div>
+      <label style="display:block;font-size:12px;color:var(--muted);font-weight:650;margin-top:13px">Got sent a brain code? Paste the whole thing here
+        <textarea id="brainImportCode" spellcheck="false" placeholder="Paste a SLEEPY-BRAIN v1 code here…" aria-label="Paste a brain code to import or cross"></textarea>
+      </label>
+      <div class="inherit-grid">
+        <label>New bot's starting bank $ (the usual $10–$1,000 creation rules)
+          <input id="brainImportBank" type="number" min="10" max="1000" step="1" inputmode="decimal" value="1000">
+        </label>
+      </div>
+      <div class="ai-chips" role="group" aria-label="Quick bank sizes" style="margin-top:9px">
+        <button class="btn btn-quiet btn-sm" type="button" data-brain-bank="10">Bank $10</button>
+        <button class="btn btn-quiet btn-sm" type="button" data-brain-bank="100">Bank $100</button>
+        <button class="btn btn-quiet btn-sm" type="button" data-brain-bank="250">Bank $250</button>
+        <button class="btn btn-quiet btn-sm" type="button" data-brain-bank="1000">Bank $1,000 (max)</button>
+      </div>
+      <div class="inherit-flaws" id="brainImportStatus" role="status">Paste a code above — Sleepy reads the brain first and tells you whose it is before anything gets created.</div>
+      <div class="inherit-actions">
+        <button class="btn btn-acid" type="button" id="brainImportBtn">Import brain — create the bot as-is</button>
+      </div>
+      <details>
+        <summary>🧬 Or cross the pasted brain with one of your bots — build a mutation</summary>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:6px 0 9px">The pasted brain is <b>Parent A</b>. Pick one of your own bots as <b>Parent B</b>, then choose which parent each part of the child's brain comes from. Out of the box the parts <b>alternate</b> — gate and exits from the pasted brain, sizing and risk from your bot — change any of them. The child is a brand-new bot: fresh paper books and a <b>fresh career</b> (a mutation is a birth, not a resurrection — no points or standing carry over), and its log names both parents plus exactly which parts came from which, so the cross can be judged from the log alone.</p>
+        <label style="display:block;font-size:12px;color:var(--muted);font-weight:650">Parent B — one of your bots
+          <select id="brainCrossMine" aria-label="Your bot to cross the pasted brain with"></select>
+        </label>
+        <div class="brain-groups" id="brainGroups"></div>
+        <div class="inherit-actions">
+          <button class="btn btn-acid" type="button" id="brainCrossBtn">🧬 Cross them — create the mutant</button>
+        </div>
+      </details>
     </div>
   </section>
 <section class="ai-beta" id="actualAiCard" aria-label="Coming soon — the actual AI bot">
@@ -10852,6 +10905,7 @@ function renderAiCatalog(){
     actBtn('📋 Grab log', 'grab');
     actBtn('🧬 New bot from log', 'inherit', 'btn-tif');
     actBtn('🧠 Brain-swap me', 'swap', 'btn-tif');
+    actBtn('🧬 Export brain', 'export');
     actBtn('Delete', 'delete');
     card.appendChild(actions);
     var det = el('details');
@@ -11404,6 +11458,12 @@ function wireAiBeta(){
       } else {
         brainSwap();
       }
+    } else if (act === 'export') {
+      brainExportSelId = bot.id;
+      var esel = $('brainExportSource'); if (esel) esel.value = bot.id;
+      brainRenderExport();
+      copyText(brainExportCode(bot), bot.name + '’s brain code copied — settings only (name + rules), no wallet, no keys, nothing personal in it. Send it to anyone; they paste it into Brain sharing below to run the same brain.');
+      var bsp = $('brainSharePanel'); if (bsp) bsp.scrollIntoView({ block: 'start', behavior: 'smooth' });
     } else if (act === 'delete') {
       if (!deleteArmed[bot.id]) {
         deleteArmed[bot.id] = true;
@@ -11961,7 +12021,7 @@ $('replaySplashBtn').addEventListener('click', function(){
    prompt, nothing — the page you get is simply the current page.
    The manifest fetch stays, but only as silent plumbing for the
    app's version compare. */
-var updateState = { status: 'idle', latest: '', apkUrl: '', apkFallback: '', usedFallback: false, notes: '', lastCheck: 0, downloadAt: 0, nativePct: -1 };
+var updateState = { status: 'idle', latest: '', apkUrl: '', apkFallback: '', usedFallback: false, notes: '', lastCheck: 0, downloadAt: 0, nativePct: -1, nativeFailReason: '' };
 var UPDATE_PENDING_KEY = 'pumplite.updatepending.v1';
 var UPDATE_SEEN_KEY = 'pumplite.updateseen.v1';
 function inApp(){ return !!(window.SleepyNative && typeof window.SleepyNative.versionName === 'function'); }
@@ -12045,6 +12105,7 @@ function startApkDownload(forceFallback){
    silent retries never re-pop it. */
 function beginBackgroundDownload(forceGate){
   if (!updateState.apkUrl) return;
+  updateState.nativeFailReason = ''; /* a fresh attempt buries the old failure's words */
   if (!nativeUpdater()) { startApkDownload(); return; }
   var res = '';
   try { res = String(window.SleepyNative.startUpdateDownload(freshUrlFor(updateState.apkUrl), updateState.latest, !!forceGate) || ''); } catch (e) {}
@@ -12082,6 +12143,7 @@ function syncNativeUpdate(){
   if (!updateState.latest && info.version) updateState.latest = info.version;
   if (info.state === 'downloading') {
     updateState.status = 'downloading';
+    updateState.nativeFailReason = '';
     updateState.nativePct = (typeof info.pct === 'number') ? info.pct : -1;
     if (!updateState.downloadAt) updateState.downloadAt = Date.now();
     renderUpdate();
@@ -12089,13 +12151,23 @@ function syncNativeUpdate(){
   }
   if (info.state === 'ready') {
     updateState.status = 'ready';
+    updateState.nativeFailReason = '';
     updateState.nativePct = 100;
     updatePendingSet(updateState.latest);
     renderUpdate();
     return true;
   }
   if (info.state === 'failed') {
-    if (updateState.status === 'downloading') updateState.status = 'available';
+    /* v52 shell + this page: the shell now says WHY it failed —
+       a download that didn't come through as a real app file, a
+       Drive resolve that couldn't get through, a transfer that
+       died (info.reason). Keep its words for the Settings row
+       instead of the generic line, and never leave a stale
+       'ready' standing over a payload the shell has already
+       verified, rejected and deleted. */
+    if (info.reason) updateState.nativeFailReason = String(info.reason);
+    if (updateState.status === 'downloading' || updateState.status === 'ready' ||
+        updateState.status === 'installing') updateState.status = 'available';
     renderUpdate();
     return true;
   }
@@ -12166,7 +12238,8 @@ function renderUpdate(){
     } else if (st === 'available') {
       sBtn.textContent = 'Download v' + updateState.latest;
       sBtn.disabled = false;
-      status.textContent = 'A new version (v' + updateState.latest + ') is out. If Android asked you to allow installs, flip Allow and the download starts itself — or tap Download.';
+      status.textContent = updateState.nativeFailReason ||
+        ('A new version (v' + updateState.latest + ') is out. If Android asked you to allow installs, flip Allow and the download starts itself — or tap Download.');
     } else if (st === 'checking') {
       sBtn.textContent = 'Checking\u2026';
       sBtn.disabled = true;
