@@ -5,6 +5,6 @@
   "assistantModel": "sleepy",
   "major": false,
   "notes": "Sleepy Runners v58 \u2014 App Lock learns \"Until I lock it.\" Settings \u2192 Security has a new stay-unlocked choice next to the timed ones: Until I lock it. Pick it and the app stops asking for your fingerprint or PIN when it opens and when you come back to it \u2014 it stays unlocked until you tap Lock now yourself. The timed choices (30 seconds, 1, 5, 30 minutes) work exactly as before, and setting it still asks for one unlock first. Also fixed: a refresh could bring the fingerprint up even inside a stay-unlocked window \u2014 the window is now honored on refreshes and restarts too, the same as on a fresh start.",
-  "pageVersion": "2026.12.25-1",
+  "pageVersion": "2026.12.25-2",
   "version": "58.0"
 }
