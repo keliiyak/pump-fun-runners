@@ -13708,10 +13708,19 @@ var AST_SYS = "## Part 0 \u2014 The assistant's standing instructions (house rul
 var AST_CHIPS = ['How do I create a bot?', 'What is a gate?',
   'My update won\u2019t install', 'My bots aren\u2019t showing',
   'My bot isn\u2019t buying anything \u2014 why?', 'What happens when a bot busts?'];
+var AST_STYLE = 'Answer briefly by default: a few short sentences in plain words. '
+  + 'For a where-is or how-do-I question, one or two lines is enough. '
+  + 'Only go long when the user asks you to explain more.';
+var AST_SYS_SHORT = 'You are Sleepy, the in-app assistant for Sleepy Runners. '
+  + 'You teach and explain how the app works \u2014 you never pick a coin, never say buy or sell, '
+  + 'and never predict prices. Paper money (The Game and AI Beta) is practice money, not real money. '
+  + 'The main side hunts the cleanest runners only \u2014 and cleanest is still not safe. '
+  + 'If you do not know, say so plainly instead of guessing. ' + AST_STYLE;
 var AST_ASLEEP = 'The assistant is asleep right now \u2014 it lives on Cory\u2019s machine, and it\u2019s off or unreachable. Try again later.';
 var AST = { status: 'unknown', endpoint: '', model: 'sleepy', cfgAt: 0,
-  checking: false, msgs: [], sending: false,
+  checking: false, msgs: [], sending: false, warmAt: 0, warming: false,
   attachBotId: '', attachText: '', imgData: '', imgName: '' };
+var AST_T_FIRST = 240000, AST_T_IDLE = 120000;
 function astBase(){
   var b = String(AST.endpoint || '').replace(/\/+$/, '');
   if (!b) return '';
@@ -13747,12 +13756,26 @@ function astLoadConfig(){
     AST.status = 'asleep'; AST.checking = false; astRenderStatus();
   });
 }
+function astWarm(){
+  if (!AST.endpoint || AST.warming) return;
+  if (Date.now() - AST.warmAt < 300000) return;
+  AST.warming = true; AST.warmAt = Date.now();
+  var root = String(AST.endpoint || '').replace(/\/+$/, '');
+  astFetch(root + '/api/chat', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: AST.model, stream: false, keep_alive: '30m',
+      messages: [{ role: 'user', content: 'hi' }],
+      options: { num_predict: 1 } })
+  }, AST_T_FIRST).then(function(){ AST.warming = false; },
+    function(){ AST.warming = false; AST.warmAt = 0; });
+}
 function astHealth(){
   if (!AST.endpoint) {
     AST.status = 'asleep'; AST.checking = false; astRenderStatus();
     return Promise.resolve(false);
   }
   return astFetch(astBase() + '/models', { cache: 'no-store' }, 5000).then(function(r){
+    if (r.ok) astWarm();
     AST.status = r.ok ? 'awake' : 'asleep';
     AST.checking = false; astRenderStatus();
     return r.ok;
@@ -13797,6 +13820,7 @@ function astOpen(){
   $('astBubble').hidden = true;
   astRenderMsgs(); astRenderChips(); astRenderStatus();
   if (AST.status === 'unknown' || !AST.cfgAt || Date.now() - AST.cfgAt > 60000) astLoadConfig();
+  astWarm();
 }
 function astClose(){
   $('astWrap').hidden = true;
@@ -13839,7 +13863,7 @@ function astRenderChips(){
   astRenderStatus();
 }
 function astHistory(){
-  var out = [{ role: 'system', content: AST_SYS }];
+  var out = [{ role: 'system', content: AST_SYS_SHORT }];
   var turns = AST.msgs.filter(function(m){
     return (m.role === 'user' || m.role === 'bot') && (m.text || m.api);
   }).slice(-10);
@@ -13872,7 +13896,7 @@ function astSend(rawText){
   astClearAttach();
   astRenderChips();
   $('astMsgs').appendChild(astMsgDiv(AST.msgs[AST.msgs.length - 1]));
-  var payload = { model: AST.model, stream: true, messages: astHistory() };
+  var payload = { model: AST.model, stream: true, keep_alive: '30m', messages: astHistory() };
   var botMsg = { role: 'bot', text: '', api: '' };
   AST.msgs.push(botMsg);
   var bDiv = astMsgDiv(botMsg);
@@ -13881,10 +13905,25 @@ function astSend(rawText){
   astScroll();
   AST.sending = true; astRenderStatus();
   var got = '';
-  astFetch(astBase() + '/chat/completions', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  }, 90000).then(function(res){
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var firstTimer = 0, idleTimer = 0, sawToken = false;
+  function clearTimers(){
+    if (firstTimer) { clearTimeout(firstTimer); firstTimer = 0; }
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+  }
+  function armIdle(){
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, AST_T_IDLE);
+  }
+  function finishSend(){
+    clearTimers();
+    AST.sending = false; astRenderStatus(); astScroll();
+  }
+  var fetchOpts = { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload) };
+  if (ctrl) fetchOpts.signal = ctrl.signal;
+  firstTimer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, AST_T_FIRST);
+  fetch(astBase() + '/chat/completions', fetchOpts).then(function(res){
     if (!res.ok) throw new Error('assistant ' + res.status);
     if (res.body && typeof res.body.getReader === 'function') {
       var reader = res.body.getReader();
@@ -13893,6 +13932,7 @@ function astSend(rawText){
       var pump = function(){
         return reader.read().then(function(step){
           if (step.done) return null;
+          armIdle();
           buf += step.value ? (dec ? dec.decode(step.value, { stream: true }) : '') : '';
           var lines = buf.split('\n');
           buf = lines.pop();
@@ -13905,7 +13945,10 @@ function astSend(rawText){
               var j = JSON.parse(data);
               var d = j && j.choices && j.choices[0] && j.choices[0].delta
                 && j.choices[0].delta.content;
-              if (d) { got += d; bDiv.textContent = got; astScroll(); }
+              if (d) {
+                if (!sawToken) { sawToken = true; if (firstTimer) { clearTimeout(firstTimer); firstTimer = 0; } }
+                got += d; bDiv.textContent = got; astScroll();
+              }
             } catch (e) {}
           });
           return pump();
@@ -13923,15 +13966,24 @@ function astSend(rawText){
       'The assistant answered with nothing that time \u2014 try asking a different way.';
     botMsg.api = botMsg.text;
     bDiv.textContent = botMsg.text;
-    AST.sending = false; astRenderStatus(); astScroll();
+    finishSend();
   }).catch(function(){
-    botMsg.text = got
-      ? got + '\n\n\u2014 the connection dropped there. Ask again if you need the rest.'
-      : 'The assistant couldn\u2019t answer just now \u2014 the connection to Cory\u2019s machine failed. Make sure it\u2019s awake, then ask again.';
-    botMsg.api = botMsg.text;
-    bDiv.textContent = botMsg.text;
-    AST.sending = false;
-    AST.status = 'asleep'; astRenderStatus(); astScroll();
+    clearTimers();
+    if (got) {
+      botMsg.text = got + '\n\n\u2014 the connection dropped there. Ask again if you need the rest.';
+      botMsg.api = botMsg.text;
+      bDiv.textContent = botMsg.text;
+      finishSend();
+      return;
+    }
+    return astHealth().then(function(awakeNow){
+      botMsg.text = awakeNow
+        ? 'The assistant is awake, but that answer didn\u2019t come through \u2014 the first answer after he\u2019s been asleep can take a while. Give him a moment and ask again.'
+        : 'The assistant couldn\u2019t answer just now \u2014 the connection to Cory\u2019s machine failed. Make sure it\u2019s awake, then ask again.';
+      botMsg.api = botMsg.text;
+      bDiv.textContent = botMsg.text;
+      finishSend();
+    });
   });
 }
 function astLogText(bot){
