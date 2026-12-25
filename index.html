@@ -1091,6 +1091,9 @@ body.wallet-live .pod-actions .buy.real-sell{background:rgba(240,138,138,.16);co
 .ai-log .num{color:var(--dim)}
 .ai-empty{padding:20px 16px;border:1px dashed rgba(255,255,255,.18);border-radius:16px;color:var(--muted);font-size:14px;line-height:1.6;text-align:center}
 .ai-empty b{color:var(--text);display:block;font-size:15.5px;margin-bottom:4px}
+.ai-load-note{padding:14px 16px;border:1px solid rgba(255,196,0,.55);border-radius:16px;color:var(--muted);font-size:13.5px;line-height:1.55;margin-bottom:12px}
+.ai-load-note b{color:var(--text);display:block;font-size:14.5px;margin-bottom:4px}
+.ai-load-note span{display:block}
 .compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .compare-col{padding:14px 15px;border-radius:15px;background:#0f1013;border:1px solid var(--line)}
 .compare-col.after{border-color:rgba(92,225,216,.55)}
@@ -9083,16 +9086,92 @@ function aiDefaults(){
     maxHoldMin: 20, slipPct: 5, prioritySol: 0.0012, sellTaxPct: 0,
     rugDropPct: 30, filtersText: '', exitText: '', instructions: '' };
 }
-function aiLoad(){
+/* 47.1 fleet guard: loading the bot catalog must never silently
+   lose bots. The pre-47.1 loader filtered the saved records with
+   `b && b.id && b.cfg` — any record failing that check vanished
+   with no card, no placeholder and no trace, and the next aiSave
+   rewrote the store without it, making the loss permanent. Three
+   failure classes are closed here:
+   1) REPAIR, DON'T DROP — a record with a missing id or a
+      missing/non-object cfg is repaired (id minted; cfg rebuilt
+      from its newest version entry, else defaults) and loaded.
+   2) ROLLING BACKUP — aiSave keeps the previous readable catalog
+      at AI_BAK_KEY; if the primary store is unreadable, or comes
+      up emptier than the backup, the backup is loaded instead
+      and restored as the primary.
+   3) CORRUPT STAYS PUT — an unreadable primary is preserved
+      verbatim at AI_CORRUPT_KEY for inspection instead of being
+      overwritten by the next save.
+   aiLoadReport records what happened; renderAiCatalog shows it
+   in the catalog whenever it is anything but a clean load. */
+var AI_BAK_KEY = 'pumplite.aibeta.v1.bak';
+var AI_CORRUPT_KEY = 'pumplite.aibeta.v1.corrupt';
+var aiLoadReport = { read: 0, loaded: 0, repaired: 0, source: 'primary', corrupt: false, backupUsed: false };
+function aiParseStore(raw){
+  if (!raw) return null;
   try {
-    var raw = localStorage.getItem(AI_KEY);
-    if (raw) {
-      var saved = JSON.parse(raw);
-      if (saved && Array.isArray(saved.bots)) {
-        var migrated = false;
-        AI.bots = saved.bots.filter(function(b){ return b && b.id && b.cfg; });
-        AI.seq = saved.seq || (AI.bots.length + 1);
-        AI.bots.forEach(function(b){
+    var s = JSON.parse(raw);
+    if (s && Array.isArray(s.bots)) return s;
+  } catch (e) {}
+  return null;
+}
+function aiRepairBot(b, idx){
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return null;
+  var repaired = false;
+  if (typeof b.id !== 'string' || !b.id) {
+    b.id = 'bot-recovered' + idx + 'x' + (b.createdAt || Date.now()).toString(36);
+    repaired = true;
+  }
+  if (!b.cfg || typeof b.cfg !== 'object' || Array.isArray(b.cfg)) {
+    var fromVer = null;
+    if (Array.isArray(b.versions)) {
+      for (var vi = b.versions.length - 1; vi >= 0; vi--) {
+        var ve = b.versions[vi];
+        if (ve && ve.cfg && typeof ve.cfg === 'object' && !Array.isArray(ve.cfg)) { fromVer = ve.cfg; break; }
+      }
+    }
+    b.cfg = Object.assign({}, fromVer || {});
+    repaired = true;
+  }
+  if (typeof b.name !== 'string' || !b.name) { b.name = 'Recovered bot ' + (idx + 1); repaired = true; }
+  if (typeof b.version !== 'number' || !isFinite(b.version) || b.version < 1) { b.version = 1; repaired = true; }
+  return { bot: b, repaired: repaired };
+}
+function aiLoad(){
+  aiLoadReport = { read: 0, loaded: 0, repaired: 0, source: 'primary', corrupt: false, backupUsed: false };
+  var saved = null;
+  try {
+    var raw = null;
+    try { raw = localStorage.getItem(AI_KEY); } catch (e) {}
+    saved = aiParseStore(raw);
+    if (raw && !saved) {
+      aiLoadReport.corrupt = true;
+      try {
+        if (localStorage.getItem(AI_CORRUPT_KEY) !== raw)
+          localStorage.setItem(AI_CORRUPT_KEY, raw);
+      } catch (e) {}
+    }
+    if (!saved || !saved.bots.length) {
+      var bak = null;
+      try { bak = aiParseStore(localStorage.getItem(AI_BAK_KEY)); } catch (e) {}
+      if (bak && bak.bots.length && (!saved || bak.bots.length > saved.bots.length)) {
+        saved = bak;
+        aiLoadReport.source = 'backup';
+        aiLoadReport.backupUsed = true;
+      }
+    }
+  } catch (e) { saved = null; }
+  if (!saved) { AI.bots = []; AI.seq = 1; aiLoadReport.loaded = 0; return; }
+  aiLoadReport.read = saved.bots.length;
+  var migrated = aiLoadReport.backupUsed;
+  AI.bots = [];
+  saved.bots.forEach(function(b, idx){
+    var r = aiRepairBot(b, idx);
+    if (r) { AI.bots.push(r.bot); if (r.repaired) aiLoadReport.repaired++; }
+  });
+  AI.seq = saved.seq || (AI.bots.length + 1);
+  AI.bots.forEach(function(b){
+    try {
           b.cfg = Object.assign(aiDefaults(), b.cfg);
           if (!Array.isArray(b.positions)) b.positions = [];
           if (!Array.isArray(b.log)) b.log = [];
@@ -9133,13 +9212,27 @@ function aiLoad(){
           /* One bot's career recovery must never abort normalization
              of the bots after it. */
           try { if (aiCareerRecover(b)) migrated = true; } catch (recErr) {}
-        });
-        if (migrated) aiSave();
-      }
-    }
-  } catch (e) { /* fresh catalog */ }
+    } catch (normErr) { /* one bot's normalization must never drop the bots after it */ }
+  });
+  aiLoadReport.loaded = AI.bots.length;
+  if (migrated) aiSave();
 }
-function aiSave(){ try { localStorage.setItem(AI_KEY, JSON.stringify(AI)); } catch (e) {} }
+function aiSave(){
+  try {
+    /* 47.1 fleet guard: before overwriting the catalog, keep the
+       previous readable catalog as the on-device backup (one
+       generation). A save that follows a bad load can then never
+       permanently erase the fleet — aiLoad falls back to it. */
+    try {
+      var prevRaw = localStorage.getItem(AI_KEY);
+      var prevStore = aiParseStore(prevRaw);
+      if (prevStore && prevStore.bots.length &&
+          localStorage.getItem(AI_BAK_KEY) !== prevRaw)
+        localStorage.setItem(AI_BAK_KEY, prevRaw);
+    } catch (e) {}
+    localStorage.setItem(AI_KEY, JSON.stringify(AI));
+  } catch (e) {}
+}
 function aiBot(id){ return AI.bots.filter(function(b){ return b.id === id; })[0] || null; }
 function aiEquity(bot){
   var v = bot.cash;
@@ -10238,6 +10331,24 @@ function renderAiCatalog(){
   if (!box) return;
   box.textContent = '';
   var ps = $('aiPortalStats');
+  /* 47.1 fleet guard: if loading the catalog was anything but
+     clean, SAY SO at the top of the catalog — a fleet must never
+     again thin out (or vanish) without a visible reason on the
+     page itself. */
+  if (typeof aiLoadReport !== 'undefined' && aiLoadReport &&
+      (aiLoadReport.backupUsed || aiLoadReport.corrupt || aiLoadReport.repaired > 0 ||
+       aiLoadReport.read > aiLoadReport.loaded)) {
+    var note = el('div', 'ai-load-note');
+    var lines = [];
+    if (aiLoadReport.corrupt) lines.push('The saved bot catalog on this device couldn\'t be read — it has been preserved untouched on the device for Sleepy to inspect, not overwritten.');
+    if (aiLoadReport.backupUsed) lines.push('Your bots below were recovered from the on-device backup copy (' + aiLoadReport.loaded + ' bot' + (aiLoadReport.loaded === 1 ? '' : 's') + ') and re-saved as the main catalog. Nothing was deleted.');
+    if (aiLoadReport.repaired > 0) lines.push(aiLoadReport.repaired + ' saved bot' + (aiLoadReport.repaired === 1 ? '' : 's') + ' needed small repairs to load (missing name or settings, rebuilt from their own history) — they\'re in the list below.');
+    if (!aiLoadReport.backupUsed && aiLoadReport.read > aiLoadReport.loaded)
+      lines.push('Sleepy read ' + aiLoadReport.read + ' saved record' + (aiLoadReport.read === 1 ? '' : 's') + ' and could load ' + aiLoadReport.loaded + ' — the rest had nothing salvageable in them.');
+    note.appendChild(el('b', '', '⚠️ Catalog note'));
+    lines.forEach(function(t){ note.appendChild(el('span', '', t)); });
+    box.appendChild(note);
+  }
   if (!AI.bots.length) {
     var empty = el('div', 'ai-empty');
     empty.appendChild(el('b', '', 'No custom bots yet'));
@@ -12117,6 +12228,31 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-nav-board]'), func
     });
   }, { threshold: 0.05, rootMargin: '0px 0px -3% 0px' });
   Array.prototype.forEach.call(els, function(elm){ elm.classList.add('pre-arrive'); io.observe(elm); });
+  /* Failsafe (47.1): a section must never STAY invisible because
+     an intersection callback didn't arrive — on device, whole
+     views were seen painted except their sections (the sections
+     sat at pre-arrive opacity 0 while the plain-div headings
+     showed). Two backstops: when a view is unhidden, its sections
+     count as arrived immediately; and after a grace period, any
+     section still holding pre-arrive is simply shown. The ease-in
+     stays a garnish, never a gate. */
+  function forceArrive(scope){
+    Array.prototype.forEach.call(scope.querySelectorAll('section.pre-arrive, .game-portal.pre-arrive'), function(elm){
+      elm.classList.remove('pre-arrive');
+      elm.classList.add('arrived');
+    });
+  }
+  if (window.MutationObserver) {
+    var vo = new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        if (m.target && !m.target.hidden) forceArrive(m.target);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function(v){
+      vo.observe(v, { attributes: true, attributeFilter: ['hidden'] });
+    });
+  }
+  setTimeout(function(){ forceArrive(document); }, 2600);
 })();
 syncSiteNav();
 </script>
