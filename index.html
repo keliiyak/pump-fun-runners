@@ -2557,8 +2557,9 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
           <button type="button" data-lock-relock="60000" aria-pressed="true">1 min</button>
           <button type="button" data-lock-relock="300000" aria-pressed="false">5 min</button>
           <button type="button" data-lock-relock="1800000" aria-pressed="false">30 min</button>
+          <button type="button" data-lock-relock="-1" aria-pressed="false">Until I lock it</button>
         </div>
-        <p style="margin-top:6px">Unlock once, then come and go inside this window without being asked again. The timer starts when the app leaves the screen.</p>
+        <p style="margin-top:6px">Unlock once, then come and go inside this window without being asked again. The timer starts when the app leaves the screen. "Until I lock it" has no timer at all — the app stays unlocked until you tap Lock now yourself.</p>
       </div>
       <p style="margin-top:8px">The PIN itself is <b>never stored</b> — Android keeps only a salted scramble of it on this phone. Pick one you'll remember: if it's forgotten, the only way back in is reinstalling the app.</p>
     </div>
@@ -5451,7 +5452,9 @@ function renderAppLockSettings(){
   if (st) st.textContent = !hasPin
     ? '🔓 App Lock is off — no PIN set yet. Set one below to be able to turn it on.'
     : enabled ? '🔒 App Lock is ON — unlock with ' + (method === 'fingerprint' ? 'fingerprint / face' : 'PIN') +
-                ', asked on open, before the wallet, and after ' + relockLabel + ' in the background.'
+                (relockMs < 0
+                  ? ', asked once — then it stays unlocked until you tap Lock now. No timer, at open or in the background.'
+                  : ', asked on open, before the wallet, and after ' + relockLabel + ' in the background.')
               : '🔓 App Lock is off — a PIN is set, flip "Lock the app" on whenever you want it.';
   var setBtn = $('appLockSetPinBtn'); if (setBtn) setBtn.textContent = hasPin ? 'Change PIN' : 'Set PIN';
   var enT = $('appLockEnableToggle'); if (enT) { enT.checked = enabled; enT.disabled = !hasPin; }
