@@ -11779,7 +11779,12 @@ $('settingsUpdateBtn').addEventListener('click', function(){
    instead of serving its cached copy, and the boot check above
    toasts the fresh landing); in the native app the page ships
    inside the APK (file:// android_asset), where a query string
-   could break the WebView load, so a plain reload is the job. */
+   could break the WebView load, so a plain reload is the job.
+   v47: a shell that offers SleepyNative.clearWebCache() gets the
+   real thing instead — the native side purges the WebView cache
+   itself and reloads the page (which, on the v47 live-page
+   channel, serves the newest downloaded page bytes). Older
+   shells fall back to the plain reload, unchanged. */
 window.srReloadFresh = function(url){
   if (url) { try { location.replace(url); } catch (e) {} }
   else { try { location.reload(); } catch (e) {} }
@@ -11788,7 +11793,15 @@ function srClearCache(){
   var btn = $('settingsClearCacheBtn');
   if (btn) { btn.disabled = true; btn.textContent = 'Clearing…'; }
   var finish = function(){
-    if (inApp()) { window.srReloadFresh(null); return; }
+    if (inApp()) {
+      try {
+        if (window.SleepyNative && typeof window.SleepyNative.clearWebCache === 'function') {
+          window.SleepyNative.clearWebCache();
+          return;
+        }
+      } catch (e) {}
+      window.srReloadFresh(null); return;
+    }
     window.srReloadFresh(location.pathname + '?_sr=' + Date.now() + (location.hash || ''));
   };
   var jobs = [];
