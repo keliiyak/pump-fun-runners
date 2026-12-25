@@ -4,7 +4,7 @@
   "assistantEndpoint": "https://book-q4s81msrlj.tail9ed996.ts.net",
   "assistantModel": "sleepy",
   "major": false,
-  "notes": "Sleepy Runners v59 — the opening candle show, smoothed out. Same story — the wild bounce, the big red drop, the grab, the green climb — but the motion is eased now: no jagged jumps, no shaking, no hard cuts. It lands soft and fades into the app, and the lock screen’s candle loop got the same smoothing. Nothing else changed: your bots, settings, wallet and App Lock all work exactly as before.",
-  "pageVersion": "2026.12.25-3",
+  "notes": "Sleepy Runners v59 \u2014 new face, same app. The mascot is a ferret now, built from Cory's real ferrets Bandit and Kaos: dark bandit mask, cream coat, pink nose, barely-awake eyes, Tiffany hoodie. You'll see her in the header, on the opening screen, in The Game, and as Ask Sleepy's face. Nothing else changed \u2014 your bots, settings, wallet and App Lock all work exactly as before.",
+  "pageVersion": "2026.12.25-4",
   "version": "59.0"
 }
