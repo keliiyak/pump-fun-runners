@@ -1786,6 +1786,32 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     background:var(--acid);box-shadow:0 0 0 3px rgba(230,255,0,.2);animation:rankPulse 1.2s ease-in-out infinite}
 }
 
+/* --- v56: the live update bar — the primary update surface.
+   Docked directly ABOVE the tab bar (never over it, never over
+   content: body.upd-bar buys back the bar's height in bottom
+   padding while it's up). It exists only while an update state
+   is worth reporting; up-to-date means no bar, no chrome. On
+   wide screens the tab bar hides, so the bar takes the bottom
+   edge itself. z-index 64 sits just under the tab bar's 65 and
+   far under drawers, splash and toasts. --- */
+.update-bar{position:fixed;left:0;right:0;bottom:0;z-index:64;
+  display:flex;align-items:center;gap:10px;
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px));
+  background:rgba(5,7,10,.95);border-top:1px solid var(--line2);
+  color:var(--text);font-size:13.5px;font-weight:650}
+.update-bar[hidden]{display:none}
+.update-bar .upd-bar-txt{flex:1;min-width:0}
+.update-bar .upd-bar-btn{flex-shrink:0;border:1px solid rgba(230,255,0,.55);background:rgba(230,255,0,.12);
+  color:var(--acid);font-weight:800;font-size:13px;border-radius:10px;padding:7px 12px;cursor:pointer}
+.update-bar .upd-bar-btn:active{transform:scale(.97)}
+@media(max-width:1023px){
+  .update-bar{bottom:calc(65px + env(safe-area-inset-bottom,0px));padding-bottom:9px}
+  body.upd-bar{--bottom-padding:134px}
+}
+@media(min-width:1024px){
+  body.upd-bar{padding-bottom:56px}
+}
+
 /* --- gentle motion: sections arrive, cards pop, buttons breathe --- */
 .pre-arrive{opacity:0;transform:translateY(16px)}
 .pre-arrive,.arrived{transition:opacity .55s ease,transform .55s cubic-bezier(.2,.9,.3,1)}
@@ -2194,6 +2220,14 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
      Runners view (its only home), as that view's first panel. -->
 <!-- v46: the install prompt is GONE — updates install themselves
      when the app leaves the foreground (native auto-install). -->
+<!-- v56: the live update bar — the primary update surface (Cory,
+     2026-12-24). Docked directly above the tab bar by CSS; hidden
+     unless an update state is live. The Settings → App update row
+     stays as the same state's detail view. -->
+<div class="update-bar" id="updateBar" hidden>
+  <span class="upd-bar-txt" id="updateBarTxt"></span>
+  <button class="upd-bar-btn" id="updateBarBtn" type="button" hidden>Install the new update</button>
+</div>
 <div class="drawer-scrim" id="drawerScrim" hidden></div>
 <aside class="settings-panel drawer" id="settingsPanel" role="dialog" aria-modal="true" aria-label="Settings" hidden>
   <div class="drawer-head">
@@ -12683,7 +12717,7 @@ window.__SR_SHOW = { state: SR_SHOW, start: candleShowStart, stop: candleShowSto
    prompt, nothing — the page you get is simply the current page.
    The manifest fetch stays, but only as silent plumbing for the
    app's version compare. */
-var updateState = { status: 'idle', latest: '', apkUrl: '', apkFallback: '', usedFallback: false, notes: '', lastCheck: 0, downloadAt: 0, nativePct: -1, nativeFailReason: '', lastPctAt: 0 };
+var updateState = { status: 'idle', latest: '', apkUrl: '', apkFallback: '', usedFallback: false, notes: '', lastCheck: 0, downloadAt: 0, nativePct: -1, nativeFailReason: '', lastPctAt: 0, installPressedAt: 0 };
 var UPDATE_PENDING_KEY = 'pumplite.updatepending.v1';
 var UPDATE_SEEN_KEY = 'pumplite.updateseen.v1';
 function inApp(){ return !!(window.SleepyNative && typeof window.SleepyNative.versionName === 'function'); }
@@ -12713,7 +12747,18 @@ function freshUrlFor(u){
    name a primary (apkUrl) and a backup (apkFallbackUrl — the Drive
    copy). A Drive URL is never the primary. Before the primary is
    used, one quiet HEAD check confirms the file is really there; if
-   it isn't, the backup takes over silently. */
+   it isn't, the backup takes over silently.
+   v56 (Cory, 2026-12-24 — the slow-update fix): when the manifest
+   carries a Drive fallback, the fallback IS the target and the
+   HEAD probe never runs. The probe existed to confirm the Pages
+   file was really there; it has answered 404 on every single ship
+   (the Pages-hosted APK still awaits Cory's hand-upload), so every
+   check paid a guaranteed wasted round trip — up to the probe's
+   6s abort budget on a slow connection — before the download
+   could even start. Drive has served every update since v52; it
+   goes first now. The day the Pages file really exists, the
+   manifest can drop apkFallbackUrl and the probe path below is
+   the behavior again. */
 function resolveApkTargets(m, done){
   var mApk = String((m && (m.apkUrl || m.apk_url || m.url)) || '');
   var mFb = String((m && (m.apkFallbackUrl || m.apk_fallback_url || m.fallbackUrl)) || '');
@@ -12724,6 +12769,12 @@ function resolveApkTargets(m, done){
   else if (/^https:\/\//i.test(mApk) && isDrive(mApk)) fallback = mApk;
   updateState.apkFallback = fallback;
   updateState.usedFallback = false;
+  if (isDrive(fallback)) {
+    updateState.apkUrl = fallback;
+    updateState.usedFallback = true;
+    done();
+    return;
+  }
   if (!window.fetch) { updateState.apkUrl = primary; done(); return; }
   var ctrl = window.AbortController ? new AbortController() : null;
   var killer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 6000) : 0;
@@ -12908,6 +12959,7 @@ function installReadyUpdate(){
   }
   updateState.nativeFailReason = '';
   updateState.status = 'installing';
+  updateState.installPressedAt = Date.now();
   renderUpdate();
   setTimeout(function(){
     var started = false;
@@ -12915,16 +12967,63 @@ function installReadyUpdate(){
     if (started) {
       /* The package swap is underway; this process is about to be
          replaced and the new version relaunches itself. Keep the
-         installing face up — detectJustUpdated does the rest. */
+         installing face up — detectJustUpdated does the rest.
+         v56: one beat later the update bar moves to its closing
+         words ("Update installed — the app will reset in a
+         moment.") for whatever time this process has left. */
       renderUpdate();
+      setTimeout(function(){ renderUpdate(); }, 1300);
       return;
     }
     updateState.status = 'ready';
+    updateState.installPressedAt = 0;
     updateState.nativeFailReason = 'The install couldn\'t start just now — tap Install to try again. Leaving the app and coming back also makes it try on its own.';
     renderUpdate();
   }, 60);
 }
+/* v56: the update bar's renderer (Cory's spec, 2026-12-24). One
+   funnel: renderUpdate() calls this on every state change, so the
+   bar and the Settings row can never disagree. The bar is the
+   primary surface — slim, docked above the nav bar, plain words:
+     downloading → "Update downloading…" (+ percent when known)
+     ready       → the tappable "Install the new update" button
+                   (the same foreground press as the row's Install)
+     installing  → "Update installing as we speak…", then, once
+                   the swap is underway, "Update installed — the
+                   app will reset in a moment."
+   Anything else (idle, checking, current, available, failed,
+   website) hides it — no permanent chrome for an up-to-date app.
+   The 'available' and 'failed' states stay with the Settings row,
+   the detail view, where their retry buttons and reasons live. */
+function renderUpdateBar(){
+  var barEl = $('updateBar'), txt = $('updateBarTxt'), btn = $('updateBarBtn');
+  if (!barEl || !txt || !btn) return;
+  var show = false, label = '', tappable = false;
+  if (inApp()) {
+    var st = updateState.status;
+    if (st === 'downloading') {
+      show = true;
+      label = 'Update downloading…' +
+        (updateState.nativePct >= 0 ? ' ' + updateState.nativePct + '%' : '');
+    } else if (st === 'ready') {
+      show = true; tappable = true;
+      label = 'Sleepy Runners v' + updateState.latest + ' is ready.';
+    } else if (st === 'installing') {
+      show = true;
+      label = (updateState.installPressedAt && Date.now() - updateState.installPressedAt > 1200)
+        ? 'Update installed — the app will reset in a moment.'
+        : 'Update installing as we speak…';
+    }
+  }
+  barEl.hidden = !show;
+  document.body.classList.toggle('upd-bar', show);
+  if (show) {
+    txt.textContent = label;
+    btn.hidden = !tappable;
+  }
+}
 function renderUpdate(){
+  renderUpdateBar();
   var verTxt = $('appVersionTxt');
   if (verTxt) verTxt.textContent = 'v' + installedVersion();
   var dv = $('drawerVersion'); if (dv) dv.textContent = 'Sleepy Runners v' + installedVersion();
@@ -12999,11 +13098,55 @@ function renderUpdate(){
     }
   }
 }
+/* v56: the shell's native boot check (bootUpdateInfo, v56+
+   shells) already fetched version.json at process start — before
+   this page existed — and, for a minor update, started the
+   download during the boot show. When its answer is fresh, adopt
+   it wholesale: no second manifest fetch, no target resolution,
+   no waiting on this page's init + 900ms timer. The download's
+   live state folds in through the same syncNativeUpdate the poll
+   uses. Anything stale, absent (older shell), or not-yet-landed
+   falls through to the fetch path below, unchanged. A manual
+   check always fetches — the user's tap asks for fresh news. */
+function nativeBootInfo(){
+  try {
+    if (window.SleepyNative && typeof window.SleepyNative.bootUpdateInfo === 'function')
+      return JSON.parse(String(window.SleepyNative.bootUpdateInfo() || '{}'));
+  } catch (e) {}
+  return null;
+}
+function adoptNativeBootCheck(){
+  var info = nativeBootInfo();
+  if (!info || !info.checked || !info.checkedAt) return false;
+  if (info.major) return false; /* a major release is the boot flow's own show — the page keeps its old behavior there */
+  if (Date.now() - info.checkedAt > 90000) return false; /* stale — fetch properly */
+  if (!info.newer) {
+    updateState.lastCheck = info.checkedAt;
+    updateState.status = 'current';
+    updateState.nativePct = -1;
+    return true;
+  }
+  if (!info.version) return false;
+  updateState.lastCheck = info.checkedAt;
+  updateState.latest = String(info.version);
+  updateState.notes = String(info.notes || '');
+  /* The shell says a download should exist. Fold its state in;
+     if the shell has nothing on its books (the install
+     permission wasn't granted at boot, so the native start
+     deliberately stayed hands-off), fall through so the normal
+     path runs the permission-gate moment as it always has. */
+  if (syncNativeUpdate()) {
+    if (updateState.status === 'downloading') pollNativeUpdate();
+    return true;
+  }
+  return false;
+}
 function checkForUpdate(manual){
   if (!inApp()) { renderUpdate(); return; }
   if (updateState.status === 'checking' || updateState.status === 'installing') return;
   if (updateState.status === 'ready') { renderUpdate(); return; } /* v46: ready installs itself on background — a manual check never installs */
   if (updateState.status === 'downloading') { syncNativeUpdate(); return; }
+  if (!manual && adoptNativeBootCheck()) { renderUpdate(); return; }
   if (manual && updateState.status === 'available' && updateState.apkUrl) {
     beginBackgroundDownload(true);
     return;
@@ -13082,6 +13225,11 @@ $('settingsUpdateBtn').addEventListener('click', function(){
   if (updateState.status === 'ready') { installReadyUpdate(); return; }
   if (updateState.status === 'available') { beginBackgroundDownload(true); return; }
   checkForUpdate(true);
+});
+/* v56: the update bar's button is the same press as the row's
+   Install — the one foreground path into the shell's installer. */
+$('updateBarBtn').addEventListener('click', function(){
+  if (updateState.status === 'ready') installReadyUpdate();
 });
 /* Clear cache (Settings → App update): drop every Cache Storage
    entry and unregister any service workers, then reload fresh.
