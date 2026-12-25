@@ -4,7 +4,7 @@
   "assistantEndpoint": "https://book-q4s81msrlj.tail9ed996.ts.net",
   "assistantModel": "sleepy",
   "major": false,
-  "notes": "Sleepy Runners v59 — new face, same app. The mascot is a ferret now, built from Cory's real ferrets Bandit and Kaos: dark bandit mask, cream coat, pink nose, barely-awake eyes, Tiffany hoodie. You'll see her in the header, on the opening screen, in The Game, and as Ask Sleepy's face. Nothing else changed — your bots, settings, wallet and App Lock all work exactly as before. Also in this update: Ask Sleepy answers again, and faster. The panel was re-sending its whole handbook on every question on top of the copy the assistant already carries in his head — the pile was too big for him to even start, so every chat failed while he showed as awake. Now he gets one short note instead, he starts warming up the moment you open Ask Sleepy, he stays warm for half an hour, and his answers come short by default — long only when you ask him to explain more. A slow first answer no longer reads as a dead connection, and the Thinking bubble always clears.",
+  "notes": "Sleepy Runners v60 — the girls are on screen now. Opening the app plays their film: Bandit and Kaos play-fighting at the desk, the chart going crazy, the one insane red drop — then the paw slap on the button, the blue line where they bought, the green rocket up, and the flop at the end, because they made their money and this is a Sleepy app. The App Lock screen gets their waiting loop: Kaos itching to press, Bandit giving her the slow not-yet look. Nothing else changed — your bots, settings, wallet and App Lock all work exactly as before, and Ask Sleepy is just as fixed as the last update left him.",
   "pageVersion": "2026.12.25-5",
-  "version": "59.0"
+  "version": "60.0"
 }
