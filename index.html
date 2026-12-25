@@ -1750,7 +1750,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
   box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0;transition:opacity .18s ease}
 #candleRefresh.on{opacity:1}
 #candleRefresh canvas{display:block;margin:0 auto}
-#crText{font-family:'Bungee',var(--sans);font-size:13px;letter-spacing:.06em;color:var(--tif2);margin-top:6px}
+#crText{font-family:var(--sans);font-size:13px;letter-spacing:.06em;color:var(--tif2);margin-top:6px}
 /* header sheen: a slow light sweep behind the sticky header's content */
 .hdr::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(105deg,transparent 30%,rgba(230,255,0,.05) 46%,rgba(92,225,216,.055) 54%,transparent 70%);
@@ -1854,7 +1854,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
   border-radius:18px 18px 0 0;box-shadow:0 -18px 60px rgba(0,0,0,.6);overflow:hidden}
 @media (min-width:760px){.ast-panel{right:16px;bottom:16px;border-radius:18px}}
 .ast-head{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
-.ast-head h2{font-family:var(--display);font-weight:400;font-size:21px;letter-spacing:.01em;color:var(--acid)}
+.ast-head h2{font-weight:400;font-size:21px;letter-spacing:.01em;color:var(--acid)}
 .ast-sub{color:var(--muted);font-size:13px;margin-top:2px;line-height:1.45}
 .ast-x{margin-left:auto;flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);color:var(--text);font-size:16px}
 .ast-info{padding:9px 16px 0;color:var(--dim);font-size:12px;line-height:1.5}
@@ -1926,9 +1926,9 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
 /* --- tier 1 · display: logo + big titles only --- */
 .brand{font-family:var(--display);font-weight:400;letter-spacing:.01em}
 .sp-title{font-family:var(--display);font-weight:400;letter-spacing:0}
-.portal-title{font-family:var(--display);font-weight:400;letter-spacing:0;line-height:1.08}
-.game-head h2,.b3-head h2,.pb-head h2,.rank-picker h2{font-family:var(--display);font-weight:400;letter-spacing:0;line-height:1.15}
-.drawer-head h2{font-family:var(--display);font-weight:400;letter-spacing:0}
+.portal-title{font-weight:400;letter-spacing:0;line-height:1.08}
+.game-head h2,.b3-head h2,.pb-head h2,.rank-picker h2{font-weight:400;letter-spacing:0;line-height:1.15}
+.drawer-head h2{font-weight:400;letter-spacing:0}
 .brand small{font-family:var(--sans)}
 /* --- tier 2 · names: bold clean sans --- */
 .tok-sym,.b3-sym,.pod-sym{font-family:var(--sans);font-weight:850}
@@ -1981,7 +1981,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
    through" looked like. Card names and subheads stay Inter (the
    NAMES tier), body stays Inter, mono survives only for wallet
    addresses and raw log/transcript dumps — as designed. */
-.ai-beta h2,.bot-head h2,.sheet-head h3{font-family:var(--display);font-weight:400;letter-spacing:0}
+.ai-beta h2,.bot-head h2,.sheet-head h3{font-weight:400;letter-spacing:0}
 /* v50 font coverage (LAST word, after the v43 completion block):
    Cory's verdict on the tier system above — Bungee showed in the
    logo and a few view titles while everything else still read as
@@ -2025,10 +2025,24 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
 .lock-row .lock-pill,.hero-chip,.fail-chip,.rank-opt .ro-lane,
 .hdr-game-chip,
 .toast,.sp-tag{
-  font-family:var(--display);font-weight:400}
+  font-weight:400}
 /* reading text that lives inside a converted display parent stays Inter */
 .game-title span{font-family:var(--sans)}
 
+/* v58 hotfix (page 2026.12.24-18): the v57 conversion below was
+   complete but rested entirely on cascade order — five historical
+   rules still ASSIGNED the display stack to 134 non-keeper
+   selectors, and the v57 groups merely outranked them by position.
+   That made the conversion invisible to per-selector audits and
+   fragile in the field. Those assignments are now REMOVED at the
+   source: the v50 coverage group, the v43 completion group, the
+   tier rules for the portal / game / board / rank / drawer
+   titles, the Ask Sleepy head rule, and the refresh-overlay text
+   rule, which named Bungee outright. After this fix, the only
+   display-stack assignments left in the file are the keepers
+   themselves (.brand, .sp-title solo rules and the keeper rule
+   below) — no order luck anywhere. The z/Z letters in the mascot
+   SVG keep Bungee through their own artwork attributes. */
 /* v57 font doctrine (LAST word, after the v50 coverage block):
    Cory picked a new body font from rendered samples — Outfit —
    and redrew the boundary completely. Bungee now has exactly TWO
