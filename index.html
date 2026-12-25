@@ -2205,6 +2205,8 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <div class="update-progress" id="updateProgress" hidden aria-hidden="true"><i id="updateProgressBar"></i></div>
       <button class="btn btn-acid" type="button" id="settingsUpdateBtn">Check for updates</button>
       <p id="fontStatus" role="status" style="margin-top:8px">Font status: checking…</p>
+      <button class="btn btn-quiet" type="button" id="settingsClearCacheBtn" style="margin-top:10px">Clear cache</button>
+      <p id="clearCacheNote" style="margin-top:8px">Clear cache reloads Sleepy Runners fresh from the server — the fix when a new version isn't showing up. Your bots, logs, points and settings are <b>not</b> touched: they live in separate storage this button never opens.</p>
       <p id="updateAppNote" style="margin-top:8px">Updates run themselves: the app checks on its own, downloads the new version in the background, and <b>installs it by itself the next time you leave the app</b> — no button, no prompt. You just reopen on the new version. (On older Androids, or if Android insists, its one system Install tap may still appear — that's Android's, not ours.)</p>
       <p id="updateAppPermNote" style="margin-top:8px"><b>First update ever?</b> Android may ask you to allow Sleepy Runners to install its own updates. The app catches that itself and walks you to the exact switch — flip <b>Allow</b> once, and updates just land from then on.</p>
       <p id="updateWebNote" style="margin-top:8px" hidden>You're on the <b>website</b> — it always shows the newest version by itself, so there's nothing to update here. Updates only exist inside the Android app.</p>
@@ -11755,6 +11757,10 @@ function detectJustUpdated(){
   if (cur !== seen) lsSet(UPDATE_SEEN_KEY, cur);
 }
 detectJustUpdated();
+/* Landed back here from Settings → Clear cache (the URL carries
+   its _sr stamp): confirm the fresh load out loud, so a stale
+   page can never make the button look like it did nothing. */
+if (/[?&]_sr=\d+/.test(location.search || '')) toast('Reloaded fresh ✓');
 if (nativeUpdater()) {
   /* A download may have finished while the app was closed. */
   if (syncNativeUpdate() && updateState.status === 'downloading') pollNativeUpdate();
@@ -11763,6 +11769,48 @@ $('settingsUpdateBtn').addEventListener('click', function(){
   if (updateState.status === 'available') { beginBackgroundDownload(true); return; }
   checkForUpdate(true);
 });
+/* Clear cache (Settings → App update): drop every Cache Storage
+   entry and unregister any service workers, then reload fresh.
+   NEVER touches localStorage or IndexedDB — bots, logs, points
+   and settings live there, and they are not cache. The reload
+   goes through window.srReloadFresh so the harness can record
+   which branch fired: on the web it swaps this history entry for
+   the same page carrying a _sr stamp (the browser must re-fetch
+   instead of serving its cached copy, and the boot check above
+   toasts the fresh landing); in the native app the page ships
+   inside the APK (file:// android_asset), where a query string
+   could break the WebView load, so a plain reload is the job. */
+window.srReloadFresh = function(url){
+  if (url) { try { location.replace(url); } catch (e) {} }
+  else { try { location.reload(); } catch (e) {} }
+};
+function srClearCache(){
+  var btn = $('settingsClearCacheBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Clearing…'; }
+  var finish = function(){
+    if (inApp()) { window.srReloadFresh(null); return; }
+    window.srReloadFresh(location.pathname + '?_sr=' + Date.now() + (location.hash || ''));
+  };
+  var jobs = [];
+  try {
+    if (window.caches && typeof window.caches.keys === 'function') {
+      jobs.push(window.caches.keys().then(function(keys){
+        return Promise.all(keys.map(function(k){ return window.caches.delete(k); }));
+      }).catch(function(){}));
+    }
+  } catch (e) {}
+  try {
+    var sw = navigator.serviceWorker;
+    if (sw && typeof sw.getRegistrations === 'function') {
+      jobs.push(sw.getRegistrations().then(function(regs){
+        return Promise.all(regs.map(function(r){ return r.unregister(); }));
+      }).catch(function(){}));
+    }
+  } catch (e) {}
+  if (jobs.length) Promise.all(jobs).then(finish, finish); else finish();
+}
+var clearCacheBtn = $('settingsClearCacheBtn');
+if (clearCacheBtn) clearCacheBtn.addEventListener('click', srClearCache);
 /* Get-the-app links (header nav + Settings): the direct file
    first. One quick check on tap; if the direct file can't be
    reached, the tap quietly goes to the backup copy instead.
