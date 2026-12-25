@@ -8006,8 +8006,12 @@ function aiViewSig(){
       b.log.length, b.log.length ? (b.log[0].ts + b.log[0].action) : '',
       JSON.stringify(b.cfg)];
     b.positions.forEach(function(pos){ parts.push(posSig(pos, b.cfg)); });
-    parts.push('vers:' + b.versions.map(function(v){
-      return v.v + ',' + v.stats.closed + ',' + v.stats.wins + ',' + Math.round(v.stats.pnl * 100);
+    /* 46.1 hotfix: this map used to deref v.stats.closed raw — one
+       legacy version entry without a stats object threw the whole
+       signature, so renderAi died before painting a single card. */
+    parts.push('vers:' + (b.versions || []).map(function(v){
+      var st = (v && v.stats) || {};
+      return (v ? v.v : '?') + ',' + (st.closed || 0) + ',' + (st.wins || 0) + ',' + Math.round((st.pnl || 0) * 100);
     }).join(';'));
     p.push(parts.join('|'));
   });
@@ -9138,14 +9142,41 @@ function aiLoad(){
           if (!Array.isArray(b.log)) b.log = [];
           if (!Array.isArray(b.versions) || !b.versions.length)
             b.versions = [{ v: b.version || 1, ts: b.createdAt || Date.now(), note: 'Created', cfg: Object.assign({}, b.cfg), stats: { closed: 0, wins: 0, pnl: 0 } }];
+          /* 46.1 hotfix: sanitize every version entry. Saves written by
+             older builds can carry entries with no stats object, a null
+             stats, or a bare {v} — aiViewSig and the compare view deref
+             v.stats.closed raw, and ONE such entry blanked the whole
+             bot list on real devices (v46 field reports). No entry is
+             dropped for shape alone; missing pieces are defaulted. */
+          b.versions = b.versions.filter(function(v){ return v && typeof v === 'object'; });
+          if (!b.versions.length)
+            b.versions = [{ v: b.version || 1, ts: b.createdAt || Date.now(), note: 'Created', cfg: Object.assign({}, b.cfg), stats: { closed: 0, wins: 0, pnl: 0 } }];
+          b.versions.forEach(function(v){
+            if (typeof v.v !== 'number' || !isFinite(v.v)) v.v = b.version || 1;
+            if (!v.cfg || typeof v.cfg !== 'object') v.cfg = Object.assign({}, b.cfg);
+            if (!v.stats || typeof v.stats !== 'object') v.stats = { closed: 0, wins: 0, pnl: 0 };
+            ['closed','wins','pnl'].forEach(function(k){
+              if (typeof v.stats[k] !== 'number' || !isFinite(v.stats[k])) v.stats[k] = 0;
+            });
+            if (typeof v.ts !== 'number' || !isFinite(v.ts)) v.ts = b.createdAt || Date.now();
+            if (typeof v.note !== 'string') v.note = v.note == null ? '' : String(v.note);
+          });
           if (!b.cooldown) b.cooldown = {};
           if (!b.rewards || typeof b.rewards !== 'object')
-            b.rewards = { points: 0, tier: 0, bonuses: 0, streak: 0, bestStreak: 0 };
-          ['points','tier','bonuses','streak'].forEach(function(k){
+            b.rewards = { points: 0, tier: 0, bonuses: 0, streak: 0, bestStreak: 0, bestEarnings: 0 };
+          ['points','tier','bonuses','streak','bestStreak','bestEarnings'].forEach(function(k){
             if (typeof b.rewards[k] !== 'number' || !isFinite(b.rewards[k])) b.rewards[k] = 0;
           });
+          /* 46.1 hotfix: a stored tier past the end of the tier table
+             made the card/leaderboard deref AI_REWARD_TIERS[tier-1]
+             raw — clamp it to the table at load (and in
+             aiEnsureRewards) so the index can never run off the end. */
+          if (b.rewards.tier > AI_REWARD_TIERS.length) b.rewards.tier = AI_REWARD_TIERS.length;
+          if (b.rewards.tier < 0) b.rewards.tier = 0;
           ['cash','closed','wins','realized'].forEach(function(k){ if (typeof b[k] !== 'number' || !isFinite(b[k])) b[k] = k === 'cash' ? b.cfg.bankroll : 0; });
-          if (aiCareerRecover(b)) migrated = true;
+          /* One bot's career recovery must never abort normalization
+             of the bots after it. */
+          try { if (aiCareerRecover(b)) migrated = true; } catch (recErr) {}
         });
         if (migrated) aiSave();
       }
@@ -9486,8 +9517,10 @@ function rewardScore(r, posPnl, pos){
   return { pts: -4, note: '−4 pts · losing close, streak reset' };
 }
 function rewardProgress(r){
-  var prev = r.tier > 0 ? AI_REWARD_TIERS[r.tier - 1].pts : 0;
+  /* 46.1 hotfix: the bounds check used to run AFTER indexing
+     AI_REWARD_TIERS[tier-1] — a tier past the table threw here. */
   if (r.tier >= AI_REWARD_TIERS.length) return { pct: 100, next: null, toGo: 0 };
+  var prev = r.tier > 0 ? AI_REWARD_TIERS[r.tier - 1].pts : 0;
   var next = AI_REWARD_TIERS[r.tier];
   return { pct: Math.max(0, Math.min(100, (r.points - prev) / (next.pts - prev) * 100)),
     next: next, toGo: Math.max(0, next.pts - r.points) };
@@ -9503,6 +9536,11 @@ function aiEnsureRewards(bot){
   ['points','tier','bonuses','streak','bestStreak','bestEarnings'].forEach(function(k){
     if (typeof bot.rewards[k] !== 'number' || !isFinite(bot.rewards[k])) bot.rewards[k] = 0;
   });
+  /* 46.1 hotfix: clamp tier into the table's range — the card head,
+     leaderboard and rewardProgress all index AI_REWARD_TIERS[tier-1],
+     and a stored tier past the end threw and blanked the bot list. */
+  if (bot.rewards.tier > AI_REWARD_TIERS.length) bot.rewards.tier = AI_REWARD_TIERS.length;
+  if (bot.rewards.tier < 0) bot.rewards.tier = 0;
   return bot.rewards;
 }
 /* v46: standing counts EARNINGS too (Cory's order) — points alone
@@ -10255,7 +10293,7 @@ function renderAiCatalog(){
   var running = AI.bots.filter(function(b){ return b.running; }).length;
   if (ps) ps.textContent = AI.bots.length + ' saved bot' + (AI.bots.length === 1 ? '' : 's') +
     ' · ' + running + ' beta testing on paper · catalog, stats + version compare inside.';
-  if (AI.bots.length > 1) {
+  if (AI.bots.length > 1) { try {
     var lb = el('div', 'ai-leaderboard');
     lb.appendChild(el('h3', '', '🏆 Bot leaderboard — standing = points + best earnings'));
     var ol = el('ol');
@@ -10277,8 +10315,13 @@ function renderAiCatalog(){
     });
     lb.appendChild(ol);
     box.appendChild(lb);
+    } catch (lbErr) { if (window.console && console.error) console.error('Sleepy Runners: leaderboard render failed', lbErr); }
   }
   AI.bots.forEach(function(bot){
+    /* 46.1 hotfix: one bot whose saved record trips the card builder
+       must not take the whole list down with it — it renders as a
+       visible placeholder and every other bot still paints. */
+    try {
     var card = el('article', 'ai-bot-card' + (bot.running ? ' running' : ''));
     var head = el('div', 'ai-bot-head');
     if (aiRenamingId === bot.id) {
@@ -10378,6 +10421,14 @@ function renderAiCatalog(){
     det.appendChild(log);
     card.appendChild(det);
     box.appendChild(card);
+    } catch (cardErr) {
+      if (window.console && console.error) console.error('Sleepy Runners: bot card render failed', bot && bot.id, cardErr);
+      var ph = el('article', 'ai-bot-card');
+      ph.appendChild(el('p', 'ai-bot-sub', '⚠️ ' + (bot && bot.name ? bot.name : 'One of your bots') +
+        ' — Sleepy couldn\'t draw this bot from its saved data, so it is sitting this paint out. ' +
+        'The record itself is untouched and still saved; tell Sleepy and he will dig into this one.'));
+      box.appendChild(ph);
+    }
   });
 }
 function renderAiCompare(){
@@ -10428,10 +10479,32 @@ function renderAiCompare(){
   }
 }
 function renderAi(){
-  var asig = aiViewSig();
-  if (asig === renderAi._sig) return;
+  /* 46.1 hotfix: the signature used to be stored BEFORE the render
+     ran, so a single throw while painting (one bot's legacy record
+     was enough) left the signature in place and every later
+     renderAi skipped as "unchanged" — the tab stayed blank for the
+     whole session (v46 field reports: bot list empty, static cards
+     fine). Now the signature is computed defensively, each panel
+     renders inside its own try/catch, the catalog falls back to a
+     plain message instead of empty black, and the signature is
+     stored only after the paint has had its chance. */
+  var asig = null;
+  try { asig = aiViewSig(); } catch (sigErr) { if (window.console && console.error) console.error('Sleepy Runners: aiViewSig failed', sigErr); }
+  if (asig !== null && asig === renderAi._sig) return;
+  try {
+    renderAiCatalog();
+  } catch (catErr) {
+    if (window.console && console.error) console.error('Sleepy Runners: renderAiCatalog failed', catErr);
+    var box = $('aiCatalog');
+    if (box) {
+      box.textContent = '';
+      box.appendChild(el('p', 'compare-note', 'Sleepy hit a snag drawing your bot list — your bots and their records are safe and still saved. Reopen the app to try again, and if it keeps happening, tell Sleepy.'));
+    }
+  }
+  try { renderAiCompare(); } catch (cmpErr) { if (window.console && console.error) console.error('Sleepy Runners: renderAiCompare failed', cmpErr); }
+  if (typeof renderInherit === 'function') { try { renderInherit(); } catch (inhErr) { if (window.console && console.error) console.error('Sleepy Runners: renderInherit failed', inhErr); } }
+  if (typeof renderOwnerHarvest === 'function') { try { renderOwnerHarvest(); } catch (harvErr) { if (window.console && console.error) console.error('Sleepy Runners: renderOwnerHarvest failed', harvErr); } }
   renderAi._sig = asig;
-  renderAiCatalog(); renderAiCompare(); if (typeof renderInherit === 'function') renderInherit(); if (typeof renderOwnerHarvest === 'function') renderOwnerHarvest();
 }
 /* --- custom bot paper engine (same fill model as the built-ins) --- */
 function aiSell(bot, pos, fraction, action, reason, opts){
