@@ -12658,22 +12658,32 @@ window.__SR_SHOW = { state: SR_SHOW, start: candleShowStart, stop: candleShowSto
         and when you come back to it. No buttons, no banners.
      2. A newer version downloads ITSELF in the background through
         the native shell (DownloadManager, hidden notification).
-     3. v46: there is NO "Install update" button or prompt anymore
-        — not here, not in Settings. The native shell installs the
-        downloaded update BY ITSELF the moment the app leaves the
-        foreground (or immediately, if the download finished while
-        the app was already in the background). It never yanks the
-        screen mid-session. On Android 12+ the install is a silent
+     3. v46: the native shell installs the downloaded update BY
+        ITSELF the moment the app leaves the foreground (or
+        immediately, if the download finished while the app was
+        already in the background). It never yanks the screen
+        mid-session. On Android 12+ the install is a silent
         PackageInstaller session (v43); older Androids keep the
         installer-intent flow, where the ONE system Install tap is
         Android's own, not ours.
+        v55 AMENDMENT (Cory's v53→v54 park, 2026-12-24): the
+        report-only row that came with this design had NO user
+        press that could install anything, and the auto-install's
+        failures are silent — one quiet failure parked the row on
+        a disabled button forever. The Settings row therefore once
+        again offers an explicit "Install vX now" in the ready
+        state, running the shell's same gated installer from a
+        foreground press (installReadyUpdate), and a stuck
+        'downloading' demotes itself to a retryable state instead
+        of parking. The auto-install remains the no-tap path;
+        the button is the user's override on the same machinery.
      4. The app restarts on the new version, notices it, says
         "Updated to vX" once, and clears every leftover state.
    On the plain website this module is inert: no check UI, no
    prompt, nothing — the page you get is simply the current page.
    The manifest fetch stays, but only as silent plumbing for the
    app's version compare. */
-var updateState = { status: 'idle', latest: '', apkUrl: '', apkFallback: '', usedFallback: false, notes: '', lastCheck: 0, downloadAt: 0, nativePct: -1, nativeFailReason: '' };
+var updateState = { status: 'idle', latest: '', apkUrl: '', apkFallback: '', usedFallback: false, notes: '', lastCheck: 0, downloadAt: 0, nativePct: -1, nativeFailReason: '', lastPctAt: 0 };
 var UPDATE_PENDING_KEY = 'pumplite.updatepending.v1';
 var UPDATE_SEEN_KEY = 'pumplite.updateseen.v1';
 function inApp(){ return !!(window.SleepyNative && typeof window.SleepyNative.versionName === 'function'); }
@@ -12778,6 +12788,7 @@ function beginBackgroundDownload(forceGate){
   }
   updateState.status = 'downloading';
   updateState.downloadAt = Date.now();
+  updateState.lastPctAt = Date.now();
   updatePendingSet(updateState.latest);
   renderUpdate();
   pollNativeUpdate();
@@ -12790,20 +12801,55 @@ function nativeUpdateInfo(){
 function syncNativeUpdate(){
   if (!nativeUpdater()) return false;
   var info = nativeUpdateInfo();
-  if (!info || !info.state || info.state === 'idle') return false;
+  if (!info || !info.state || info.state === 'idle') {
+    /* v55: the shell has no download on its books. If the page
+       still believes one is running, the two have desynced — one
+       of the parks that stranded v54 on Cory's v53 (2026-12-24):
+       the row sat on a disabled "Downloading…" button forever,
+       because every exit from 'downloading' waited on a shell
+       event that was never coming. Past a grace window (the Drive
+       resolver can legitimately take a minute to produce a
+       download), call it what it is and hand the row back. */
+    if (updateState.status === 'downloading' && updateState.downloadAt &&
+        Date.now() - updateState.downloadAt > 75000) {
+      updateState.status = 'available';
+      updateState.nativePct = -1;
+      updateState.nativeFailReason = 'The download didn\'t get going — tap Download to try again.';
+      renderUpdate();
+      return true;
+    }
+    return false;
+  }
   if (info.version && updateState.latest && info.version !== updateState.latest) return false;
   if (!updateState.latest && info.version) updateState.latest = info.version;
   if (info.state === 'downloading') {
+    var pctNow = (typeof info.pct === 'number') ? info.pct : -1;
+    if (pctNow !== updateState.nativePct) updateState.lastPctAt = Date.now();
+    if (!updateState.lastPctAt) updateState.lastPctAt = updateState.downloadAt || Date.now();
+    /* v55: a download whose progress has not moved in 150 seconds
+       is not a download, it's a wedge — the other park. Demote it
+       to a retryable state with the reason showing instead of
+       leaving a disabled button up forever. */
+    if (updateState.downloadAt && Date.now() - updateState.lastPctAt > 150000) {
+      updateState.status = 'available';
+      updateState.nativePct = -1;
+      updateState.nativeFailReason = 'The download stalled — tap Download to try again.';
+      renderUpdate();
+      return true;
+    }
     updateState.status = 'downloading';
     updateState.nativeFailReason = '';
-    updateState.nativePct = (typeof info.pct === 'number') ? info.pct : -1;
+    updateState.nativePct = pctNow;
     if (!updateState.downloadAt) updateState.downloadAt = Date.now();
     renderUpdate();
     return true;
   }
   if (info.state === 'ready') {
     updateState.status = 'ready';
-    updateState.nativeFailReason = '';
+    /* v55: a shell that has words for this state (v55's shell
+       records why its automatic install didn't go through) gets
+       them shown; a shell with none clears the line as before. */
+    updateState.nativeFailReason = info.reason ? String(info.reason) : '';
     updateState.nativePct = 100;
     updatePendingSet(updateState.latest);
     renderUpdate();
@@ -12841,6 +12887,43 @@ function pollNativeUpdate(){
    next poll tick. v46: nothing to prompt — the shell installs it
    itself when the app next leaves the foreground. */
 window.__srUpdateReady = function(){ syncNativeUpdate(); };
+/* v55: the pressable install the v46 design removed. The shell
+   has exposed installUpdate() since v43 — the gated installer
+   (validity check, silent session on Android 12+, system-confirm
+   fallback) — but no page ever called it; the row was report-only
+   and the ONLY trigger was the shell's backgrounding auto-install,
+   whose failures are silent and whose armed flag clears before
+   the attempt. One quiet failure parked Cory's v53 row on a
+   disabled "Update ready" button with no press that could do
+   anything (2026-12-24). This runs the same installer from an
+   explicit foreground press — the one context where every
+   fallback (including the system's own confirm dialog) can
+   actually appear — and reports the outcome honestly. */
+function installReadyUpdate(){
+  if (updateState.status !== 'ready') return;
+  if (!nativeUpdater() || typeof window.SleepyNative.installUpdate !== 'function') {
+    updateState.nativeFailReason = 'This app build can\'t start the install from here — leave the app and come back, and it will try on its own.';
+    renderUpdate();
+    return;
+  }
+  updateState.nativeFailReason = '';
+  updateState.status = 'installing';
+  renderUpdate();
+  setTimeout(function(){
+    var started = false;
+    try { started = !!window.SleepyNative.installUpdate(); } catch (e) {}
+    if (started) {
+      /* The package swap is underway; this process is about to be
+         replaced and the new version relaunches itself. Keep the
+         installing face up — detectJustUpdated does the rest. */
+      renderUpdate();
+      return;
+    }
+    updateState.status = 'ready';
+    updateState.nativeFailReason = 'The install couldn\'t start just now — tap Install to try again. Leaving the app and coming back also makes it try on its own.';
+    renderUpdate();
+  }, 60);
+}
 function renderUpdate(){
   var verTxt = $('appVersionTxt');
   if (verTxt) verTxt.textContent = 'v' + installedVersion();
@@ -12873,16 +12956,21 @@ function renderUpdate(){
   }
   if (sBtn && status) {
     if (st === 'ready') {
-      /* v46: no Install button — the update installs itself when
-         the app leaves the foreground. This row only reports. */
-      sBtn.textContent = 'Update ready — v' + updateState.latest;
-      sBtn.disabled = true;
-      status.textContent = 'Sleepy Runners v' + updateState.latest + ' is downloaded' +
-        (updateState.notes ? ' — ' + updateState.notes : '') + '. It installs itself the next time you leave the app — nothing to tap.';
+      /* v55: the row OFFERS the install (see installReadyUpdate).
+         The v46 report-only row is what stranded v54: downloaded,
+         verified, and unreachable behind a disabled button. The
+         background auto-install still exists as the no-tap path;
+         this button is the user's own hand on the same machinery. */
+      sBtn.textContent = 'Install v' + updateState.latest + ' now';
+      sBtn.disabled = false;
+      status.textContent = updateState.nativeFailReason ||
+        ('Sleepy Runners v' + updateState.latest + ' is downloaded and ready' +
+        (updateState.notes ? ' — ' + updateState.notes : '') +
+        '. Tap Install — the app closes and reopens on the new version by itself. It also tries on its own the next time you leave the app.');
     } else if (st === 'installing') {
       sBtn.textContent = 'Installing v' + updateState.latest + '\u2026';
       sBtn.disabled = true;
-      status.textContent = 'The update is installing itself — the app reopens on v' + updateState.latest + ' by itself.';
+      status.textContent = 'Installing — the app closes and reopens on v' + updateState.latest + ' by itself. If it doesn\'t, this row will offer Install again.';
     } else if (st === 'downloading') {
       sBtn.textContent = 'Downloading v' + updateState.latest + (updateState.nativePct >= 0 ? ' — ' + updateState.nativePct + '%' : '\u2026');
       sBtn.disabled = true;
@@ -12991,6 +13079,7 @@ if (nativeUpdater()) {
   if (syncNativeUpdate() && updateState.status === 'downloading') pollNativeUpdate();
 }
 $('settingsUpdateBtn').addEventListener('click', function(){
+  if (updateState.status === 'ready') { installReadyUpdate(); return; }
   if (updateState.status === 'available') { beginBackgroundDownload(true); return; }
   checkForUpdate(true);
 });
