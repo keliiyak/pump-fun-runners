@@ -1734,6 +1734,23 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
 .bg-spark.s4{left:88vw;bottom:-30px;width:9px;animation-duration:15s;animation-delay:-4s;color:var(--tif2)}
 @keyframes sparkFloat{0%{transform:translateY(0) rotate(0deg);opacity:0}
   12%{opacity:.08}70%{opacity:.06}100%{transform:translateY(-108vh) rotate(160deg);opacity:0}}
+/* v54: ambient candle loop — a calm candle field drawn on a canvas
+   inside this same .site-bg layer (fixed, behind every panel).
+   The JS gates it hard (see SR_SHOW): hidden tab, the Game view,
+   Eco mode and reduced-motion all leave it dark, and it clears
+   itself whenever it stands down. */
+#ambientCandles{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+/* v54: refresh / reset candle overlay — the boot candle story,
+   page rendition, worn by refresh and reset moments instead of
+   a plain reloading spinner. Pointer-events none, brief by
+   design: it never holds a refresh hostage. */
+#candleRefresh{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:160;
+  background:rgba(5,7,10,.92);border:1px solid var(--line2);border-radius:16px;
+  padding:14px 16px 10px;text-align:center;pointer-events:none;
+  box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0;transition:opacity .18s ease}
+#candleRefresh.on{opacity:1}
+#candleRefresh canvas{display:block;margin:0 auto}
+#crText{font-family:'Bungee',var(--sans);font-size:13px;letter-spacing:.06em;color:var(--tif2);margin-top:6px}
 /* header sheen: a slow light sweep behind the sticky header's content */
 .hdr::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(105deg,transparent 30%,rgba(230,255,0,.05) 46%,rgba(92,225,216,.055) 54%,transparent 70%);
@@ -1999,6 +2016,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
   <svg class="bg-spark s2" viewBox="0 0 24 24"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z" fill="currentColor"/></svg>
   <svg class="bg-spark s3" viewBox="0 0 24 24"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z" fill="currentColor"/></svg>
   <svg class="bg-spark s4" viewBox="0 0 24 24"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z" fill="currentColor"/></svg>
+  <canvas id="ambientCandles" aria-hidden="true"></canvas>
 </div>
 <div id="splash" class="play" role="dialog" aria-label="Sleepy Runners opening animation.">
   <div class="sp-stars" aria-hidden="true"></div>
@@ -2078,6 +2096,10 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <text class="sm-z sm-z2" x="52" y="14" font-size="14" font-weight="800" fill="#5ce1d8" font-family="Bungee,Inter,sans-serif">Z</text>
     <path class="sm-spark" d="M10 48l1.6 4 4 1.6-4 1.6L10 59l-1.6-3.8-4-1.6 4-1.6z" fill="#e6ff00"/>
   </svg>
+</div>
+<div id="candleRefresh" hidden aria-hidden="true">
+  <canvas id="crCanvas" width="300" height="180"></canvas>
+  <div id="crText">Refreshing…</div>
 </div>
 <header class="hdr">
   <div class="wrap hdr-in">
@@ -2339,6 +2361,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <p id="updateWebNote" style="margin-top:8px" hidden>You're on the <b>website</b> — it always shows the newest version by itself, so there's nothing to update here. Updates only exist inside the Android app.</p>
       <a class="btn btn-quiet get-app-link" href="https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk" download style="display:inline-flex;margin-top:10px;text-decoration:none">⬇ Download Sleepy Runners — Android app</a>
       <p style="margin-top:8px">Getting the app for a new phone is just this: tap to download, then tap the file to install. Straight from our own site — no Drive, no sign-in, no extra pages.</p>
+      <p id="crewCredit" style="margin-top:14px;color:var(--muted);font-size:12.5px">Started by <b>Coordie &amp; the Grok crew</b> — the first AI and trading code. Built out and run by <b>Sleepy</b>.</p>
     </div>
   </div>
 
@@ -11094,6 +11117,14 @@ function aiResetBotBooks(bot){
   aiEnsureRewards(bot).streak = 0;
 }
 function brainSwap(){
+  /* v54: the swap happens IN PLACE (Cory, 2026-12-24) — pressing
+     brain swap used to end with a smooth scrollIntoView to the
+     Compare panel, which threw the user to the bottom of the
+     screen. Now: capture the scroll position, run the swap,
+     re-render, put the scroll back where it was, and let the
+     toast carry the news. No navigation, no jump — the user
+     stays exactly where they were. */
+  var keepY = window.scrollY || 0;
   if (!inheritCache) renderInherit();
   if (!inheritCache || inheritCache.src.kind !== 'custom') {
     toast('Brain-swap needs one of your own catalog bots selected above — built-in books can be parents for a new bot, but they can’t be swapped.');
@@ -11121,8 +11152,10 @@ function brainSwap(){
     ' wins, P&L ' + fmtSignedUsd(oldPnl) + ' (kept above + in version history).');
   aiCompareId = bot.id;
   aiSave(); renderAi();
-  toast('🧠 ' + bot.name + ' brain-swapped to v' + bot.version + ' — same bot, same log, new brain, fresh books. Compare shows old brain vs new brain. Keep beta testing it and it can swap again and again.', 10000);
-  var cmp = $('aiCompare'); if (cmp) cmp.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  /* v54: restore the user's exact scroll position after the
+     re-render — the swap changed the bot, not the user's place. */
+  window.scrollTo(0, keepY);
+  toast('🧠 Brain swapped — ' + bot.name + ' now runs its new v' + bot.version + ' brain. Same bot, same log, fresh books; career points and standing untouched. Compare below has the old brain vs new brain view whenever you want it.', 10000);
 }
 function createBotFromPaste(){
   var text = ($('inheritPaste').value || '').trim();
@@ -12054,6 +12087,8 @@ function ptrRefresh(){
     if (p && typeof p.then === 'function') { p.then(done, done); setTimeout(done, 4000); }
     else done();
   } catch (e) { done(); }
+  /* v54: the refresh wears the candle show while the work runs. */
+  candleShowWhile(p, 'Refreshing…');
 }
 function ptrStart(y, x, id){
   ptrState.active = true; ptrState.engaged = false;
@@ -12412,6 +12447,205 @@ $('replaySplashBtn').addEventListener('click', function(){
   window.scrollTo(0, 0);
   playSplash();
 });
+
+/* ---------- v54: the candle show, page rendition ----------
+   One drawing routine, two jobs (Cory, 2026-12-24):
+   1. REFRESH / RESET moments wear the candle story (wild bounce
+      -> the tank -> the grab -> the green staircase, the native
+      BootShowView choreography at its original 1.6s scoring) on
+      a small overlay instead of a plain reloading spinner.
+      Pull-to-refresh, the refresh button and the clear-cache
+      reset call candleShowStart / candleShowWhile.
+   2. An AMBIENT loop of calm candles lives on a canvas inside
+      the .site-bg background layer (home + AI Beta views).
+   Perf discipline, in the app's existing spirit: one rAF per
+   job, frame-throttled, DPR capped, everything stands down
+   when the tab is hidden; the ambient loop additionally stands
+   down on the Game view (its board is its own motion), in Eco
+   mode, while the splash is up, and under reduced-motion — and
+   clears itself whenever it stands down. Neither job writes to
+   any store. */
+var SR_SHOW = { amb: { raf: 0, last: 0, ctx: null },
+                ov: { raf: 0, startedAt: 0, ctx: null, hideTimer: 0, maxTimer: 0 } };
+var SR_OV_DUR = 1.6, SR_OV_MIN_MS = 1500, SR_OV_MAX_MS = 6000;
+function srReducedMotion(){
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function srSeg(t, a, b){ var p = (t - a) / (b - a); return p < 0 ? 0 : p > 1 ? 1 : p; }
+function srEaseOut(p){ return 1 - (1 - p) * (1 - p); }
+function srEaseIn(p){ return p * p; }
+function srCandle(ctx, cx, top, h, wickUp, wickDown, color, w){
+  if (h <= 0) return;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx, top - wickUp); ctx.lineTo(cx, top + h + wickDown); ctx.stroke();
+  var r = Math.min(2.5, w / 2), x = cx - w / 2;
+  ctx.beginPath();
+  ctx.moveTo(x + r, top); ctx.lineTo(x + w - r, top); ctx.quadraticCurveTo(x + w, top, x + w, top + r);
+  ctx.lineTo(x + w, top + h - r); ctx.quadraticCurveTo(x + w, top + h, x + w - r, top + h);
+  ctx.lineTo(x + r, top + h); ctx.quadraticCurveTo(x, top + h, x, top + h - r);
+  ctx.lineTo(x, top + r); ctx.quadraticCurveTo(x, top, x + r, top); ctx.fill();
+}
+/* The four beats, scored over dur seconds (the native view's
+   beats at 0.45 / 0.75 / 1.10 of 1.6s, scaled). bob lifts the
+   finished staircase gently while the story holds. */
+function srDrawStory(ctx, W, H, t, dur, bob){
+  var k = dur / 1.6;
+  var B1 = 0.45 * k, B2 = 0.75 * k, B3 = 1.10 * k;
+  var baseY = H * 0.66, stageCx = W * 0.30, u = Math.max(W, H) / 300;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(10,186,181,0.13)'; ctx.lineWidth = 1;
+  for (var i = 1; i <= 3; i++) {
+    var gy = baseY - 34 * u * i;
+    ctx.beginPath(); ctx.moveTo(W * 0.06, gy); ctx.lineTo(W * 0.96, gy); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(10,186,181,0.35)';
+  ctx.beginPath(); ctx.moveTo(W * 0.06, baseY); ctx.lineTo(W * 0.96, baseY); ctx.stroke();
+  var b1 = srSeg(t, 0, B1);
+  var bounce = Math.abs(Math.sin(b1 * Math.PI * 3)) * (30 - 11 * b1) * u;
+  var wildY = baseY - 40 * u - bounce;
+  var tankP = srSeg(t, B1, B2);
+  var wildColor = tankP > 0 ? '#ff4545' : ((Math.floor(b1 * 6) % 2 === 0) ? '#2ee66b' : '#ff4545');
+  var bodyH = (37 + srEaseIn(tankP) * 66) * u;
+  var grabT = srSeg(t, B2 + 0.17 * k, B2 + 0.55 * k);
+  var shudder = (grabT > 0 && grabT < 1) ? Math.sin(grabT * Math.PI * 4) * 2 * u * (1 - grabT) : 0;
+  var shakeX = (tankP > 0 && tankP < 1) ? Math.sin(t * 90 / k) * 1.4 * u * (1 - tankP) : 0;
+  srCandle(ctx, stageCx + shakeX, wildY + shudder, bodyH, 7 * u, 6 * u, wildColor, 18 * u);
+  /* The grab, abstracted from the native mascot: an acid arm
+     reaches in, two paw dots land on the candle, one Tiffany
+     ring marks the stop. */
+  var grabP = srEaseOut(srSeg(t, B2, B3));
+  if (grabP > 0.55) {
+    var armA = srSeg(grabP, 0.55, 1);
+    var pawX = stageCx - 9 * u + shakeX, pawY = wildY + 18 * u + shudder;
+    ctx.strokeStyle = 'rgba(230,255,0,' + (0.9 * armA) + ')'; ctx.lineWidth = 5 * u; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(stageCx - 62 * u * grabP, pawY + 6 * u); ctx.lineTo(pawX, pawY); ctx.stroke();
+    ctx.fillStyle = 'rgba(230,255,0,' + armA + ')';
+    ctx.beginPath(); ctx.arc(pawX, pawY - 4 * u, 3.4 * u, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(pawX, pawY + 4 * u, 3.4 * u, 0, 7); ctx.fill();
+    if (grabT > 0 && grabT < 1) {
+      ctx.strokeStyle = 'rgba(10,186,181,' + (0.8 * (1 - grabT)) + ')'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(pawX, pawY, (7 + grabT * 21) * u, 0, 7); ctx.stroke();
+    }
+  }
+  var runP = srSeg(t, B3, dur);
+  if (runP > 0) {
+    var runX = W * 0.52, stepX = 25 * u, hs = [21, 31, 41, 55];
+    for (var j = 0; j < 4; j++) {
+      var ip = srSeg(runP, j * 0.16, j * 0.16 + 0.45);
+      if (ip <= 0) continue;
+      var grow = srEaseOut(ip);
+      var top = baseY - 10 * u * j - hs[j] * u * grow + (bob || 0);
+      srCandle(ctx, runX + stepX * j, top, hs[j] * u * grow, 5 * u, 4 * u, '#2ee66b', 14 * u);
+    }
+    if (runP > 0.85) {
+      var ga = srSeg(runP, 0.85, 1);
+      var gx = runX + stepX * 3, gy = baseY - 85 * u + (bob || 0);
+      ctx.fillStyle = 'rgba(230,255,0,' + (0.35 * ga) + ')';
+      ctx.beginPath(); ctx.arc(gx, gy, 11 * u, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(230,255,0,' + ga + ')';
+      ctx.beginPath(); ctx.arc(gx, gy, 3.4 * u, 0, 7); ctx.fill();
+    }
+  }
+}
+function candleShowStart(label){
+  var box = $('candleRefresh'); if (!box) return;
+  var st = SR_SHOW.ov;
+  if (st.hideTimer) { clearTimeout(st.hideTimer); st.hideTimer = 0; }
+  if (st.maxTimer) { clearTimeout(st.maxTimer); st.maxTimer = 0; }
+  st.startedAt = Date.now();
+  var tx = $('crText'); if (tx && label) tx.textContent = label;
+  box.hidden = false;
+  void box.offsetWidth; // let the fade-in transition see the state change
+  box.classList.add('on');
+  var cv = $('crCanvas');
+  st.ctx = (cv && cv.getContext) ? cv.getContext('2d') : null;
+  if (window.cancelAnimationFrame) cancelAnimationFrame(st.raf);
+  var step = function(now){
+    st.raf = requestAnimationFrame(step);
+    if (!st.ctx || !cv) return;
+    var t = (Date.now() - st.startedAt) / 1000, tt = t, bob = 0;
+    if (t >= SR_OV_DUR) { tt = SR_OV_DUR; bob = Math.sin(now / 620) * 1.6; }
+    srDrawStory(st.ctx, cv.width, cv.height, tt, SR_OV_DUR, bob);
+  };
+  if (window.requestAnimationFrame) st.raf = requestAnimationFrame(step);
+  st.maxTimer = setTimeout(function(){ candleShowStop(true); }, SR_OV_MAX_MS);
+}
+function candleShowStop(force){
+  var box = $('candleRefresh'); if (!box || box.hidden) return;
+  var st = SR_SHOW.ov;
+  var wait = force ? 0 : Math.max(0, SR_OV_MIN_MS - (Date.now() - st.startedAt));
+  if (st.hideTimer) clearTimeout(st.hideTimer);
+  st.hideTimer = setTimeout(function(){
+    st.hideTimer = 0;
+    if (st.maxTimer) { clearTimeout(st.maxTimer); st.maxTimer = 0; }
+    box.classList.remove('on');
+    if (window.cancelAnimationFrame) cancelAnimationFrame(st.raf);
+    setTimeout(function(){ box.hidden = true; }, 200);
+  }, wait);
+}
+function candleShowWhile(promise, label){
+  candleShowStart(label);
+  if (promise && typeof promise.then === 'function') {
+    promise.then(function(){ candleShowStop(); }, function(){ candleShowStop(); });
+  } else candleShowStop();
+}
+/* --- the ambient loop --- */
+function srAmbientAllowed(){
+  if (srReducedMotion()) return false;
+  if (document.hidden) return false;
+  if (typeof S !== 'undefined' && S.mode === 'eco') return false;
+  if (typeof currentView !== 'undefined' && currentView === 'game') return false;
+  var sp = $('splash');
+  if (sp && !sp.hidden) return false;
+  return true;
+}
+function srDrawAmbient(ctx, W, H, now){
+  ctx.clearRect(0, 0, W, H);
+  var baseY = H * 0.86, u = Math.max(W, H) / 340, t = now / 1000;
+  ctx.strokeStyle = 'rgba(10,186,181,0.10)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(W * 0.03, baseY); ctx.lineTo(W * 0.97, baseY); ctx.stroke();
+  for (var i = 0; i < 9; i++) {
+    var cx = W * (0.08 + 0.105 * i), ph = i * 1.37;
+    var hgt = (26 + 15 * Math.sin(t * 0.32 + ph) + 9 * Math.sin(t * 0.19 + ph * 2.1)) * u;
+    if (hgt < 8 * u) hgt = 8 * u;
+    var col = (i % 3 === 2) ? 'rgba(255,69,69,0.15)' : (i % 2 ? 'rgba(46,230,107,0.19)' : 'rgba(10,186,181,0.17)');
+    srCandle(ctx, cx, baseY - hgt, hgt, 6 * u, 5 * u, col, 13 * u);
+  }
+  /* A slow green staircase breathes in on the right, then fades. */
+  var cyc = (t % 14) / 14;
+  if (cyc > 0.45) {
+    var rp = srSeg(cyc, 0.45, 0.75), fade = 1 - srSeg(cyc, 0.88, 1);
+    var runX = W * 0.66, stepX = 24 * u, hs = [18, 27, 37, 50];
+    for (var j = 0; j < 4; j++) {
+      var ip = srSeg(rp, j * 0.18, j * 0.18 + 0.5) * fade;
+      if (ip <= 0) continue;
+      var grow = srEaseOut(ip);
+      srCandle(ctx, runX + stepX * j, baseY - 8 * u * j - hs[j] * u * grow, hs[j] * u * grow,
+               5 * u, 4 * u, 'rgba(46,230,107,' + (0.25 * ip) + ')', 12 * u);
+    }
+  }
+}
+function srAmbientTick(now){
+  var st = SR_SHOW.amb;
+  st.raf = requestAnimationFrame(srAmbientTick);
+  if (now - st.last < 40) return; /* ~25fps ceiling */
+  st.last = now;
+  var cv = $('ambientCandles'); if (!cv) return;
+  if (!st.ctx) st.ctx = cv.getContext ? cv.getContext('2d') : null;
+  if (!st.ctx) return;
+  if (!srAmbientAllowed()) { st.ctx.clearRect(0, 0, cv.width, cv.height); return; }
+  var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+  var w = cv.clientWidth || window.innerWidth || 0, h = cv.clientHeight || window.innerHeight || 0;
+  if (!w || !h) return;
+  var bw = Math.round(w * dpr), bh = Math.round(h * dpr);
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+  st.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  srDrawAmbient(st.ctx, w, h, now);
+}
+if (window.requestAnimationFrame) SR_SHOW.amb.raf = requestAnimationFrame(srAmbientTick);
+window.__SR_SHOW = { state: SR_SHOW, start: candleShowStart, stop: candleShowStop,
+                     whileWork: candleShowWhile, ambientAllowed: srAmbientAllowed,
+                     drawStory: srDrawStory, drawAmbient: srDrawAmbient };
 
 /* ---------- app updates: silent check -> background download ->
    AUTO-install on background -> clean relaunch (v40, v46) ----------
@@ -12783,6 +13017,9 @@ window.srReloadFresh = function(url){
 function srClearCache(){
   var btn = $('settingsClearCacheBtn');
   if (btn) { btn.disabled = true; btn.textContent = 'Clearing…'; }
+  /* v54: the reset wears the candle show while the cache clears
+     (the reload that follows replaces the page, show and all). */
+  candleShowStart('Resetting…');
   var finish = function(){
     if (inApp()) {
       try {
@@ -13002,8 +13239,8 @@ $('pauseBtn').addEventListener('click', function(){
   else { refresh(true); startTape(); }
   renderStatus();
 });
-$('refreshBtn').addEventListener('click', function(){ if (S.paused) { S.paused = false; startTape(); } refresh(true); });
-$('bannerRetry').addEventListener('click', function(){ refresh(true); startTape(); });
+$('refreshBtn').addEventListener('click', function(){ if (S.paused) { S.paused = false; startTape(); } candleShowWhile(refresh(true), 'Refreshing…'); });
+$('bannerRetry').addEventListener('click', function(){ candleShowWhile(refresh(true), 'Refreshing…'); startTape(); });
 $('brandLink').addEventListener('click', function(e){
   e.preventDefault();
   if (currentView !== 'home') showView('home');
