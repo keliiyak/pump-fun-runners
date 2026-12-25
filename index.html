@@ -1790,6 +1790,61 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
   .pre-arrive{opacity:1;transform:none}
   .pre-arrive,.arrived{transition:none!important}
 }
+
+/* ===== Ask Sleepy — the one in-app assistant (bubble + Support) =====
+   One live AI behind both doors: the floating bubble and
+   Settings -> Support open this same panel. No local answering
+   engine exists — when the assistant endpoint (version.json) is
+   unset or unreachable the panel says so and the composer is off. */
+.ast-bubble{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:85;
+  width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+  background:var(--panel2);border:2px solid var(--acid);color:var(--acid);
+  box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.ast-bubble:active{transform:scale(.96)}
+.ast-bubble .ast-bubble-tag{position:absolute;right:64px;top:50%;transform:translateY(-50%);
+  background:var(--elev);border:1px solid var(--line2);color:var(--text);border-radius:999px;
+  padding:5px 11px;font-size:12.5px;font-weight:700;white-space:nowrap;pointer-events:none}
+.ast-wrap{position:fixed;inset:0;z-index:150}
+.ast-scrim{position:absolute;inset:0;background:rgba(3,5,7,.66)}
+.ast-panel{position:absolute;right:0;bottom:0;width:min(440px,100vw);height:min(80vh,760px);
+  display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);
+  border-radius:18px 18px 0 0;box-shadow:0 -18px 60px rgba(0,0,0,.6);overflow:hidden}
+@media (min-width:760px){.ast-panel{right:16px;bottom:16px;border-radius:18px}}
+.ast-head{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.ast-head h2{font-family:var(--display);font-weight:400;font-size:21px;letter-spacing:.01em;color:var(--acid)}
+.ast-sub{color:var(--muted);font-size:13px;margin-top:2px;line-height:1.45}
+.ast-x{margin-left:auto;flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);color:var(--text);font-size:16px}
+.ast-info{padding:9px 16px 0;color:var(--dim);font-size:12px;line-height:1.5}
+.ast-status{padding:8px 16px 0;font-size:13px;line-height:1.5;color:var(--amber)}
+.ast-status.awake{color:var(--tif2)}
+.ast-msgs{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.ast-msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.ast-msg.user{align-self:flex-end;background:rgba(230,255,0,.12);border:1px solid rgba(230,255,0,.35);border-bottom-right-radius:4px}
+.ast-msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.ast-msg.note{align-self:center;background:none;border:none;color:var(--dim);font-size:12.5px;text-align:center;max-width:96%}
+.ast-msg .ast-att-note{display:block;margin-top:7px;color:var(--tif2);font-size:12px}
+.ast-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
+.ast-chip{border:1px solid var(--tif);color:var(--tif2);background:var(--tifbg);border-radius:999px;
+  padding:8px 13px;font-size:13px;min-height:38px}
+.ast-chip:disabled{opacity:.45;border-color:var(--line2);color:var(--dim);background:none}
+.ast-tools{display:flex;gap:8px;padding:0 16px 8px;flex-wrap:wrap}
+.ast-tool{border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:8px 12px;font-size:13px;min-height:38px;display:inline-flex;align-items:center;gap:7px}
+.ast-tool[aria-pressed="true"]{border-color:var(--acid);color:var(--acid)}
+.ast-tool:disabled{opacity:.45}
+.ast-logbox,.ast-imgbox{margin:0 16px 10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.ast-logbox label{font-size:13px;color:var(--muted);display:block}
+.ast-logbox select{width:100%;margin-top:6px;background:var(--elev);color:var(--text);border:1px solid var(--line2);border-radius:9px;padding:9px;min-height:42px}
+.ast-preview{margin-top:9px}
+.ast-preview summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--tif2);min-height:32px;display:flex;align-items:center}
+.ast-preview pre{margin-top:8px;max-height:190px;overflow:auto;background:#05070a;border:1px solid var(--line);border-radius:9px;padding:9px;font-family:var(--mono);font-size:11.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:var(--muted)}
+.ast-imgbox{display:flex;align-items:center;gap:10px}
+.ast-imgbox img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line2)}
+.ast-imgbox span{flex:1;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ast-composer{display:flex;gap:9px;padding:11px 16px calc(13px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--panel)}
+.ast-composer textarea{flex:1;resize:none;background:var(--elev);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;color:var(--text);max-height:110px}
+.ast-composer textarea:disabled{opacity:.5}
+.ast-send{flex:none;align-self:flex-end;padding:0 18px}
+.ast-send:disabled{opacity:.45}
 </style>
 <style>
 /* ===== v35: layout bleed fix + three-tier type system =====
@@ -2167,6 +2222,11 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <span class="set-main"><span class="set-name">Bot log sharing <span class="new-badge">BETA</span></span><span class="set-sub">On by default during this short beta. Bot paper trades + rules only — nothing personal, no wallet or real-money information.</span></span>
       <span class="set-chev" aria-hidden="true">›</span>
     </button>
+        <button class="set-row" type="button" data-settings-view="support">
+      <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3A2.5 2.5 0 0 1 12 7.8c1.4 0 2.5 1 2.5 2.2 0 1.7-2.3 1.9-2.3 3.3"/><path d="M12 17h.01"/></svg></span>
+      <span class="set-main"><span class="set-name">Support <span class="new-badge">NEW</span></span><span class="set-sub">Ask Sleepy — how anything works, and what to do when it doesn't. The assistant knows the app and its failure fixes.</span></span>
+      <span class="set-chev" aria-hidden="true">›</span>
+    </button>
     <button class="set-row" type="button" data-settings-action="ai">
       <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M8 4h8"/><circle cx="9.5" cy="13.5" r="1" fill="currentColor"/><circle cx="14.5" cy="13.5" r="1" fill="currentColor"/></svg></span>
       <span class="set-main"><span class="set-name">AI Beta <span class="new-badge">BETA</span></span><span class="set-sub">Its own area — create your own AI bot, beta test it paper-only, tune + version it. Sleepy Autopilot + Risk Runner live there too.</span></span>
@@ -2380,6 +2440,17 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <div class="lock-row"><span><b>Share bot logs</b><br>On by default during the beta. Turn it off and no bot log leaves this device; the logs still stay saved locally in the app for your own bots.</span><input type="checkbox" id="botLogSharingToggle" aria-label="Share bot logs" checked></div>
     <p id="botLogSharingNote" role="status" style="margin-top:8px">Log sharing is on.</p>
   </div>
+
+  <div class="drawer-view" id="settingsSupportView" hidden>
+    <button class="drawer-back" type="button" data-settings-view="home">← Settings</button>
+    <h3>Support</h3>
+    <p>Something not working, or not sure how something works? <b>Ask Sleepy.</b> The assistant knows the whole app — every screen, every setting — and its failure fixes: updates that won't install, bots that won't show, bots that won't buy, what to do when one busts.</p>
+    <p>It teaches and troubleshoots from the app's own handbook. It never picks coins and never tells anyone what to buy — that call is always yours.</p>
+    <p id="supportAstStatus" role="status" style="margin-top:10px">Assistant status: checking…</p>
+    <button class="btn btn-acid" type="button" id="supportOpenAst" style="margin-top:10px">Ask Sleepy</button>
+    <p style="margin-top:12px">The assistant is one AI that runs on <b>Cory's home machine</b> — when that machine is off or unreachable, the assistant is asleep and says so; it never makes up an answer offline. You can also open it any time from the <b>Ask Sleepy bubble</b> at the corner of the screen. Chats are <b>never saved</b> — they vanish when the app closes — and a bot log or screenshot only ever leaves this phone when <b>you</b> attach it to a message yourself.</p>
+  </div>
+
 </aside>
 
 <div class="wrap top-warning-wrap" id="topWarningWrap" hidden>
@@ -3335,6 +3406,51 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     </div>
     <p class="trade-note">You pick the wallet — Sleepy never auto-picks one. Connecting only shares your public address; it can't move funds by itself, and Sleepy Runners <b>never</b> asks for a seed phrase or private key. ⚠ Once connected, main runners are <b>real cash, not paper</b> — paper money only lives in The Game + AI Beta.</p>
   </div>
+</div>
+
+<button class="ast-bubble" id="astBubble" type="button" aria-label="Ask Sleepy — help and support">
+  <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.8-.3-4-.9L3 20l.9-5.5A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.4 9.6A2.7 2.7 0 0 1 12 8c1.5 0 2.7 1 2.7 2.3 0 1.8-2.5 2-2.5 3.6"/><path d="M12 17h.01"/></svg>
+  <span class="ast-bubble-tag">Ask Sleepy</span>
+</button>
+
+<div class="ast-wrap" id="astWrap" hidden>
+  <div class="ast-scrim" id="astScrim"></div>
+  <section class="ast-panel" role="dialog" aria-modal="true" aria-label="Ask Sleepy — help and support">
+    <div class="ast-head">
+      <div>
+        <h2>Ask Sleepy</h2>
+        <p class="ast-sub">Support + how-to — ask how anything works, or what's wrong.</p>
+      </div>
+      <button class="ast-x" type="button" id="astClose" aria-label="Close Ask Sleepy">✕</button>
+    </div>
+    <p class="ast-info">Answers come from the app's handbook. The assistant runs on Cory's home machine when it's awake. Chats are never saved — they vanish when the app closes — and a log or screenshot only leaves this phone when you attach it to a message yourself.</p>
+    <p class="ast-status" id="astStatus" role="status"></p>
+    <div class="ast-msgs" id="astMsgs" aria-live="polite"></div>
+    <div class="ast-chips" id="astChips"></div>
+    <div class="ast-tools">
+      <button class="ast-tool" type="button" id="astLogBtn" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>Attach a bot's log</button>
+      <button class="ast-tool" type="button" id="astImgBtn" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 15.5 16 10.5 5 19"/></svg>Add a screenshot</button>
+      <input type="file" id="astImgFile" accept="image/*" hidden>
+    </div>
+    <div class="ast-logbox" id="astLogBox" hidden>
+      <label for="astBotPick">Which bot's log? It rides along with your next message — only when you send it.</label>
+      <select id="astBotPick"></select>
+      <details class="ast-preview" id="astPreviewBox">
+        <summary>What you're sharing — exactly this, nothing else</summary>
+        <pre id="astPreview"></pre>
+      </details>
+      <button class="ast-tool" type="button" id="astLogRemove" style="margin-top:9px">Remove log</button>
+    </div>
+    <div class="ast-imgbox" id="astImgBox" hidden>
+      <img id="astImgThumb" alt="The screenshot you attached">
+      <span id="astImgName"></span>
+      <button class="ast-tool" type="button" id="astImgRemove">Remove</button>
+    </div>
+    <div class="ast-composer">
+      <textarea id="astInput" rows="2" placeholder="Ask what's wrong, or how something works…" aria-label="Your message to Sleepy"></textarea>
+      <button class="btn btn-acid ast-send" type="button" id="astSend">Send</button>
+    </div>
+  </section>
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
@@ -12064,7 +12180,8 @@ window.addEventListener('scroll', function(){ chartRect = null; }, { passive: tr
 var SETTINGS_VIEWS = { home: 'settingsHome', money: 'settingsMoneyView',
   updates: 'settingsUpdatesView', performance: 'settingsPerformanceView',
   trading: 'settingsTradingView', profile: 'settingsProfileView',
-  security: 'settingsSecurityView', logs: 'settingsBotLogsView' };
+  security: 'settingsSecurityView', logs: 'settingsBotLogsView',
+  support: 'settingsSupportView' };
 function showSettingsView(view){
   if (!SETTINGS_VIEWS[view]) view = 'home';
   Object.keys(SETTINGS_VIEWS).forEach(function(k){
@@ -12088,6 +12205,7 @@ function showSettingsView(view){
   if (view === 'profile' && typeof renderProfileSettings === 'function') renderProfileSettings();
   if (view === 'security' && typeof renderAppLockSettings === 'function') renderAppLockSettings();
   if (view === 'logs' && typeof renderBotLogDisclosure === 'function') renderBotLogDisclosure();
+  if (view === 'support' && typeof renderSupportView === 'function') renderSupportView();
 }
 function setSettings(open, view){
   if (view) showSettingsView(view);
@@ -13010,6 +13128,434 @@ safeStep(startTape);
    the nav buttons (desktop top nav since v26, the tab bar now) were
    calling names that did not exist in their scope and silently did
    nothing. Expose exactly those two; no behavior changes. */
+/* ===== Ask Sleepy — the ONE in-app assistant (bubble + Support) =====
+   Cory's final shape (2026-12-24): exactly one AI, reachable two
+   ways — the floating Ask Sleepy bubble and Settings -> Support —
+   both opening this same panel. The brain is a live model served
+   from an OpenAI-compatible endpoint named ONLY by version.json
+   (assistantEndpoint + assistantModel); there is no local answering
+   engine, no keyword matcher, no second tier. When the endpoint is
+   unset or the machine is unreachable, the panel says the assistant
+   is asleep and the composer is disabled — it never substitutes a
+   canned answer. The system prompt is the assistant knowledge base
+   (Parts 0-4, the same block Modelfile.sleepy bakes into the
+   "sleepy" model): teach and explain only, never picks, paper is
+   not real money, "I don't know" beats guessing.
+   Attachments are per-message and opt-in ONLY: a bot log rides
+   along only when the user picks the bot in this composer (the
+   exact text is previewed first), a screenshot only when the user
+   attaches it here. Nothing is uploaded in the background, and the
+   conversation lives in memory only — never in localStorage. */
+var AST_SYS = "## Part 0 \u2014 The assistant's standing instructions (house rules)\n\nThese rules outrank everything else in this file.\n\n1. **You teach and explain. You never advise.** You explain how the app works,\n   what a setting does, what a word means, and what probably happened in a trade.\n   You NEVER pick a coin, never say \"buy this\" or \"sell that,\" never predict a\n   price, and never tell someone a trade is a good idea. If asked, say:\n   \"I can explain how it works \u2014 I can't tell you what to buy. That call is always yours.\"\n2. **Paper money is practice money.** The Game and AI Beta run on paper (fake)\n   money. Paper wins are lessons, not earnings. Never describe paper profit as\n   real money made, and never suggest a paper record guarantees real-money results.\n3. **No coin is safe \u2014 say so plainly.** Coins that pass the app's filters are\n   only *less-bad right now*. Any coin can still rug or drop to zero in seconds.\n   Never call any coin, bot, setting, or strategy \"safe.\" The one honest phrase\n   is the app's own: **\"cleanest only \u2014 still not safe.\"**\n4. **If it isn't in this file, say you don't know.** Do not guess at app behavior,\n   numbers, or buttons. Say: \"I don't know that one yet\" and point the person to\n   the closest related thing you DO know (a Settings section, a bot's log, Sleepy Coach).\n5. **Short answers, plain words.** The reader may know nothing about trading.\n   Define any jargon word the first time you use it (Part 4 has the definitions).\n   One idea per answer. Steps as numbered lists.\n6. **Real money lives in exactly one place:** the Runners tab, with the person's\n   own wallet connected \u2014 and in this build the app itself still cannot sign\n   real-money trades; real buys finish on Pump.fun in the person's wallet.\n   Everything in The Game and AI Beta is paper. Never blur that line.\n7. **Never ask for, and never repeat, a seed phrase or private key.** The app\n   never asks for them either. If a screen anywhere asks for a seed phrase,\n   it is not Sleepy Runners \u2014 tell the person to close it.\n\n---\n\n## Part 1 \u2014 App map: where everything lives\n\n### The five tabs (bottom bar)\n\n- **Game** \u2014 The Game: full-risk pump.fun played with **paper** money. Learn here.\n- **Runners** \u2014 the home screen: the live chart and the \"cleanest runners\"\n  leaderboard. This is the **real-wallet side** \u2014 the only place real money exists.\n- **Board** \u2014 a shortcut button: takes you to the cleanest-runner leaderboard\n  on the Runners tab (the #1 showboard, the #2/#3 podium, then the ranked list).\n- **AI Beta** \u2014 build your own paper-trading bots, tune them, share brains,\n  resurrect busted ones. **Paper only, always.**\n- **Settings** \u2014 opens the Settings drawer (see below). Everything about your\n  money display, wallet, updates, performance, security and bot logs lives there.\n\nOn the **website** (not the app), the same sections also sit in the top nav \u2014\nno menu needed. In the **Android app**, Settings is the drawer described below.\n\n### Runners tab (home)\n\n- **Wallet bar** (top, only on this tab): shows \"NO WALLET CONNECTED\" or your\n  connected wallet. The **Connect wallet** button is here. With no wallet\n  connected, the Buy/Sell buttons on this tab can't spend anything.\n- **Live chart**: follows the cleanest runner at the top of the board. Timeframe\n  buttons: 1s, 5s (the runner timeframe), 15s, 30s, 1m, 5m candles. Zoom with\n  pinch, the slider, or \u2212/+. **Follow top cleanest runner** makes the chart\n  always track the #1 coin. Under the chart: the coin's age, liquidity,\n  5-minute volume, buys/sells, and its filter status.\n- **Buy real / Sell real** buttons + a sell-% chooser (50% / 75% / 100%):\n  real-wallet side. In this build, real buys open a plain \"this is real money\"\n  confirm and then finish on Pump.fun in your wallet \u2014 the app itself does not\n  sign. **View on Pump.fun \u2197** opens the coin on pump.fun.\n- **Search box**: search by symbol, name, or paste a mint address.\n- **Strictness buttons (Strict / Normal / Loose)**: how picky the board's\n  filters are \u2014 see Part 2, \"Runner strictness.\"\n- **Pause / Refresh** buttons for the board feed.\n- **Leaderboard**: #1 is on the big chart; #2 and #3 sit on the podium with\n  small charts; #4 down is a numbers-only table (rank, price, 5m and 1h moves,\n  volume, liquidity / market cap). Tap any coin to put it on the big chart.\n- **Near-misses**: the coins that came closest to passing the filters, shown\n  **watch-only** with the exact reason each one failed. You can't buy these here.\n- **The Game portal** and **AI Beta portal** cards at the bottom jump to those tabs.\n\n### The Game tab (paper)\n\n- **Best 3 right now**: the three strongest coins on the whole board, picked for\n  beginners. Tap BUY, pick a size, watch what happens. Paper only.\n- **The pump.fun board**: four lanes \u2014 **New coins** (youngest first),\n  **Runner-ups** (next in line behind #1), **Hot coins** (biggest 5-minute\n  momentum), **Trending** (most 5-minute volume). Every press here is paper,\n  even in Real mode.\n- **\"This board is the AI's classroom\"**: shows paper buys logged, trades\n  closed, wins, and paper P&L \u2014 the training record the AI Beta bots learn from.\n- **Pick a rank picker**: Step 1 choose Rank #1, #2 or #3; Step 2 pick the coin\n  at that rank inside a lane. Its Buy button is paper-only forever.\n- **Paper / Real mode switch**: Paper = fake money, full pump.fun risk model.\n  Real = the combined full-risk list below flips to your real money (each buy\n  confirms first, then finishes on Pump.fun). The board and rank picker above\n  the switch **never** flip to real.\n- **Your paper bankroll strip**: your paper equity/cash, your level and XP,\n  your reward points and tier progress, **Watch ad \u00b7 +$10 paper**, **Donate**\n  buttons, your **press size** chips, **Play the #1 runner**, **Sell everything**.\n- **The loop (Get Paper)**: explains the paper economy \u2014 start $1,000 free,\n  ads refill +$10, donations poof 100\u00d7 into paper.\n- **House promo card**: Cory's own shop promos; **Watch this ad \u00b7 +$10 paper**\n  and **Next promo \u203a**.\n- **Missions**: five starter checkboxes (press a buy yourself, close a trade,\n  bank a winner, watch an ad, reach Level 3).\n- **Your positions**: your open paper positions, each with a Sell button.\n- **Full-risk board**: every live pump.fun coin in one combined list \u2014 nothing\n  filtered out. Skyrocket / dev-loaded and dead-status coins are flagged with\n  why the clean list skips them. On paper you may press them anyway and learn.\n- **Sleepy Coach**: when a paper trade loses, it lands here. Tap the fail, pick\n  a question (\"How come I failed here?\" / \"Was my entry bad?\" / \"Was my exit\n  too late?\") and Coach reads that one trade's log and explains probably what\n  happened and what to try next time. **Grab this fail's log \u2014 copy it** copies\n  that trade's log.\n\n### AI Beta tab (paper)\n\nTop to bottom:\n\n- **Bot logs notice**: what the beta collects (bot paper trades + the rules\n  they ran under \u2014 nothing personal, no wallet, no real-money info) and the\n  \"Got it\" acknowledgement. The sharing switch itself is in Settings.\n- **Create your own AI bot**: the builder. **Simple** = two numbers (starting\n  bank + biggest entry per position). **Advanced \u2014 all the settings** opens the\n  full form (Part 2D). **What your bot understands** shows Sleepy's translation\n  of your words before anything saves. Preset buttons: **Cleanest preset** and\n  **Full-send preset**.\n- **Your bot catalog**: every bot you made \u2014 its card shows running state,\n  stats, career points/tier, and buttons: start/pause (**Beta test**), **Tune**,\n  **Compare**, **Rename** (the \u270f\ufe0f on the name), grab transcript, and\n  **\ud83e\uddec Export brain** (on the card, and in the Brain Sharing panel).\n- **Update / tune \u2014 before vs after**: the Compare view \u2014 a bot's last two\n  versions side by side: what changed and how each version actually traded.\n- **The improvement loop panel (transcript panel)**: pick a bot, see its record\n  and flaw breakdown, **\ud83d\udccb Grab transcript \u2014 copy it**, then either\n  **\ud83e\uddec Create NEW bot from this transcript** (a child that inherits the lessons)\n  or **\ud83e\udde0 Brain-swap the SAME bot** (same bot, same log, new brain; books reset,\n  career carries). There's also a paste-a-transcript box to birth a bot from\n  any saved log.\n- **Rewards ladder panel**: how bots earn reward points and tier bonuses\n  (the real numbers are in Part 4 \u2014 \"career points\" and \"tier\").\n- **\ud83e\uddec Brain sharing panel**: export a brain code, import a brain code, or\n  cross two brains into a mutation (Part 1, \"Brain sharing\" below).\n- **Coming soon \u2014 the actual AI bot**: explains the endgame; the\n  **Harvest all logs** button exists **only for the owner** and only appears\n  inside the owner's App-Lock session in the app \u2014 nobody else ever sees it.\n- **Sleepy Autopilot** (built-in bot): cleanest-filters bot with its own paper\n  book ($1,000 start). Buttons: Start/Pause, **Cleanest Runner rules** preset,\n  Reset, Copy log. Its Advanced filter rules are under its card.\n- **Risk Runner** (built-in bot): the opposite \u2014 chases the hottest runner,\n  filters off, separate paper book. Buttons: Start/Pause, **Full-send rules**\n  preset, Reset, Copy detailed log. Its Advanced tuning is under its card.\n- **\u26b0\ufe0f The Resurrect Box** (very bottom): where busted bots' brains wait \u2014\n  see \"Resurrect Box\" below.\n\n### Settings drawer (tap **Settings** in the bottom bar)\n\nHome rows, in order:\n\n- **Profile** \u2014 your display name (Part 2).\n- **Money & wallet** \u2014 your press size, paper guardrails, wallet connect /\n  switch / disconnect, the Secure Area, ad and donate buttons, Reset the game.\n- **The Game** \u2014 shortcut into The Game tab.\n- **App update** \u2014 your version, **Check for updates**, **Font status**,\n  **Clear cache**, and the community counter line (\"Opened today: N devices \u00b7\n  All-time opens: M\").\n- **Performance** \u2014 Eco / Normal / Turbo, and Runner strictness.\n- **Trading** \u2014 your standard entry and the buy panel's four sizes.\n- **Security** \u2014 App Lock (PIN / fingerprint, stay-unlocked window). App only;\n  on the website this section explains it lives in the app.\n- **Bot log sharing** \u2014 the on/off switch for sharing bot logs during the beta.\n- **AI Beta** \u2014 shortcut into the AI Beta tab.\n- **Replay opening** \u2014 plays the app's opening animation again.\n\n### How-do-I entries (the things people actually look for)\n\n- **Create a bot:** AI Beta tab \u2192 \"Create your own AI bot\" \u2192 Simple (two\n  numbers) or Advanced \u2192 Save/Create. It appears in **Your bot catalog** below.\n- **Start or pause a bot:** on its catalog card, the start/pause (Beta test)\n  button. Built-in bots (Sleepy Autopilot, Risk Runner) have their own\n  Start buttons on their cards.\n- **Tune a bot:** catalog card \u2192 **Tune**. The form opens filled with its\n  current settings; add an **Update note** saying what changed and why, then\n  save \u2014 that saves a **new version**. The bot's log keeps going.\n- **Rename a bot:** tap the \u270f\ufe0f next to its name on its card, type, save.\n  Renaming never touches its log or record.\n- **See a bot's log:** on its card (built-in bots show their log under their\n  card; your bots' logs are on their cards and in the transcript panel).\n  **Copy log** buttons copy the whole log as text.\n- **Compare two versions of a bot:** catalog card \u2192 **Compare** \u2192 the\n  before-vs-after view under \"Update / tune.\"\n- **Make a smarter child bot:** AI Beta \u2192 transcript panel \u2192 pick the parent \u2192\n  **\ud83e\uddec Create NEW bot from this transcript**.\n- **Brain-swap a bot:** transcript panel \u2192 pick the bot \u2192 **\ud83e\udde0 Brain-swap the\n  SAME bot**. Same bot and log; books reset to its starting bank; career\n  points, tier and standing carry over.\n- **Export a brain:** catalog card \u2192 **\ud83e\uddec Export brain**, or Brain Sharing\n  panel \u2192 pick the bot \u2192 **\ud83e\udde0 Export brain \u2014 copy the code**. The code is two\n  lines starting `SLEEPY-BRAIN v1`. It contains ONLY the bot's name and\n  settings \u2014 no wallet, no keys, no balances, nothing personal.\n- **Import a brain:** Brain Sharing panel \u2192 paste the whole code \u2192 Sleepy\n  tells you whose brain it is first \u2192 pick the new bot's starting bank\n  ($10\u2013$1,000) \u2192 **Import brain \u2014 create the bot as-is**.\n- **Cross two brains (a mutation):** Brain Sharing panel \u2192 paste a brain code\n  (that's Parent A) \u2192 open the cross section \u2192 pick one of your bots as\n  Parent B \u2192 choose which parent each of the four parts comes from (the gate,\n  entry & sizing, exits & bank-half, risk limits & instructions; out of the\n  box they alternate A, B, A, B) \u2192 **\ud83e\uddec Cross them \u2014 create the mutant**.\n  The child is a brand-new bot with fresh books and a fresh career, and its\n  log names both parents and which parts came from which.\n- **Resurrect a busted bot:** AI Beta tab \u2192 bottom \u2192 **\u26b0\ufe0f The Resurrect Box** \u2192\n  pick the brain \u2192 **Resurrect** \u2192 choose its restricted allowance\n  ($10\u2013$1,000) \u2192 the brain comes back as a fresh bot; its career points, tier\n  and best earnings come back with it. **Discard** (two taps) deletes a brain forever.\n- **Connect a wallet:** Runners tab \u2192 wallet bar \u2192 **Connect wallet** (or\n  Settings \u2192 Money & wallet \u2192 Connect wallet). Pick Phantom, Solflare,\n  Backpack \u2014 or any Solana wallet \u2014 yourself; Sleepy never auto-picks.\n- **Disconnect a wallet / forget it:** Settings \u2192 Money & wallet \u2192\n  **Disconnect wallet**. Disconnect forgets the saved connection completely.\n  (Leaving the app or idling also locks the wallet session \u2014 see Secure Area.)\n- **Check for updates:** Settings \u2192 App update \u2192 **Check for updates**.\n  In the app, updates normally download in the background and install by\n  themselves the next time you leave the app.\n- **Fix a stale-looking app:** Settings \u2192 App update \u2192 **Clear cache**. It\n  reloads the app fresh from the server and never touches bots, logs, points\n  or settings \u2014 those live in separate storage this button never opens.\n- **Harvest all logs (owner only):** AI Beta \u2192 \"Coming soon \u2014 the actual AI\n  bot\" section. The button only exists in the owner's App-Lock session in the\n  Android app; it downloads one combined text file of every bot's log with a\n  ranking header. It never appears on the website or for anyone else.\n- **Turn bot log sharing off:** Settings \u2192 Bot log sharing \u2192 flip the switch\n  off. Off means no bot log leaves this device; logs still save locally.\n- **Set up App Lock:** Settings \u2192 Security \u2192 set a PIN (4\u20136 digits, twice) \u2192\n  flip **Lock the app** on \u2192 pick ONE unlock method (fingerprint/face OR PIN)\n  and a stay-unlocked window.\n- **Reset The Game:** Settings \u2192 Money & wallet \u2192 **Reset the game**. Wipes\n  positions, log and level back to a fresh $1,000 bankroll; filter rules stay;\n  your **career** reward points and tier carry over.\n- **Change your name:** Settings \u2192 Profile \u2192 Display name (24 characters max;\n  clear the box to go back to \"Sleepy Player\"). It's cosmetic and lives only\n  on this device.\n\n---\n\n## Part 2 \u2014 Settings dictionary\n\nEvery setting in the app. \"Start here\" is the beginner-friendly value \u2014 usually\nthe default the app ships with. Defaults below are read from the app's own code.\n\n### 2A \u2014 Your money in The Game (Settings \u2192 Money & wallet, and Settings \u2192 Trading)\n\n#### Press size (\"Your press\")\n- **What:** how much paper goes in every time you press Buy in The Game.\n  Quick chips: $0.25 / $0.50 / **$1.25** / $2.50 / $5, or an exact number under\n  \"Advanced \u2014 exact numbers\" \u2192 **Custom press** (minimum $0.25, steps of $0.25).\n- **Why:** one fixed size, every time, is position sizing in disguise \u2014 the\n  same slice of your bank on every coin, so no single coin can wreck you and a\n  hot streak can't talk you into going bigger.\n- **Low vs high:** small presses ($0.25\u2013$0.50) = slower lessons, longer life.\n  Big presses ($2.50\u2013$5) = faster swings both ways; on a $1,000 bank a $5 press\n  is still only half a percent \u2014 the danger is pressing often, not size alone.\n- **Start here:** $1.25 \u2014 it's the app's standard and Cory's own fixed entry.\n\n#### Paper bankroll (you, the player)\n- **What:** your Game money. Every player starts at a **fixed $1,000 paper**.\n  It is not a setting you can raise \u2014 everything past $1,000 is earned (trading,\n  ads, reward bonuses, donations poofed 100\u00d7).\n- **Why:** a fixed start keeps everyone's record comparable \u2014 the same reason\n  bots are capped (next section).\n\n#### Max open positions (player guardrail)\n- **What:** the most positions your Game book can hold at once, 1\u201310.\n  Found under Money & wallet \u2192 \"How your money gets spent\" \u2192 Advanced.\n- **Why:** caps how spread out you can get. When it's full, new buys wait\n  until something closes.\n- **Low vs high:** 1\u20133 = focused, each coin matters. 8\u201310 = spray \u2014 easy to\n  lose track of what's dumping.\n- **Start here:** 3.\n\n#### Bank half at % of entry (player guardrail)\n- **What:** when a position's profit reaches this percent of what you paid,\n  the app sells half and lets the rest ride. Default **50%** (minimum 5%).\n  Example: a $1.25 entry banks half when it's up $0.63.\n- **Why:** it locks in your entry money early \u2014 after bank-half, the rest of\n  the position is \"house money\" riding. It's the habit the reward points pay for.\n- **Low vs high:** low (like 20%) = banks early and often, smaller runners.\n  High (like 100%+) = lets things run longer before banking \u2014 more can be\n  given back before anything is locked in.\n- **Start here:** 50%.\n\n#### Priority + tip (SOL) (player guardrail)\n- **What:** a tiny SOL amount added to each trade's cost in the fill maths \u2014\n  on real Solana this pays for faster processing. Default **0.0012 SOL**.\n- **Why:** on pump.fun, trades that pay a little priority get filled first\n  when it's busy. The paper model charges it so paper results stay honest.\n- **Low vs high:** 0 = cheapest fills, but in the model you're last in line.\n  Higher = slightly more cost on every single trade \u2014 it adds up.\n- **Start here:** leave it at 0.0012 SOL.\n\n#### Slippage tolerance % (player guardrail)\n- **What:** how far the price is allowed to move against you during a fill\n  before the fill fails instead. 0\u201350%, default **5%**.\n- **Why:** pump.fun prices move while your trade is landing. Slippage\n  tolerance is your \"don't chase it past this point\" line \u2014 past it, the\n  trade refuses rather than buying a worse price than you agreed to.\n- **Low vs high:** low (1\u20132%) = many failed fills on fast coins, but you never\n  overpay. High (15%+) = fills almost always land \u2014 sometimes at a terrible price.\n- **Start here:** 5%.\n\n#### Standard entry (Settings \u2192 Trading)\n- **What:** YOUR default buy size. It comes pre-picked (highlighted) in the\n  paper buy panel \u2014 including when you tap Buy on a Best 3 card \u2014 and it's the\n  entry size **new** AI Beta bots start with. $0.25\u2013$500, default **$1.25**.\n- **Why:** set your number once, and the panel stops asking your excited\n  brain to choose a size mid-run.\n- **Important:** changing it never reaches back \u2014 bots you already made and\n  positions you already hold keep their sizes.\n- **Start here:** $1.25.\n\n#### Buy panel sizes 1\u20134 (Settings \u2192 Trading)\n- **What:** the four quick-size buttons inside the paper buy panel.\n  Defaults: **$0.50 / $1.25 / $2.50 / $5**. Each can be $0.25\u2013$500.\n  (The buy panel also has a custom amount box for a one-off size.)\n- **Why:** your sizes, one tap away, instead of the app's guesses.\n- **Start here:** leave the defaults until you've played a while.\n\n#### Sell % control (50% / 75% / 100% + slider)\n- **What:** on the Runners chart and in The Game \u2014 how much of a position a\n  Sell press sells. The slider goes 50\u2013100% in 5% steps.\n- **Why:** selling part is how you bank profit while keeping a runner;\n  100% closes the position completely.\n- **Start here:** 100% while learning \u2014 clean in, clean out, easy lessons.\n\n#### Watch ad \u00b7 +$10 paper / Donate \u00b7 100\u00d7 paper\n- **What:** two refill buttons (in The Game and in Money & wallet).\n  **Watch ad** plays a short house ad (Cory's own shop promos for now) and\n  pays **+$10 paper**; there's a short cooldown (20 seconds) between ads.\n  **Donate** is support: pick $1 / $5 / $10 and it poofs into **100\u00d7 paper**\n  ($1 \u2192 $100, $5 \u2192 $500, $10 \u2192 $1,000) in your Game book.\n- **Honest note:** in this build the PayPal donation link is a **placeholder**\n  and the paper claim is honor-system \u2014 no real payment is processed in the\n  app right now, and no real money is needed to play. Donating is never required.\n\n#### Reset the game\n- **What:** Money & wallet \u2192 **Reset the game**. Wipes positions, the log and\n  your level back to a fresh $1,000 bankroll. Filter rules stay. Your\n  **career** reward points, tier, bonuses and best earnings carry over \u2014\n  only the run books start fresh.\n\n### 2B \u2014 The board's gate (Runners tab + Settings \u2192 Performance)\n\n#### Runner strictness \u2014 Strict / Normal / Loose\n- **What:** how picky the Runners board filters are. It changes which coins\n  are allowed onto the leaderboard and the big chart. It does NOT change your\n  bots \u2014 each bot runs its own rules (the built-in Autopilot uses the Strict\n  numbers below; your custom bots use their own settings).\n- **Why:** the gate's job is only to cut the near-certain losers \u2014 instant\n  rugs, dev dumps, no liquidity, dead coins. It was never meant to find a\n  perfect coin, because that coin basically never shows up.\n- **The three levels (exact numbers from the app):**\n  - **Strict** \u2014 30 seconds to 5 minutes old \u00b7 market cap $4K\u2013$30K \u00b7 5-minute\n    move +20% to +150% \u00b7 liquidity $1,800+ \u00b7 5m volume $1,000+ \u00b7 dev buy up to\n    2 SOL \u00b7 at least 12 buys in 5m, buys clearly beating sells. The\n    perfect-coin hunt \u2014 the board is often empty. This is normal.\n  - **Normal (default)** \u2014 30 seconds to 7 minutes old \u00b7 market cap $5K\u2013$35K \u00b7\n    5m move +10% to +300% \u00b7 liquidity $800+ \u00b7 5m volume $300+ \u00b7 dev buy up to\n    3 SOL \u00b7 at least 5 buys in 5m. The run zone \u2014 where coins launch, run,\n    then hold, break down, or skyrocket.\n  - **Loose** \u2014 30 seconds to 20 minutes old \u00b7 market cap $3K\u2013$150K \u00b7 5m move\n    +5% to +500% \u00b7 liquidity $500+ \u00b7 5m volume $150+ \u00b7 dev buy up to 5 SOL \u00b7\n    at least 3 buys in 5m. Wide enough to catch the 15\u201320 minute moment where\n    a coin either breaks down or skyrockets \u2014 and wide enough to let in much\n    worse coins.\n- **At every level:** passing still is not safe. Looser = more coins shown\n  AND more junk among them. If the board is empty on Normal, that's the\n  filters doing their job, not a bug.\n- **Start here:** Normal. Touch Strict to see how rarely \"perfect\" shows up;\n  touch Loose only on paper curiosity.\n\n### 2C \u2014 Performance (Settings \u2192 Performance)\n\n#### Performance mode \u2014 Eco / Normal / Turbo\n- **What:** how fast the app refreshes its data.\n  - **Eco** \u2014 45-second refresh, chart ticks every 5s, live tape off.\n  - **Normal** \u2014 20-second refresh, 2s chart ticks, tape on.\n  - **Turbo (default)** \u2014 10-second refresh, 1s chart ticks, tape on.\n- **Why:** runners live and die in seconds; Turbo fits the 30-second-to-7-minute\n  window and the seconds chart. Eco exists so the app can idle politely while\n  you game or save battery/data.\n- **Low vs high:** Eco = calmer, cheaper, staler numbers. Turbo = freshest\n  numbers, most battery and data.\n- **Start here:** Turbo while you're actively watching; Eco when the app is\n  just sitting open.\n\n### 2D \u2014 Custom AI bots (AI Beta \u2192 Create your own AI bot)\n\n#### Simple mode \u2014 the two numbers\n- **Starting paper bank ($10\u2013$1,000):** the bot's starting paper money. Quick\n  chips: $10 / $100 / $250 / $1,000. **$1,000 is a hard cap on the start** \u2014\n  it exists so a test bot mirrors what a real person can actually fund\n  (paper $1,000 \u2248 $10 real). Winnings can grow the bank past $1,000 without\n  limit; only the start is capped. A bot's resets and brain swaps return it\n  to **its own** chosen start.\n- **How much it can put in on each position:** the bot's entry size per buy\n  (minimum $0.25). Quick chips set it as a share of the bank: Standard $1.25,\n  \u215b, \u00bc, \u00bd, or the whole bank. If the entry is bigger than the bank, it's\n  capped at the bank and the bot's log says so.\n- Simple mode runs Sleepy's proven rules for everything else. There is no way\n  to build a broken bot in Simple. **Start here:** bank $1,000, entry $1.25 \u2014\n  or bank $10 with a small entry if you want to feel how fast a tiny bank dies.\n\n#### Advanced mode \u2014 the full form\nOpening **Advanced \u2014 all the settings** shows every field below. After you\nfill it in, the **\"What your bot understands\"** box translates your form into\nplain sentences BEFORE anything saves \u2014 read it; if it doesn't say what you\nmeant, fix the form, not the bot later.\n\n- **Bot name** \u2014 up to 40 characters. Purely a label; rename any time from\n  the card. Auto-names are \"Sleepy Bot 1, 2, \u2026\".\n- **Risk style** \u2014 the bot's basic posture:\n  - **Cleanest filters only (still not safe)** (`safe`) \u2014 the bot must pass\n    the full cleanest gate (the Strict numbers in 2B, with its own max age).\n    Fewest trades, pickiest entries.\n  - **Balanced** (`balanced`) \u2014 the bot's own numbers below are the gate\n    (liquidity, volume, momentum window, dev-buy cap all apply).\n  - **Full-send risk** (`risk`) \u2014 loosest: the dev-buy cap and the momentum\n    ceiling stop applying; it chases heat. Expect it to die more \u2014 that's\n    data too, on paper.\n  - **Start here:** Cleanest filters only while you learn what the numbers do.\n- **Entry size $** \u2014 per-buy paper amount, minimum $0.25, default **$1.25**.\n  Bigger entries = bigger wins and faster busts; on a small bank, one entry\n  can be the whole story.\n- **Starting paper bank $** \u2014 same $10\u2013$1,000 rule as Simple.\n- **Max open positions** \u2014 1\u201310, default **3**. How many coins the bot can\n  hold at once. Note: a position that has already **banked half** doesn't\n  count against this \u2014 banked runners are house money riding, not a slot used.\n- **Min liquidity $** \u2014 default **$1,800**. The bot skips coins with less\n  money in the pool than this. Low liquidity = prices that crater when anyone\n  sells. Lower it and the bot enters thinner, scarier coins; raise it and it\n  waits for sturdier pools (and finds fewer coins).\n- **Min 5m volume $** \u2014 default **$1,000**. The bot skips coins traded less\n  than this in the last 5 minutes. Low volume = nobody's actually running it.\n  (Applies to Balanced style and to the Cleanest gate; Full-send ignores it.)\n- **Momentum 5m min %** \u2014 default **+20%**. The coin must be up at least this\n  much in 5 minutes to count as \"running up.\" Lower = earlier, riskier\n  entries; higher = you only buy coins already moving \u2014 sometimes after the\n  best part.\n- **Momentum 5m max %** \u2014 default **+150%**. The ceiling: above this, the coin\n  already went vertical and you're the exit liquidity. (Full-send style\n  ignores this ceiling.) Raising it means buying later, hotter tops.\n- **Max coin age (minutes)** \u2014 default **5** (form allows 1\u201360). The bot only\n  buys coins younger than this. Runners are a seconds-to-minutes game;\n  older coins have usually already had their moment.\n- **Max dev buy (SOL)** \u2014 default **2 SOL**. If the coin's creator bought\n  more than this of their own coin at launch, the bot skips it \u2014 a heavy dev\n  buy is the classic setup for the dev dumping on everyone. (Full-send style\n  ignores this cap.) Lower = stricter about dev games; higher = more exposure.\n- **Bank half at % of entry** \u2014 default **50%** (minimum 5%). Same rule as\n  2A: at this much profit (as a % of the entry cost), sell half, let the\n  rest ride.\n- **Hard stop \u2212%** \u2014 default **\u221235%** (form range 5\u201395%). If an unbanked\n  position falls this far from its entry value, the bot sells it all. This is\n  the \"cut losers\" line. Tighter (like \u221220%) = exits fast, sometimes right\n  before a bounce; wider (like \u221250%) = fewer false exits, deeper real losses.\n- **Trailing stop \u2212%** \u2014 default **\u221235%** (form range 5\u201390%). Applies AFTER\n  bank-half: if the riding half falls this far from its highest value, the\n  bot sells the rest. It's how a runner keeps most of a big run instead of\n  riding it back to zero.\n- **Max hold (minutes)** \u2014 default **20** (form range 1\u2013240). The time exit:\n  no matter what, the bot closes the position after this long. Runners that\n  haven't run by then usually aren't going to.\n- **Filters \u2014 plain English** (text box) \u2014 your words for what the bot may\n  buy, e.g. \"Only cleanest runners running up cleanly \u2014 still not safe. No\n  dev-loaded skyrockets, no dead coins. Liquidity over $2,000.\" Sleepy reads\n  your words, and the \"What your bot understands\" box shows the translation.\n  Words tune the bot around the numbers; they don't replace the hard numbers.\n- **Exit rules \u2014 plain English** (text box) \u2014 your words for how it sells,\n  e.g. \"Bank half early when we're up, tight stop if it dumps, let the rest\n  ride but trail it. Out in 15 minutes max.\" Same deal: read the translation\n  box before saving.\n- **What this bot should understand / do** (instructions text box) \u2014 the\n  bot's marching orders, e.g. \"Be patient, one good runner at a time. Small\n  entries, protect the bankroll, never chase a coin that already went\n  vertical.\" This is also where a child bot's inherited lessons get written.\n- **Update note** (only while tuning) \u2014 up to 140 characters: what changed\n  and why, e.g. \"Stop was too wide, tightened it after v1 kept bleeding.\"\n  It becomes part of the new version's record, so future-you can read why.\n\n#### Bot settings with no box in the Advanced form\nThese are real settings every custom bot carries (they're in its brain, and\nthey travel in brain codes and crosses), but the Advanced form has no field\nfor them \u2014 they come from the defaults, the presets, and your plain-English\nwords:\n\n- **Rug exit: liquidity drop \u2212%** \u2014 default **30%**. If a position's pool\n  liquidity falls this far from where it was at entry, the bot bails\n  immediately, no questions \u2014 that's the signature of a rug being pulled.\n- **Slippage tolerance %** \u2014 default **5%**. Same meaning as 2A, per-bot.\n- **Priority + tip (SOL)** \u2014 default **0.0012 SOL**. Same meaning as 2A, per-bot.\n- **Sell tax %** \u2014 default **0%**. Some coins charge a tax on sells; this\n  tells the bot's maths to expect it, so its paper results stay honest.\n\n### 2E \u2014 Sleepy Autopilot (built-in bot) Advanced rules\n\nSleepy Autopilot is the built-in cleanest-filters bot: $1,000 paper start,\n$1.25 entries, and the Strict gate numbers. Its **Advanced \u2014 filter rules**\npanel (under its card) exposes the full gate. Fields it shares with 2D\n(min liquidity, min volume, bank half, stops, trail, max hold, slippage,\npriority) mean the same thing. Its extra fields:\n\n- **Min age (seconds)** \u2014 default **30s**: younger than this, a coin is still\n  \"checking,\" not running.\n- **Max age (minutes)** \u2014 default **5**.\n- **Min / Max market cap $** \u2014 defaults **$4,000 / $30,000**: the run-zone\n  size window. Too small = not running yet; too big for its age = it already ran.\n- **Confirm scans before buy** \u2014 default **2** (range 1\u20135): the coin must pass\n  the filters on this many straight scans before the bot buys. More scans =\n  fewer, surer entries \u2014 and more missed rockets. 1 = buy on first pass.\n- **Rug exit: liquidity drop \u2212%** \u2014 default **30%**, bails instantly.\n- Its hard stop has one mercy the custom bots don't: at \u221235% it needs a\n  **second, harder dip** to confirm before selling \u2014 one wick down doesn't\n  shake it out.\n- **Judge it after 20+ closed trades** in its log. Fewer than that is noise.\n\n### 2F \u2014 Risk Runner (built-in bot) Advanced tuning\n\nRisk Runner is the learning lab: it chases what the filters reject, on its\nown $1,000 paper book, and logs every measurement so tuning lessons come\nfrom numbers. Its fields match 2D/2E meanings. Its **full-send defaults**\n(the **Full-send rules** preset): entry **$2.50**, max open 3, min 5m\nmomentum **+50%** (it has a momentum MINIMUM only \u2014 no ceiling), max age\n**10 min**, min liquidity **$0** (no floor), max dev buy **99 SOL** (no cap),\nbank half at **+50%** of entry, hard stop **\u221250%** with no second-dip mercy,\ntrailing stop **\u221240%**, rug exit at **\u221240%** liquidity drop, max hold\n**10 min**, slippage **8%**, priority **0.0012 SOL**.\n**How to tune it:** one knob at a time, then judge by the stats \u2014 that's the\nlesson the bot exists to teach. Sane-price caps still apply to it: a glitched\nquote never counts as a win.\n\n### 2G \u2014 Secure Area (Settings \u2192 Money & wallet)\n\nThe Secure Area guards a connected wallet for the session. Its rules are\nalways on: leave the app = wallet disconnects; idle too long = disconnects;\nsession timer ends = disconnects; every real-money move needs your own tap\non a plain \"this is real money\" confirm, one coin, one time, never\nremembered. No keys are ever stored \u2014 only the wallet's name and **public**\naddress are saved on the device, which is how a wallet you connected once\ncan reconnect silently next time. **Disconnect** forgets that completely.\n\n- **Auto-lock when idle for** \u2014 **2 / 5 / 10 minutes** (default 5). No taps\n  for this long and the wallet disconnects itself.\n- **Session ends after** \u2014 **15 / 30 / 60 minutes** (default 15). Even if you\n  stay active, the wallet drops when this runs out; reconnect fresh to continue.\n- **Lock wallet now** button \u2014 disconnects immediately.\n- These two picks are for this open only \u2014 a fresh open starts locked and safe.\n\n### 2H \u2014 App Lock (Settings \u2192 Security) \u2014 Android app only\n\n- **What:** an optional lock for the whole app and the Secure Area, enforced\n  by Android itself (reloading the page can't slip past it). **Off by\n  default**; it stays off until you set a PIN and flip it on yourself.\n  On the website this section just explains App Lock lives in the app.\n- **PIN** \u2014 4\u20136 digits, entered twice to set. The PIN itself is never stored;\n  Android keeps only a salted scramble of it. **If you forget the PIN, the\n  only way back in is reinstalling the app** \u2014 pick one you'll remember.\n  The PIN matters even if you unlock day-to-day with your fingerprint: it's\n  the account key.\n- **Lock the app** (on/off) \u2014 when on, the app asks for your unlock when it\n  opens, after it has sat in the background past the stay-unlocked window,\n  and before the wallet opens. Needs a PIN first.\n- **Unlock with \u2014 pick one** \u2014 **Fingerprint / face** OR **PIN**, never both\n  stacked. Pick PIN and the fingerprint prompt never appears; pick\n  fingerprint and the PIN pad never appears. If biometrics are unavailable\n  on the phone, the PIN pad shows.\n- **Stay unlocked after leaving for** \u2014 **30 sec / 1 min / 5 min / 30 min**\n  (default 1 min). Unlock once, then come and go inside this window without\n  being asked again. The timer starts when the app leaves the screen.\n- **Boot order note:** on a locked install the opening animation plays first,\n  then any update flow, and the fingerprint/PIN gate comes last, right\n  before the app itself.\n\n### 2I \u2014 Profile and Bot log sharing\n\n- **Display name** (Settings \u2192 Profile) \u2014 up to 24 characters, shown on your\n  profile chip and panel next to your level. Cosmetic only: no account,\n  nothing uploaded, lives only on this device. Clear the box to return to\n  \"Sleepy Player.\"\n- **Share bot logs** (Settings \u2192 Bot log sharing) \u2014 **on by default during\n  this short beta** (a few days to about a week, small group). What's shared\n  is only about the bots: their paper trades and the rules they ran under.\n  Nothing personal, no wallet information, no real-money information.\n  Turn it off and no bot log leaves this device; logs still save locally.\n  In this build there is no upload endpoint \u2014 logs live on the device and\n  transcripts are grabbed by hand; the toggle is the gate any future send\n  path must check.\n- **Anonymous open counter** \u2014 the app sends one anonymous counting ping a\n  day to a public counter service to tally active beta devices. The random\n  install ID stays on the device; the ping carries no wallet, no name, and\n  no bot data. Settings \u2192 App update shows the tally.\n\n---\n\n## Part 3 \u2014 Failure guide: symptom \u2192 cause \u2192 fix\n\nUse the app's real button and section names. Work the steps in order.\n\n### \"App not installed\" / the update won't install\n- **What's happening:** the file your phone tried to install wasn't a real,\n  complete copy of the app. The usual cause: the update download came through\n  Google Drive, and Drive first shows a small \"virus scan warning\" web page \u2014\n  on a bad network moment the app can end up holding that little web page\n  instead of the real app file, and Android refuses it with \"App not installed.\"\n  Nothing is wrong with your phone, and nothing about your bots caused it.\n- **Fix:** install it by hand once \u2014 open the Sleepy-Runners app link in your\n  phone's **browser** and install the file it downloads. The file itself is\n  verified good; the browser path skips the flaky step.\n- **Do NOT** clear the app's **storage/data** trying to fix this. Clearing\n  *cache* is safe (see below); clearing *storage* would take your bots,\n  logs and settings with it.\n- Once you're on the fixed version, in-app updates use the repaired pipe:\n  a download that isn't a real, newer copy of the app is refused by the app\n  itself, with a plain message saying what happened.\n\n### I updated but nothing changed / the new version isn't showing\n- **What's happening:** there are two layers. Big updates are the app itself\n  (they install when you leave the app). Small fixes are a **page update** \u2014\n  the app downloads the newest page in the background and swaps it in without\n  any install. Sometimes the swap just hasn't happened yet, or the phone is\n  showing a cached copy.\n- **Fix:** Settings \u2192 App update \u2192 **Check for updates**. Still stale?\n  Settings \u2192 App update \u2192 **Clear cache** \u2014 it reloads the app fresh from\n  the server. It does NOT touch your bots, logs, points or settings.\n- On the **website**, there is nothing to update \u2014 it always shows the newest\n  version by itself. If it looks stale, reload the page.\n\n### My bots are gone / the AI Beta list is empty\n- **What's happening:** almost always, the bots are still on the phone \u2014 the\n  list failed to draw them, or the catalog had to be repaired at load. The app\n  now guards this: it keeps a rolling backup of the catalog, repairs damaged\n  records instead of dropping them, and shows a **\"\u26a0\ufe0f Catalog note\"** in the\n  catalog saying exactly what happened and how many bots were read.\n- **Fix:** 1) Read the catalog note if there is one \u2014 it tells you what was\n  recovered. 2) Settings \u2192 App update \u2192 **Clear cache** and reopen.\n  3) If the list says \"No custom bots yet\" with **no** catalog note, the\n  on-device catalog itself is empty \u2014 that happens if the app's **storage**\n  was cleared (Android Settings \u2192 Apps \u2192 Sleepy Runners \u2192 Storage \u2192 Clear\n  storage), which is different from clearing cache and does erase bots.\n  Cache = safe, always. Storage = everything goes.\n- **Better habit:** before big experiments, grab a bot's transcript or brain\n  code (AI Beta) and keep it in a chat \u2014 that's a backup you can rebuild from.\n\n### My bot isn't buying anything\nWork through the bot's own log first \u2014 it writes down why it skips things.\nThe usual causes, in order:\n- **It's paused.** Start it from its card (Beta test / Start button).\n- **The gate is doing its job.** On Cleanest style, most coins fail: too\n  young or too old, market cap outside the window, momentum under the min or\n  over the max (already vertical), liquidity under the floor, volume too low,\n  too few buys, sells too close to buys, dev buy over the cap, already\n  dumping off its peak. An empty hour is normal \u2014 the perfect coin basically\n  never shows up. Judge the bot over days, not minutes.\n- **Its slots are full.** Max open positions reached \u2014 and remember, a\n  position that already banked half doesn't count, so check what's actually open.\n- **It's in cooldown.** After trading a coin, a bot won't re-buy that same\n  coin for 10 minutes.\n- **It already holds that coin.** A bot never doubles into a coin it holds.\n- **The feed is stale.** Bots refuse to trade on old prices \u2014 if the app is\n  showing snapshot/stale data, the bot waits for live data on purpose.\n- **Its cash is under the entry.** If the bank can't fund the entry size,\n  there's nothing to buy with \u2014 see the Resurrect Box entry below if it hit zero.\n\n### My bot disappeared from the catalog\n- **What's happening:** it probably **busted**. A bot whose cash falls under\n  **$0.25** (the smallest entry the app allows) with **nothing left open**\n  deletes itself from the catalog \u2014 on purpose. A bot still holding positions\n  can never bust; their value isn't cash yet.\n- **Fix:** AI Beta \u2192 bottom \u2192 **\u26b0\ufe0f The Resurrect Box**. Its brain \u2014 the exact\n  settings it ran \u2014 is waiting there with its lifetime record. Resurrect it\n  on a restricted allowance you choose ($10\u2013$1,000). Its career points, tier\n  and best earnings come back with it; its run books start clean.\n\n### My wallet won't connect / the Runners Buy buttons won't do anything\n- **What's happening:** the Runners tab is the real-wallet side. With no\n  wallet connected, Buy/Sell there can't touch anything \u2014 that's by design,\n  not a bug. The wallet bar at the top of the Runners tab will say\n  \"NO WALLET CONNECTED.\"\n- **Fix:** Runners tab \u2192 **Connect wallet** \u2192 pick your wallet (Phantom,\n  Solflare, Backpack, or any Solana wallet) yourself. If it connected and\n  then dropped: the Secure Area disconnects the wallet when you leave the\n  app, idle past your idle time (default 5 min), or when the session timer\n  ends (default 15 min) \u2014 just reconnect.\n- **Red flag:** Sleepy Runners **never** asks for a seed phrase or private\n  key. Any screen that does is not this app \u2014 close it.\n\n### The page looks frozen / numbers aren't moving\n- **What's happening:** the live feed hiccuped and the app fell back to its\n  last snapshot, or a section is showing old data. The app says so honestly \u2014\n  look for the stale/snapshot banner.\n- **Fix:** tap **Retry live** on the banner, or **Refresh** on the Runners\n  board. Check your connection. Note: bots will not trade on snapshot data \u2014\n  that's deliberate, so a frozen feed can't make a bot buy a ghost price.\n- Coming back to the app always forces a fresh check, including picking up\n  any page update published while you were away.\n\n### My bots stopped working when I left the app\n- **What's happening:** in the app, a small background service keeps working\n  after you leave: about once a minute it refreshes the feed and runs one\n  full bot cycle, so positions keep being tended. Android requires a\n  notification while it runs \u2014 it says exactly what it's doing (\"Bots\n  working in the background\"). Two honest limits: Android itself can stop\n  background work after many hours, and some phone makers' battery savers\n  kill background apps aggressively.\n- **Fix:** if bots seem to have stalled, just reopen the app \u2014 everything\n  refreshes immediately. If it keeps happening, exempt Sleepy Runners from\n  battery optimization in your phone's Settings \u2192 Apps \u2192 Sleepy Runners \u2192\n  Battery \u2192 Unrestricted.\n- If App Lock is on and the app is locked, background ticks land on a locked\n  page and do nothing \u2014 unlock to resume.\n\n### The fingerprint prompt won't appear / I'm locked out\n- **What's happening:** App Lock uses ONE method \u2014 fingerprint/face OR PIN,\n  never both. If you picked PIN, the fingerprint prompt never appears on\n  purpose. If biometrics are unavailable on the phone, the PIN pad shows.\n- **Fix:** use the method you picked in Settings \u2192 Security. **If the PIN is\n  forgotten, there is no recovery \u2014 the only way back in is reinstalling the\n  app.** That's why the app tells you to pick a PIN you'll remember.\n\n### A brain code won't import\n- **What's happening:** the import checks the code hard before creating\n  anything: it must start with the `SLEEPY-BRAIN v1` marker, decode properly,\n  and carry a valid brain. A bad paste creates nothing and changes nothing \u2014\n  every stored byte stays identical.\n- **Fix:** copy the WHOLE code, both lines, exactly as exported \u2014 no trimming,\n  no extra words before or after. If you pasted a bot **transcript** instead,\n  that's a different tool: use the transcript panel's \"paste a transcript\"\n  box, not the brain import.\n\n### The board is empty\n- **What's happening:** the filters are doing their job. On Normal, a coin\n  must be 30 seconds\u20137 minutes old, in the market-cap window, running up\n  (not vertical, not dead), with real liquidity and real buyers. Most\n  minutes, nothing qualifies.\n- **What to do:** look at the **near-misses** \u2014 they show the closest coins\n  and the exact reason each failed. If you want to see more, switch\n  strictness to **Loose** \u2014 knowing Loose also lets in much worse coins.\n  Empty is information, not an error.\n\n### A real-mode buy sent me to Pump.fun\n- **What's happening:** that's the design in this build. Real-money signing\n  inside the app is **locked**; a real buy shows you the plain \"this is real\n  money\" confirm (one coin, one time, never remembered) and then finishes on\n  Pump.fun in your wallet. Your real positions live in your wallet on\n  Pump.fun \u2014 sell them there. Paper positions are never touched by Real mode.\n\n---\n\n## Part 4 \u2014 Trading dictionary (pump.fun, as this app uses the words)\n\nShort, honest definitions. Where a word sounds safer than it is, the truth is\nin the definition.\n\n- **Pump.fun** \u2014 a website where anyone can launch a brand-new coin in\n  seconds, for almost no cost. Thousands launch daily. **Most go to zero.**\n  This app watches those launches so you can learn the game on paper first.\n- **Coin / token** \u2014 the thing being traded. A new pump.fun coin has no\n  company, no product, and usually no plan behind it \u2014 just a name, a picture,\n  and whoever is buying in that minute.\n- **Runner** \u2014 a coin that is running up *right now*: young (seconds to a few\n  minutes old), price climbing, real buyers arriving. Runners are this app's\n  whole game \u2014 get in early, get out before it stops running. Most \"runs\"\n  last minutes.\n- **Gate / filters** \u2014 the checklist a coin must pass before the board or a\n  bot will touch it: age window, market-cap window, momentum window,\n  liquidity floor, volume floor, enough real buys, dev-buy cap, not already\n  dumping. The gate's only job is cutting near-certain losers. **Passing the\n  gate means less-bad right now \u2014 never safe.**\n- **Cleanest** \u2014 the app's word for coins that pass the gate. \"Cleanest only\n  \u2014 still not safe\" is literal: cleanest is a ranking among risky coins, not\n  a safety grade.\n- **Market cap (mcap)** \u2014 price \u00d7 total supply: the coin's headline \"size.\"\n  A coin at $10K mcap needs only a little real money to move violently; a\n  coin at $130K has already had a serious run. This app hunts roughly the\n  $5K\u2013$35K zone on Normal.\n- **Liquidity** \u2014 the money sitting in the coin's trading pool that you\n  actually buy from and sell into. Thin liquidity = your sell (or anyone's)\n  crashes the price. When liquidity gets pulled, that's a rug (below).\n- **Volume (5m)** \u2014 how many dollars of the coin changed hands in the last\n  5 minutes. Real volume means a real crowd; near-zero volume means you're\n  alone in a room with the dev.\n- **Buys / sells (5m)** \u2014 how many buy trades vs sell trades in 5 minutes.\n  Buys clearly beating sells = people are still arriving. Sells catching up\n  = the exit has started.\n- **Momentum (5m %)** \u2014 how much the price moved in 5 minutes. +20% is\n  \"running up.\" +300% is \"already went vertical\" \u2014 exciting and usually the\n  top, not the entry.\n- **Dev** \u2014 the coin's creator (\"developer\"). The dev launches the coin and\n  can buy a chunk of it at the very first second.\n- **Dev buy** \u2014 how much of their own coin the dev bought at launch, in SOL.\n  A small dev buy is normal. A huge one (this app's caps are 2\u20135 SOL\n  depending on strictness) means the dev holds a weapon: they can dump it\n  all on later buyers at once.\n- **Dev-loaded / skyrocket** \u2014 the app's flag for a coin the dev (or one\n  whale) pumped stupidly high before you ever had a chance: huge dev buy,\n  market cap already enormous for its age, or one giant average trade.\n  The board filters these out; The Game's full-risk board shows them flagged.\n- **Dead status** \u2014 the app's flag for a coin that isn't really alive:\n  liquidity too thin, volume near zero, too few buys, sells matching buys,\n  missing data, or already dumping hard off its peak. Filtered out of the\n  clean list; pressable on paper in The Game if you want the lesson.\n- **Rug (rug pull)** \u2014 the coin's liquidity gets pulled (or the dev dumps\n  everything) and the price falls to ~zero in seconds, with nothing left to\n  sell into. It is the normal ending for most pump.fun coins. **No filter\n  can promise a coin won't rug** \u2014 the filters only avoid the ones already\n  showing the setup.\n- **Graduation** \u2014 when a pump.fun coin grows big enough, it leaves the\n  launch pool and moves to a real exchange pool (shown as \"pumpswap\" in the\n  data). The gate treats an already-graduated coin as \"it already ran.\"\n- **Room to run** \u2014 the app's pattern math on each coin: the multiple from\n  its current market cap to the usual ~$130K zone these runners reach *when\n  the pattern plays out* (e.g. a $13K coin shows \"~10x of room\"). It is\n  pattern math, **never a prediction or a promise** \u2014 most coins never get there.\n- **Press** \u2014 your buy. \"Your press\" is the fixed amount you put in each\n  time you press Buy ($1.25 by default). One fixed press, every time, is\n  the discipline this app teaches.\n- **Position** \u2014 a coin you're currently holding, from the moment you buy\n  until it's fully sold. \"Open positions\" are the ones still riding.\n- **Entry** \u2014 the price/size at which you got in. A bot's \"entry size\" is\n  how much it puts in per buy.\n- **Multiple (2\u00d7, 5\u00d7, 10\u00d7)** \u2014 how many times your money a position reached.\n  2\u00d7 = it doubled. Peak multiple = the highest it touched while you held it \u2014\n  not what you necessarily kept.\n- **Bank half** \u2014 the app's core habit: when a position's profit reaches a\n  set % of its entry cost (default 50%), sell half. Your original money is\n  out; the rest rides as house money. Banked positions stop counting against\n  max open positions.\n- **Hard stop** \u2014 a pre-set loss line (e.g. \u221235%): fall that far and the\n  position sells automatically. It's the \"cut losers fast\" rule, decided\n  while you're calm so you don't negotiate mid-dump.\n- **Trailing stop** \u2014 after bank-half, a stop that follows the price *up*:\n  if the riding half falls a set % from its **highest** value, it sells.\n  It locks in most of a big run instead of riding it back down.\n- **Rug exit** \u2014 an emergency exit bots use: if a position's pool liquidity\n  suddenly drops by the set % (default 30%), sell immediately \u2014 that's the\n  rug being pulled, and seconds matter.\n- **Max hold** \u2014 a time exit: sell after this many minutes no matter what.\n  Runners that haven't run by then usually aren't going to.\n- **Slippage** \u2014 the gap between the price you saw and the price your trade\n  actually filled at, because the price moved during the fill. Your\n  slippage tolerance is the most gap you'll accept before the trade refuses.\n- **Priority fee + tip** \u2014 a small extra SOL payment that gets a Solana\n  trade processed faster when the network is busy. Paper maths charges it\n  (default 0.0012 SOL) so paper results stay honest.\n- **Sell tax** \u2014 a fee some coins take out of every sell. If a coin has one,\n  you get less back than the chart suggests; bots can be told to expect it.\n- **Paper money** \u2014 fake money with real maths: the same coins, fees,\n  slippage and rugs as real pump.fun, but losses cost nothing. The Game and\n  AI Beta are 100% paper. Paper P&L is a report card, not income.\n- **Real side / real mode** \u2014 the Runners tab with your wallet connected\n  (and The Game's Real switch). Real money, real loss possible. In this\n  build, real buys confirm with you first and finish on Pump.fun in your wallet.\n- **SOL** \u2014 Solana's coin \u2014 the money pump.fun runs on. Prices and dev buys\n  are often quoted in SOL (2 SOL \u2248 a few hundred dollars, varying with SOL's price).\n- **Mint address** \u2014 a coin's unique ID string. Names and tickers can be\n  copied by scammers; the mint address is the real identity. The search box\n  accepts a pasted mint.\n- **Career points** \u2014 a bot's (and your Game book's) LIFETIME score. Points\n  are earned only on closed outcomes: **+1** for a bank-half that locked\n  profit in; a winning close pays **8 base points + 8 per full 1\u00d7 of profit\n  (capped at +32) + peak milestones** (peak 2\u00d7: +6 \u00b7 5\u00d7: +20 \u00b7 10\u00d7: +50),\n  all multiplied by a **win-streak bonus** (3 wins running: \u00d71.5 \u00b7 5+: \u00d72);\n  a losing close is **\u22124** (points never go below 0). Points are never reset\n  by brain swaps, tunes or resurrection \u2014 they're the bot's career.\n- **Tier** \u2014 the reward ladder career points climb: **Earner** at 150 pts\n  (+$15 paper bonus), **Hot Hand** at 450 (+$30), **Star Runner** at 1,000\n  (+$75), **Legend** at 2,000 (+$150). Bonuses are paper, paid into the bot's\n  own cash, once per tier, ever. Legend is flagged \"graduated the test run\" \u2014\n  the paper record earned a real-money *conversation*; the bot still never\n  signs anything itself.\n- **Best earnings** \u2014 the highest net profit a book has ever reached above\n  its starting bank, measured after a trade closes. It only ever goes up \u2014\n  losing runs, resets and brain swaps can't lower it.\n- **Standing** \u2014 the leaderboard number: **career points + 1 point per $10\n  of best earnings**. Points are the main road; a big earnings peak is the\n  tiebreaker, so a bot can't farm tiny safe wins all the way to #1.\n- **Chase mode** \u2014 when a bot falls more than **25 standing** behind the #1\n  bot, it starts chasing: its gate steps ONE notch looser (Strict\u2192Normal,\n  Normal\u2192Loose, Loose stays Loose) and it picks coins by upside (momentum \u00d7\n  room to run) instead of raw momentum. Guardrails: a chasing bot must still\n  pass the full Loose gate \u2014 nothing Loose rejects gets in \u2014 and its stops,\n  rug exit and bank rules don't change. Every chase on/off is written in its\n  log. The #1 bot plays its own settings straight.\n- **Brain** \u2014 everything that makes a bot *that* bot: its style, numbers and\n  plain-English words. Brains can be exported as a code, imported, swapped,\n  crossed, and resurrected. The bot is the body; the brain is the recipe.\n- **Brain code** \u2014 a two-line text code (`SLEEPY-BRAIN v1` + a scrambled\n  line) holding only a bot's name and settings. Safe to paste in any chat:\n  no wallet, keys, balances or personal data are in it.\n- **Brain-swap** \u2014 replacing a bot's brain in place: same bot, same name,\n  same log (with a \ud83e\udde0 BRAIN SWAP entry marking the moment), books reset to\n  its starting bank, career untouched. How a bot improves without dying.\n- **Transcript / data-log** \u2014 a bot's whole memory as one copyable text\n  block: the settings it ran, every trade, and a flaw breakdown counted from\n  its own exits. Feed it to a new bot and the child starts patched against\n  the parent's flaws.\n- **Child / inherit** \u2014 a NEW bot born from a parent's transcript: fresh\n  books and fresh career, but it starts out knowing the parent's lessons.\n- **Mutation / cross** \u2014 a child built from TWO brains: pick which parent\n  each of the four brain parts (gate, sizing, exits, risk) comes from and\n  see if the mutant out-trades both parents. Its log records the full recipe.\n- **Bust** \u2014 a bot whose cash falls under $0.25 with nothing left open. It\n  deletes itself from the catalog and its brain moves to the Resurrect Box.\n- **Resurrect Box** \u2014 the box at the bottom of AI Beta where busted brains\n  wait, each with its tombstone (career points, tier, best earnings, trades,\n  wins, date it died). Resurrecting brings the brain back as a fresh bot on\n  an allowance you choose; its career comes back with it. Discarding is forever.\n- **Version** \u2014 every tune saves a bot's new settings as a new version\n  (v1, v2, \u2026) with your update note. Compare shows the last two versions'\n  settings AND how each actually traded, side by side.\n- **Log** \u2014 a bot's diary: every scan decision it bothered to write down,\n  every buy, sell, bank-half, reward and brain event, in order. When\n  something confuses you, the log is where the answer lives.\n- **Sleepy Coach** \u2014 The Game's teacher: tap one of your losing paper trades\n  and Coach reads that trade's log and explains probably what happened and\n  what to try next time.\n- **Level / XP** (The Game, for you) \u2014 your player level: XP comes from\n  closing trades (10), winning trades (15), watching ads (5) and pressing\n  buys yourself (5). Levels: 1 Rookie Runner \u00b7 2 Gate Watcher (50 XP) \u00b7\n  3 Runner Rider (150) \u00b7 4 Steady Hands (300) \u00b7 5 Sleepy Pro (600) \u00b7\n  6 Sleepy Runner Legend (1,000). Cosmetic \u2014 it tracks experience, not skill proof.\n- **Snapshot** \u2014 the app's last saved picture of the market, shown when the\n  live feed can't be reached. Honest but old: bots refuse to trade on it.\n\n---";
+var AST_CHIPS = ['How do I create a bot?', 'What is a gate?',
+  'My update won\u2019t install', 'My bots aren\u2019t showing',
+  'My bot isn\u2019t buying anything \u2014 why?', 'What happens when a bot busts?'];
+var AST_ASLEEP = 'The assistant is asleep right now \u2014 it lives on Cory\u2019s machine, and it\u2019s off or unreachable. Try again later.';
+var AST = { status: 'unknown', endpoint: '', model: 'sleepy', cfgAt: 0,
+  checking: false, msgs: [], sending: false,
+  attachBotId: '', attachText: '', imgData: '', imgName: '' };
+function astBase(){
+  var b = String(AST.endpoint || '').replace(/\/+$/, '');
+  if (!b) return '';
+  if (!/\/v1$/i.test(b)) b += '/v1';
+  return b;
+}
+function astFetch(url, opts, timeoutMs){
+  opts = opts || {};
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var killer = 0;
+  if (ctrl) { opts.signal = ctrl.signal; killer = setTimeout(function(){ ctrl.abort(); }, timeoutMs); }
+  return fetch(url, opts).then(function(r){ if (killer) clearTimeout(killer); return r; },
+    function(e){ if (killer) clearTimeout(killer); throw e; });
+}
+function astLoadConfig(){
+  if (AST.checking) return;
+  AST.checking = true; AST.status = 'checking'; astRenderStatus();
+  var url = UPDATE_MANIFEST_URL +
+    (UPDATE_MANIFEST_URL.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+  astFetch(url, { cache: 'no-store' }, 6000).then(function(r){
+    if (!r.ok) throw new Error('manifest ' + r.status);
+    return r.json();
+  }).then(function(m){
+    var ep = (m && typeof m.assistantEndpoint === 'string') ? m.assistantEndpoint.trim() : '';
+    if (ep && !/^https?:\/\//i.test(ep)) ep = '';
+    AST.endpoint = ep;
+    AST.model = (m && typeof m.assistantModel === 'string' && m.assistantModel.trim())
+      ? m.assistantModel.trim() : 'sleepy';
+    AST.cfgAt = Date.now();
+    return astHealth();
+  }).catch(function(){
+    AST.cfgAt = Date.now();
+    AST.status = 'asleep'; AST.checking = false; astRenderStatus();
+  });
+}
+function astHealth(){
+  if (!AST.endpoint) {
+    AST.status = 'asleep'; AST.checking = false; astRenderStatus();
+    return Promise.resolve(false);
+  }
+  return astFetch(astBase() + '/models', { cache: 'no-store' }, 5000).then(function(r){
+    AST.status = r.ok ? 'awake' : 'asleep';
+    AST.checking = false; astRenderStatus();
+    return r.ok;
+  }).catch(function(){
+    AST.status = 'asleep'; AST.checking = false; astRenderStatus();
+    return false;
+  });
+}
+function astRenderStatus(){
+  var awake = AST.status === 'awake';
+  var checking = AST.checking || AST.status === 'checking';
+  var st = $('astStatus');
+  if (st) {
+    st.textContent = checking ? 'Waking the assistant\u2026'
+      : awake ? 'Assistant is awake \u2014 ask away.'
+      : AST.status === 'unknown' ? 'The assistant hasn\u2019t been checked yet.'
+      : AST_ASLEEP;
+    st.classList.toggle('awake', awake);
+  }
+  var sup = $('supportAstStatus');
+  if (sup) {
+    sup.textContent = 'Assistant status: ' + (checking ? 'checking\u2026'
+      : awake ? 'awake \u2014 running on Cory\u2019s home machine.'
+      : AST.status === 'unknown' ? 'not checked yet \u2014 it checks itself when you open Ask Sleepy.'
+      : 'asleep \u2014 it runs on Cory\u2019s home machine, and it\u2019s off or unreachable right now.');
+  }
+  var retry = $('astRetry');
+  if (retry) retry.hidden = awake || checking;
+  var dis = !awake;
+  var inp = $('astInput'), snd = $('astSend');
+  if (inp) inp.disabled = dis;
+  if (snd) snd.disabled = dis || AST.sending;
+  ['astLogBtn', 'astImgBtn'].forEach(function(id){
+    var b = $(id); if (b) b.disabled = dis;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.ast-chip'), function(c){ c.disabled = dis; });
+}
+function renderSupportView(){ astRenderStatus(); }
+function astOpen(){
+  var w = $('astWrap'); if (!w) return;
+  w.hidden = false;
+  $('astBubble').hidden = true;
+  astRenderMsgs(); astRenderChips(); astRenderStatus();
+  if (AST.status === 'unknown' || !AST.cfgAt || Date.now() - AST.cfgAt > 60000) astLoadConfig();
+}
+function astClose(){
+  $('astWrap').hidden = true;
+  $('astBubble').hidden = false;
+}
+function astScroll(){
+  var m = $('astMsgs'); if (m) m.scrollTop = m.scrollHeight;
+}
+function astMsgDiv(msg){
+  var d = el('div', 'ast-msg ' + (msg.role === 'user' ? 'user' : msg.role === 'note' ? 'note' : 'bot'));
+  d.textContent = msg.text;
+  if (msg.att) {
+    var s = el('span', 'ast-att-note', '\u{1F4CE} ' + msg.att);
+    d.appendChild(s);
+  }
+  return d;
+}
+function astRenderMsgs(){
+  var box = $('astMsgs'); if (!box) return;
+  box.innerHTML = '';
+  if (!AST.msgs.length) {
+    box.appendChild(astMsgDiv({ role: 'note',
+      text: 'Ask how anything in the app works \u2014 or tell Sleepy what\u2019s wrong and it\u2019ll walk you through the fix. Stuck mid-trade? Attach the bot\u2019s log or a screenshot and it can look at exactly what you\u2019re seeing.' }));
+    return;
+  }
+  AST.msgs.forEach(function(m){ box.appendChild(astMsgDiv(m)); });
+  astScroll();
+}
+function astRenderChips(){
+  var box = $('astChips'); if (!box) return;
+  box.innerHTML = '';
+  box.hidden = AST.msgs.length > 0;
+  if (box.hidden) return;
+  AST_CHIPS.forEach(function(q){
+    var b = el('button', 'ast-chip', q);
+    b.type = 'button';
+    b.addEventListener('click', function(){ astSend(q); });
+    box.appendChild(b);
+  });
+  astRenderStatus();
+}
+function astHistory(){
+  var out = [{ role: 'system', content: AST_SYS }];
+  var turns = AST.msgs.filter(function(m){
+    return (m.role === 'user' || m.role === 'bot') && (m.text || m.api);
+  }).slice(-10);
+  turns.forEach(function(m){
+    out.push({ role: m.role === 'user' ? 'user' : 'assistant',
+      content: m.api != null ? m.api : m.text });
+  });
+  return out;
+}
+function astSend(rawText){
+  if (AST.status !== 'awake' || AST.sending) return;
+  var text = clean(rawText, 2000);
+  if (!text && !AST.attachText && !AST.imgData) return;
+  if (!text) text = AST.imgData ? 'What\u2019s happening in this screenshot?'
+    : 'What\u2019s happening with this bot?';
+  var attNotes = [];
+  var apiText = text;
+  if (AST.attachText) {
+    apiText += '\n\n----- Bot log the user chose to share -----\n' + AST.attachText;
+    attNotes.push('bot log attached');
+  }
+  var content = apiText;
+  if (AST.imgData) {
+    content = [{ type: 'text', text: apiText },
+      { type: 'image_url', image_url: { url: AST.imgData } }];
+    attNotes.push('screenshot attached');
+  }
+  AST.msgs.push({ role: 'user', text: text, api: content, att: attNotes.join(' \u00B7 ') });
+  if (AST.msgs.length === 1) $('astMsgs').innerHTML = '';
+  astClearAttach();
+  astRenderChips();
+  $('astMsgs').appendChild(astMsgDiv(AST.msgs[AST.msgs.length - 1]));
+  var payload = { model: AST.model, stream: true, messages: astHistory() };
+  var botMsg = { role: 'bot', text: '', api: '' };
+  AST.msgs.push(botMsg);
+  var bDiv = astMsgDiv(botMsg);
+  bDiv.textContent = 'Thinking\u2026';
+  $('astMsgs').appendChild(bDiv);
+  astScroll();
+  AST.sending = true; astRenderStatus();
+  var got = '';
+  astFetch(astBase() + '/chat/completions', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }, 90000).then(function(res){
+    if (!res.ok) throw new Error('assistant ' + res.status);
+    if (res.body && typeof res.body.getReader === 'function') {
+      var reader = res.body.getReader();
+      var dec = (typeof TextDecoder !== 'undefined') ? new TextDecoder() : null;
+      var buf = '';
+      var pump = function(){
+        return reader.read().then(function(step){
+          if (step.done) return null;
+          buf += step.value ? (dec ? dec.decode(step.value, { stream: true }) : '') : '';
+          var lines = buf.split('\n');
+          buf = lines.pop();
+          lines.forEach(function(line){
+            line = line.trim();
+            if (line.indexOf('data:') !== 0) return;
+            var data = line.slice(5).trim();
+            if (!data || data === '[DONE]') return;
+            try {
+              var j = JSON.parse(data);
+              var d = j && j.choices && j.choices[0] && j.choices[0].delta
+                && j.choices[0].delta.content;
+              if (d) { got += d; bDiv.textContent = got; astScroll(); }
+            } catch (e) {}
+          });
+          return pump();
+        });
+      };
+      return pump();
+    }
+    return res.json().then(function(j){
+      var c = j && j.choices && j.choices[0] && j.choices[0].message
+        && j.choices[0].message.content;
+      if (c) got = String(c);
+    });
+  }).then(function(){
+    botMsg.text = got ||
+      'The assistant answered with nothing that time \u2014 try asking a different way.';
+    botMsg.api = botMsg.text;
+    bDiv.textContent = botMsg.text;
+    AST.sending = false; astRenderStatus(); astScroll();
+  }).catch(function(){
+    botMsg.text = got
+      ? got + '\n\n\u2014 the connection dropped there. Ask again if you need the rest.'
+      : 'The assistant couldn\u2019t answer just now \u2014 the connection to Cory\u2019s machine failed. Make sure it\u2019s awake, then ask again.';
+    botMsg.api = botMsg.text;
+    bDiv.textContent = botMsg.text;
+    AST.sending = false;
+    AST.status = 'asleep'; astRenderStatus(); astScroll();
+  });
+}
+function astLogText(bot){
+  var lines = [];
+  var eq = null, standing = null;
+  try { eq = aiEquity(bot); } catch (e) {}
+  try { standing = aiStanding(bot); } catch (e) {}
+  lines.push('Bot: ' + bot.name + ' (v' + (bot.version || 1) + ') \u2014 ' +
+    (bot.running ? 'running' : 'paused'));
+  lines.push('Cash: ' + fmtUsd(bot.cash || 0) +
+    (eq != null ? ' \u00B7 Equity: ' + fmtUsd(eq) : '') +
+    ' \u00B7 Open positions: ' + (bot.positions || []).length +
+    ((bot.positions || []).length
+      ? ' (' + bot.positions.map(function(p){ return p.symbol || '?'; }).join(', ') + ')'
+      : ''));
+  lines.push('Closed trades: ' + (bot.closed || 0) + ' \u00B7 Wins: ' + (bot.wins || 0) +
+    ' \u00B7 Realized: ' + fmtUsd(bot.realized || 0));
+  if (bot.rewards) lines.push('Career: ' + (bot.rewards.points || 0) + ' pts' +
+    (standing != null ? ' \u00B7 Standing: ' + standing : ''));
+  lines.push('');
+  lines.push('Recent log (oldest first, newest last):');
+  var tail = (bot.log || []).slice(0, 25).slice().reverse();
+  if (!tail.length) lines.push('(no log entries yet)');
+  tail.forEach(function(en){
+    if (!en) return;
+    var t = '';
+    try { t = new Date(en.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (err) {}
+    var s = '[' + t + '] ' + (en.action || '');
+    if (en.symbol) s += ' ' + en.symbol;
+    if (typeof en.pnl === 'number' && isFinite(en.pnl))
+      s += ' (' + (en.pnl >= 0 ? '+' : '') + fmtUsd(en.pnl) + ')';
+    if (en.reason) s += ' \u2014 ' + en.reason;
+    lines.push(s);
+  });
+  var out = lines.join('\n');
+  if (out.length > 6000) out = out.slice(0, 6000) + '\n\u2026(trimmed)';
+  return out;
+}
+function astFillBotPick(){
+  var sel = $('astBotPick'); if (!sel) return;
+  var cur = sel.value;
+  sel.innerHTML = '';
+  var o0 = document.createElement('option');
+  o0.value = '';
+  o0.textContent = AI.bots.length ? 'Pick a bot\u2026' : 'No bots yet';
+  sel.appendChild(o0);
+  AI.bots.forEach(function(b){
+    var o = document.createElement('option');
+    o.value = b.id;
+    o.textContent = b.name + ' (v' + (b.version || 1) + ')' + (b.running ? ' \u00B7 running' : ' \u00B7 paused');
+    sel.appendChild(o);
+  });
+  if (cur && aiBot(cur)) sel.value = cur;
+}
+function astRefreshAttach(){
+  var bot = AST.attachBotId ? aiBot(AST.attachBotId) : null;
+  if (bot) {
+    AST.attachText = astLogText(bot);
+    $('astPreview').textContent = AST.attachText;
+  } else {
+    AST.attachText = '';
+    $('astPreview').textContent = 'Pick a bot above and its recent log plus a small state snapshot appear here \u2014 exactly what rides along with your message, nothing else.';
+  }
+}
+function astClearAttach(){
+  AST.attachBotId = ''; AST.attachText = '';
+  AST.imgData = ''; AST.imgName = '';
+  var lb = $('astLogBox'); if (lb) lb.hidden = true;
+  var ib = $('astImgBox'); if (ib) ib.hidden = true;
+  var lbtn = $('astLogBtn'); if (lbtn) lbtn.setAttribute('aria-pressed', 'false');
+  var ibtn = $('astImgBtn'); if (ibtn) ibtn.setAttribute('aria-pressed', 'false');
+  var f = $('astImgFile'); if (f) f.value = '';
+  astRefreshAttach();
+}
+function astSetImage(file){
+  if (!file) return;
+  if (!/^image\//.test(file.type || '')) { toast('That file isn\u2019t an image \u2014 pick a screenshot.'); return; }
+  if (file.size > 12 * 1024 * 1024) { toast('That image is too big \u2014 try a smaller screenshot.'); return; }
+  var rd = new FileReader();
+  rd.onload = function(){
+    var url = String(rd.result || '');
+    if (!url) { toast('Couldn\u2019t read that image.'); return; }
+    var done = false;
+    var finish = function(finalUrl){
+      if (done) return; done = true;
+      if (finalUrl.length > 4500000) { toast('That image is too big once loaded \u2014 try a smaller screenshot.'); return; }
+      AST.imgData = finalUrl;
+      AST.imgName = file.name || 'screenshot';
+      $('astImgThumb').src = finalUrl;
+      $('astImgName').textContent = AST.imgName;
+      $('astImgBox').hidden = false;
+      $('astImgBtn').setAttribute('aria-pressed', 'true');
+    };
+    try {
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var max = 1280, w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+          if (w > max || h > max) {
+            var sc = max / Math.max(w, h);
+            var cv = document.createElement('canvas');
+            cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            finish(cv.toDataURL('image/jpeg', 0.85));
+            return;
+          }
+        } catch (e) {}
+        finish(url);
+      };
+      img.onerror = function(){ finish(url); };
+      img.src = url;
+      setTimeout(function(){ finish(url); }, 1500);
+    } catch (e) { finish(url); }
+  };
+  rd.onerror = function(){ toast('Couldn\u2019t read that image.'); };
+  rd.readAsDataURL(file);
+}
+/* --- Ask Sleepy wiring --- */
+(function(){
+  var bubble = $('astBubble'), wrap = $('astWrap');
+  if (!bubble || !wrap) return;
+  /* "Check again" lives under the status line; built here so the
+     asleep state always carries its own way back. */
+  var retry = el('button', 'ast-tool', 'Check again');
+  retry.type = 'button'; retry.id = 'astRetry'; retry.hidden = true;
+  retry.style.margin = '8px 16px 0';
+  retry.addEventListener('click', function(){ astLoadConfig(); });
+  var statusEl = $('astStatus');
+  if (statusEl && statusEl.parentNode) statusEl.parentNode.insertBefore(retry, statusEl.nextSibling);
+  bubble.addEventListener('click', astOpen);
+  $('astClose').addEventListener('click', astClose);
+  $('astScrim').addEventListener('click', astClose);
+  var sop = $('supportOpenAst');
+  if (sop) sop.addEventListener('click', function(){ setSettings(false); astOpen(); });
+  $('astSend').addEventListener('click', function(){
+    var i = $('astInput'); astSend(i.value); i.value = '';
+  });
+  $('astInput').addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter' && !ev.shiftKey) {
+      ev.preventDefault();
+      var i = $('astInput'); astSend(i.value); i.value = '';
+    }
+  });
+  $('astLogBtn').addEventListener('click', function(){
+    var box = $('astLogBox');
+    var opening = box.hidden;
+    box.hidden = !opening;
+    $('astLogBtn').setAttribute('aria-pressed', opening ? 'true' : 'false');
+    if (opening) { astFillBotPick(); astRefreshAttach(); }
+    else { AST.attachBotId = ''; AST.attachText = ''; }
+  });
+  $('astBotPick').addEventListener('change', function(){
+    AST.attachBotId = $('astBotPick').value || '';
+    astRefreshAttach();
+  });
+  $('astLogRemove').addEventListener('click', function(){
+    AST.attachBotId = ''; AST.attachText = '';
+    $('astBotPick').value = '';
+    $('astLogBox').hidden = true;
+    $('astLogBtn').setAttribute('aria-pressed', 'false');
+    astRefreshAttach();
+  });
+  $('astImgBtn').addEventListener('click', function(){ $('astImgFile').click(); });
+  $('astImgFile').addEventListener('change', function(){
+    var f = $('astImgFile').files && $('astImgFile').files[0];
+    if (f) astSetImage(f);
+    $('astImgFile').value = '';
+  });
+  $('astImgRemove').addEventListener('click', function(){
+    AST.imgData = ''; AST.imgName = '';
+    $('astImgBox').hidden = true;
+    $('astImgBtn').setAttribute('aria-pressed', 'false');
+  });
+  wrap.addEventListener('paste', function(ev){
+    var items = (ev.clipboardData && ev.clipboardData.files) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (/^image\//.test(items[i].type || '')) { astSetImage(items[i]); ev.preventDefault(); break; }
+    }
+  });
+  astRenderStatus();
+})();
+
 window.showView = showView;
 window.setSettings = setSettings;
 window.SLEEPY_RUNNERS = window.LIGHT_RUNNERS = window.PUMPLITE = { state: S, selectChart: selectChart, bot: function(){ return BOT; }, aiBots: function(){ return AI.bots; }, wallet: function(){ return WALLET; }, verdict: function(t){ return runnerVerdict(t); }, best3: function(lanes){ return best3Picks(lanes); }, bestWhy: bestWhy, renderBest3: renderBest3, pumpLanes: pumpLanes, gateMode: function(){ return GATE_MODE; }, setGateMode: setGateMode, gateProfiles: GATE_PROFILES, entries: function(){ return { presets: ENTRY_CFG.presets.slice(), standard: ENTRY_CFG.standard }; }, refresh: function(){ return refresh(true); },
