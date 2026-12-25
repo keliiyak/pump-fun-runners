@@ -4,7 +4,7 @@
   "assistantEndpoint": "https://book-q4s81msrlj.tail9ed996.ts.net",
   "assistantModel": "sleepy",
   "major": false,
-  "notes": "Sleepy Runners v59 \u2014 new face, same app. The mascot is a ferret now, built from Cory's real ferrets Bandit and Kaos: dark bandit mask, cream coat, pink nose, barely-awake eyes, Tiffany hoodie. You'll see her in the header, on the opening screen, in The Game, and as Ask Sleepy's face. Nothing else changed \u2014 your bots, settings, wallet and App Lock all work exactly as before.",
-  "pageVersion": "2026.12.25-4",
-  "version": "59.0"
+  "notes": "Sleepy Runners v58 — App Lock learns \"Until I lock it.\" Settings → Security has a new stay-unlocked choice next to the timed ones: Until I lock it. Pick it and the app stops asking for your fingerprint or PIN when it opens and when you come back to it — it stays unlocked until you tap Lock now yourself. The timed choices (30 seconds, 1, 5, 30 minutes) work exactly as before, and setting it still asks for one unlock first. Also fixed: a refresh could bring the fingerprint up even inside a stay-unlocked window — the window is now honored on refreshes and restarts too, the same as on a fresh start. Also in this page update: Ask Sleepy answers again, and faster. The panel was re-sending its whole handbook on every question on top of the copy the assistant already carries in his head — the pile was too big for him to even start, so every chat failed while he showed as awake. Now he gets one short note instead, he starts warming up the moment you open Ask Sleepy, he stays warm for half an hour, and his answers come short by default — long only when you ask him to explain more. A slow first answer no longer reads as a dead connection, and the Thinking bubble always clears.",
+  "pageVersion": "2026.12.25-3",
+  "version": "58.0"
 }
