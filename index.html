@@ -2210,6 +2210,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <p id="fontStatus" role="status" style="margin-top:8px">Font status: checking…</p>
       <button class="btn btn-quiet" type="button" id="settingsClearCacheBtn" style="margin-top:10px">Clear cache</button>
       <p id="clearCacheNote" style="margin-top:8px">Clear cache reloads Sleepy Runners fresh from the server — the fix when a new version isn't showing up. Your bots, logs, points and settings are <b>not</b> touched: they live in separate storage this button never opens.</p>
+      <p id="communityLine" role="status" style="margin-top:8px">Opened today: — devices · All-time opens: —</p>
       <p id="updateAppNote" style="margin-top:8px">Updates run themselves: the app checks on its own, downloads the new version in the background, and <b>installs it by itself the next time you leave the app</b> — no button, no prompt. You just reopen on the new version. (On older Androids, or if Android insists, its one system Install tap may still appear — that's Android's, not ours.)</p>
       <p id="updateAppPermNote" style="margin-top:8px"><b>First update ever?</b> Android may ask you to allow Sleepy Runners to install its own updates. The app catches that itself and walks you to the exact switch — flip <b>Allow</b> once, and updates just land from then on.</p>
       <p id="updateWebNote" style="margin-top:8px" hidden>You're on the <b>website</b> — it always shows the newest version by itself, so there's nothing to update here. Updates only exist inside the Android app.</p>
@@ -2759,6 +2760,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <p>We're grabbing <b>bot logs</b> right now so the actual AI bot can be built correctly. This is a <b>short test run with a small group — a few days to about a week</b>, not a permanent data grab.</p>
       <p><b>The only information is about the bots</b>: their <b>paper trades</b> and the <b>rules they ran under</b>. Nothing personal. No wallet information. No real-money information — everything in AI Beta is paper only.</p>
       <p>There is <b>no upload endpoint in this build</b>: logs live on this device, transcripts are grabbed by hand, and the Settings → Bot log sharing toggle is the gate any future send path has to check. Off means no bot log leaves this device. The combined Harvest-all-logs file is owner-only and never renders for anyone else.</p>
+      <p>One more thing, in the open: the app sends <b>one anonymous counting ping a day</b> to a public counter service, just to tally how many devices are active in the beta. The random install ID the app keeps for that tally <b>never leaves this device</b> — the ping itself carries <b>no wallet, no name, and no bot data</b>.</p>
     </details>
     <div class="bot-log-ack" id="botLogAck">
       <span><b>First-open note:</b> tap “Got it” once and this acknowledgement will not nag you again. The plain notice above stays here so the deal is always in the open.</span>
@@ -11335,6 +11337,7 @@ function showSettingsView(view){
     checkForUpdate(false);
   }
   if (view === 'updates' && typeof renderFontStatus === 'function') { renderFontStatus(); if (typeof SR_FONT !== 'undefined' && SR_FONT.status === 'checking' && typeof srFontCheck === 'function') srFontCheck(); }
+  if (view === 'updates' && typeof renderCommunityLine === 'function') renderCommunityLine();
   if (view === 'trading' && typeof renderTradingSettings === 'function') renderTradingSettings();
   if (view === 'profile' && typeof renderProfileSettings === 'function') renderProfileSettings();
   if (view === 'security' && typeof renderAppLockSettings === 'function') renderAppLockSettings();
@@ -11935,6 +11938,85 @@ function srClearCache(){
 }
 var clearCacheBtn = $('settingsClearCacheBtn');
 if (clearCacheBtn) clearCacheBtn.addEventListener('click', srClearCache);
+/* ---------- anonymous open counter (Abacus) ----------
+   Cory's pick (2026-12-24): a serverless tally of how many
+   devices are actually opening the app. One counting ping per
+   device per local calendar day, fired once at boot,
+   fire-and-forget — wrapped so it can never block or break
+   the boot. Two hits: today's dated key (devices-YYYY-MM-DD,
+   local date) and the running total (opens-total).
+   The install ID is generated on-device and KEPT on-device —
+   it is never transmitted: sending it would plant an
+   identifier in a third party's logs for zero counting
+   benefit. The dated key does the counting by itself.
+   The ping date is written BEFORE the fetch resolves, so a
+   failed attempt is simply not retried that day.
+   Honest semantics for the Settings line: "Opened today" is
+   devices that opened the app today; "All-time opens" is
+   cumulative device-days — never a count of unique humans.
+   SR_COUNTER_API is the single swappable constant: if Abacus
+   ever dies, the counter moves by changing this one line. */
+var SR_COUNTER_API = 'https://abacus.jasoncameron.dev';
+var SR_COUNTER_NS = 'sleepy-runners';
+var SR_INSTALL_ID_KEY = 'pumplite.installid.v1';
+var SR_COUNTER_PING_KEY = 'pumplite.counterping.v1';
+function srCounterToday(){
+  var d = new Date(), p2 = function(n){ return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+}
+function srInstallId(){
+  var id = lsGet(SR_INSTALL_ID_KEY);
+  if (!id) {
+    id = 'sr-' + Date.now().toString(36) + '-' +
+      Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+    try { localStorage.setItem(SR_INSTALL_ID_KEY, id); } catch (e) {}
+  }
+  return id;
+}
+function srCounterHit(key){
+  try {
+    var p = fetch(SR_COUNTER_API + '/hit/' + SR_COUNTER_NS + '/' + encodeURIComponent(key), { cache: 'no-store' });
+    if (p && typeof p.catch === 'function') p.catch(function(){});
+  } catch (e) {}
+}
+function srCounterPing(){
+  try {
+    srInstallId();
+    var today = srCounterToday();
+    if (lsGet(SR_COUNTER_PING_KEY) === today) return;
+    lsSet(SR_COUNTER_PING_KEY, today);
+    srCounterHit('devices-' + today);
+    srCounterHit('opens-total');
+  } catch (e) {}
+}
+var srCounterCache = null;
+function srCounterGet(key){
+  return fetch(SR_COUNTER_API + '/get/' + SR_COUNTER_NS + '/' + encodeURIComponent(key), { cache: 'no-store' })
+    .then(function(r){
+      if (r && r.status === 404) return { value: 0 };
+      if (!r || !r.ok) throw new Error('counter read failed');
+      return r.json();
+    })
+    .then(function(j){
+      if (!j || typeof j.value !== 'number') throw new Error('counter read shape');
+      return j.value;
+    });
+}
+function renderCommunityLine(){
+  var line = $('communityLine'); if (!line) return;
+  var paint = function(today, total){
+    line.textContent = 'Opened today: ' + today + ' devices · All-time opens: ' + total;
+  };
+  if (srCounterCache) { paint(srCounterCache.today, srCounterCache.total); return; }
+  if (typeof fetch !== 'function') { paint('—', '—'); return; }
+  Promise.all([
+    srCounterGet('devices-' + srCounterToday()).catch(function(){ return '—'; }),
+    srCounterGet('opens-total').catch(function(){ return '—'; })
+  ]).then(function(vals){
+    srCounterCache = { today: vals[0], total: vals[1] };
+    paint(vals[0], vals[1]);
+  }).catch(function(){ paint('—', '—'); });
+}
 /* Get-the-app links (header nav + Settings): the direct file
    first. One quick check on tap; if the direct file can't be
    reached, the tap quietly goes to the backup copy instead.
@@ -12137,6 +12219,7 @@ safeStep(syncFilterPills);
 safeStep(syncGateSegs);
 safeStep(initOffscreenPause);
 safeStep(renderUpdate);
+safeStep(srCounterPing);
 safeStep(function(){ srFontCheck(); });
 if (manifestReady()) setTimeout(function(){ checkForUpdate(false); }, 900);
 safeStep(function(){ renderAll(true); });
