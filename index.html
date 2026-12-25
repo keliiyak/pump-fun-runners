@@ -1867,6 +1867,52 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
    NAMES tier), body stays Inter, mono survives only for wallet
    addresses and raw log/transcript dumps — as designed. */
 .ai-beta h2,.bot-head h2,.sheet-head h3{font-family:var(--display);font-weight:400;letter-spacing:0}
+/* v50 font coverage (LAST word, after the v43 completion block):
+   Cory's verdict on the tier system above — Bungee showed in the
+   logo and a few view titles while everything else still read as
+   plain Inter, so the app never looked like the Bungee app he kept
+   asking for. The boundary is now: DISPLAY = Bungee — every title
+   and section heading, every coin/bot/player NAME, every display
+   NUMBER (prices, banks, points, P&L, standings), every button,
+   nav label, badge, chip and tag, plus toast and the boot/update
+   chrome. READING = Inter — bot log lines, log/transcript dumps,
+   disclosure and explainer paragraphs, body copy, form labels,
+   helper text and inputs keep Inter (mono still survives only for
+   wallet addresses and raw dumps, as before). Numbers set in
+   Bungee lose tabular figures on purpose: display values are read
+   one at a time, not compared in columns; tabular data inside
+   log lines stays Inter. */
+.ai-beta h3,.pb-lane h3,.ai-learn h3,.rank-detail h3,.leader-head h3,
+.nm-head h3,.ai-leaderboard h3,.pump-board h2,.best3 h2,.hp-title,
+.tw-main h2,.plan h2,.game-title,.ad-headline,.card h3,
+.settings-panel h3,.drawer h3,.sheet h4,.bot h4,.game h4,.fr-board h4,
+.profile-panel h4,.wallet-get h4,.wallet-watch h4,.coach-head h4,
+.inherit-panel h4,.paper-loop h4,.thead,.compare-col h4,
+.pb-kicker,.portal-kicker,.rp-kicker,.sm-brand,.hp-brand,.banner b,
+.tok-sym,.b3-sym,.pod-sym,.fr-sym,.pb-sym,.nm-sym,.bot-pos .bp-sym,
+.b3-name,.ai-bot-name,.chart-id h2,.profile-main b,.prof-head b,
+.hero-chip .hc-sym,.rank-opt .ro-sym,.ai-leaderboard ol b,
+.update-row .u-name b,.gm-btn b,.rank-tab b,
+.chart-price,.wallet-bal,.bot-stats b,.ai-stats b,.prof-stats b,
+.pod-stats b,.chart-stats b,.sheet-stats b,.ai-learn-stats b,
+.rd-stats b,.b3-stats,.price,.val,.pct,.b3-price,.b3-mcap,.b3-m5,
+.b3-rank,.game-bank,.pod-rank,.c-rank,.portal-stats,.profile-chip .num,
+.nm-nums,.hero-chip .hc-rank,.hero-chip .hc-mcap,.hero-chip .hc-pct,
+.set-row .sr-val,.ai-leaderboard .num,.fr-price-line,.pb-price-line,
+.tape .t-sym,.gate-badge .c,.pill .c,.compare-col dd,
+.reward-progress .rp-label b,.sell-pct-label,.game-steps .gs-n,
+.rank-opt .ro-pct,
+.btn,.sn-btn,.tab-btn,.pill,.back-btn,.wallet-btn,.sell-ctl .seg button,
+.zoom-btn,
+.badge,.lt-badge,.risk-badge,.paper-badge,.beta-badge,.new-badge,
+.run-tag,.owner-tag,.paper-tag,.real-tag,.wallet-tag,.lineage-tag,
+.reward-tag,.ad-tag,.hp-tag,.chart-rank,.gate-badge,.secure-pill,
+.lock-row .lock-pill,.hero-chip,.fail-chip,.rank-opt .ro-lane,
+.hdr-game-chip,
+.toast,.sp-tag{
+  font-family:var(--display);font-weight:400}
+/* reading text that lives inside a converted display parent stays Inter */
+.game-title span{font-family:var(--sans)}
 </style>
 </head>
 <body class="splashing">
