@@ -8160,7 +8160,11 @@ function botTickBook(){
       eligible: eligible.length, reasons: reasons,
       top: eligible.length ? eligible[0].symbol + ' (score ' + Math.round(botScore(eligible[0])) + ')' : '' };
     // one entry per scan max — never fill the book in the same second
-    if (eligible.length && unbankedOpen(BOT) < cfg.maxOpen && BOT.cash >= cfg.entry) {
+    // V1 enforced (2026-12-26): BOT.running is forced off at boot and
+    // its toggle is gone, so this entry can never fire — the Game
+    // book is exits-only. (The scan above still ran and entered on
+    // feed freshness alone; the running flag was never consulted.)
+    if (BOT.running && eligible.length && unbankedOpen(BOT) < cfg.maxOpen && BOT.cash >= cfg.entry) {
       if (botEntry(eligible[0], botScore(eligible[0]))) changed = true;
     }
     changed = true; // seen/scan state moved
@@ -11818,24 +11822,14 @@ function aiTickExits(bot){
   });
 }
 function aiTickBot(bot){
-  var cfg = bot.cfg, now = Date.now();
+  /* V1 rule, enforced in code (2026-12-26): Banky is the ONLY bot
+     that enters. Every other bot's book is exits-only — its open
+     positions keep riding the house rules until they close, but it
+     never opens a new one. (Before this, aiTickBot still scanned
+     and entered for every running fleet bot: the V1 gate existed
+     in the plan and the comments, not in this function. Cory
+     caught the fleet still trading live on 2026-12-26.) */
   aiTickExits(bot);
-  var scanStamp = Math.max(S.newAt || 0, S.dexAt || 0);
-  var feedFresh = scanStamp && now - scanStamp < MODES[S.mode].poll * 2.5;
-  if (!feedFresh || scanStamp === bot.lastScanAt) return;
-  bot.lastScanAt = scanStamp;
-  if (unbankedOpen(bot) >= cfg.maxOpen || bot.cash < cfg.entry) return;
-  var candidates = Object.keys(pool).map(function(m){ return pool[m]; })
-    .filter(function(t){ return aiCandidate(bot, t); })
-    .sort(function(x, y){
-      if (bot.chase) { // v42: chasing bots hunt upside — momentum × room to run
-        var xs = (x.m5 || 0) * Math.min(20, RUN_ZONE_TOP / (x.mcap || RUN_ZONE_TOP));
-        var ys = (y.m5 || 0) * Math.min(20, RUN_ZONE_TOP / (y.mcap || RUN_ZONE_TOP));
-        return ys - xs;
-      }
-      return (y.m5 || 0) - (x.m5 || 0);
-    });
-  if (candidates.length) aiEntry(bot, candidates[0]);
 }
 /* ---------- V1: Banky — the live brain takes over the AI Beta ----------
    Cory's V1 spec (2026-12-25): the Beta's preset bots (Sleepy
@@ -11866,7 +11860,7 @@ function aiTickBot(bot){
    - Paper only. Every decision (entries, passes, failures) lands
      in his log — the data collected through V1 is the point. */
 var BKY = { endpoint: '', model: 'banky-fast', cfgAt: 0, checking: false,
-  status: 'unknown', inflight: false, backoffUntil: 0, bootAt: Date.now() };
+  status: 'unknown', inflight: false, inflightAt: 0, backoffUntil: 0, bootAt: Date.now() };
 function bkyFetch(url, opts, timeoutMs){
   opts = opts || {};
   var ctrl = window.AbortController ? new AbortController() : null;
@@ -12044,7 +12038,21 @@ function bankyTickBot(bot){
 }
 function bankyScan(bot){
   var cfg = bot.cfg, now = Date.now();
-  if (BKY.inflight || now < BKY.backoffUntil) return;
+  if (now < BKY.backoffUntil) return;
+  if (BKY.inflight) {
+    /* Watchdog (2026-12-26): a brain call that never settles (hung
+       fetch, dead route) used to wedge Banky silent forever — the
+       inflight flag stayed up and every later scan returned here
+       without a word or a call. If a call has been out longer than
+       its own 120s abort plus slack, clear the flag and say so in
+       his log; judging resumes on this scan. */
+    if (now - (BKY.inflightAt || 0) > 150000) {
+      BKY.inflight = false;
+      aiLog(bot, '♻️ BRAIN CALL RESET', '', '', 0, null,
+        'a brain call never came back and was blocking every scan — cleared it, judging resumes.');
+      aiSave();
+    } else return;
+  }
   if (unbankedOpen(bot) >= cfg.maxOpen || bot.cash < cfg.entry) return;
   if (!BKY.endpoint) {
     if (!BKY.checking && now - BKY.cfgAt > 60000) bkyLoadConfig();
@@ -12064,7 +12072,7 @@ function bankyScan(bot){
      bookkeeping guards (not held, not on cooldown, not judged). */
   var cands = Object.keys(pool).map(function(m){ return pool[m]; }).filter(function(t){
     if (!t || !t.price || t.price <= 0 || !t.created) return false;
-    if (now - t.seen > 45000) return false;
+    if (now - t.seen > 180000) return false; /* 2026-12-26: was 45s — calibrated for the live GeckoTerminal tape. On the DexScreener fallback a coin is priced in batches, so 45s starved Banky of every candidate before he could judge one. 3 minutes still keeps him on fresh launches only. */
     var ageS = (now - t.created) / 1000;
     if (ageS < 5 || ageS > 30 * 60) return false;
     if (bot.bankyJudged[t.mint]) return false;
@@ -12074,7 +12082,7 @@ function bankyScan(bot){
     return true;
   }).sort(function(a, b){ return b.created - a.created; }).slice(0, 6);
   if (!cands.length) { bkyFeedWaitNote(bot); return; }
-  BKY.inflight = true;
+  BKY.inflight = true; BKY.inflightAt = now;
   var i = 0;
   function done(){
     BKY.inflight = false;
