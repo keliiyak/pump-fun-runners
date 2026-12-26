@@ -1089,6 +1089,7 @@ body.wallet-live .pod-actions .buy.real-sell{background:rgba(240,138,138,.16);co
 .banky-set label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:650;color:var(--muted)}
 .banky-set input{width:130px;padding:9px 10px;border-radius:10px;border:1px solid var(--line2);background:#0a0b0d;color:inherit;font-size:15px}
 .banky-status{margin-top:8px}
+.banky-home{border-color:rgba(230,255,0,.65);box-shadow:0 0 0 1px rgba(230,255,0,.22),0 10px 34px rgba(0,0,0,.35);margin-bottom:14px}
 .ai-bot-card{padding:15px 16px;border-radius:16px;background:#0f1013;border:1px solid var(--line2)}
 .ai-bot-card.running{border-color:rgba(92,225,216,.65);box-shadow:0 0 0 1px rgba(92,225,216,.25)}
 .ai-bot-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -2981,6 +2982,16 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <h2>AI <b>Beta</b></h2>
     <span class="paper-tag">PAPER ONLY</span>
   </div>
+
+  <section class="ai-beta banky-home" id="bankyHome" aria-label="Banky — the new bot">
+    <div class="game-head">
+      <h2>🧠 Banky — <b>the new bot</b></h2>
+      <span class="beta-badge">NEW · LIVE BRAIN</span>
+      <span class="paper-badge">PAPER ONLY · LEARNING DATA</span>
+    </div>
+    <p><b>Brand new — and he gets the top of the Beta, his own fresh area.</b> Banky is not a fixated preset bot: his brain is <b>banky-fast</b>, a live model on Rebel Rose that reads the <b>full pump.fun firehose</b> and calls his own entries, while exits run the house rules. You set his paper bank and his per-position entry on his card — then he analyzes the market himself, and every call he makes lands in his log. <b>Paper only</b> — his log is learning data, never real money. Your own bots live in the catalog further down.</p>
+    <div id="bankyHomeMount"></div>
+  </section>
 
   <section class="ai-beta bot-log-notice" id="botLogNotice" aria-label="Bot log collection notice">
     <div class="game-head">
@@ -11174,65 +11185,11 @@ function aiCommitRename(bot){
   aiSave(); renderAi();
   if (name !== old) toast(old + ' is now ' + name + ' — its card, the leaderboard and new log lines use the new name. Old log lines keep the name they were written with.');
 }
-function renderAiCatalog(){
-  var box = $('aiCatalog');
-  if (!box) return;
-  box.textContent = '';
-  var ps = $('aiPortalStats');
-  /* 47.1 fleet guard: if loading the catalog was anything but
-     clean, SAY SO at the top of the catalog — a fleet must never
-     again thin out (or vanish) without a visible reason on the
-     page itself. */
-  if (typeof aiLoadReport !== 'undefined' && aiLoadReport &&
-      (aiLoadReport.backupUsed || aiLoadReport.corrupt || aiLoadReport.repaired > 0 ||
-       aiLoadReport.read > aiLoadReport.loaded)) {
-    var note = el('div', 'ai-load-note');
-    var lines = [];
-    if (aiLoadReport.corrupt) lines.push('The saved bot catalog on this device couldn\'t be read — it has been preserved untouched on the device for Sleepy to inspect, not overwritten.');
-    if (aiLoadReport.backupUsed) lines.push('Your bots below were recovered from the on-device backup copy (' + aiLoadReport.loaded + ' bot' + (aiLoadReport.loaded === 1 ? '' : 's') + ') and re-saved as the main catalog. Nothing was deleted.');
-    if (aiLoadReport.repaired > 0) lines.push(aiLoadReport.repaired + ' saved bot' + (aiLoadReport.repaired === 1 ? '' : 's') + ' needed small repairs to load (missing name or settings, rebuilt from their own history) — they\'re in the list below.');
-    if (!aiLoadReport.backupUsed && aiLoadReport.read > aiLoadReport.loaded)
-      lines.push('Sleepy read ' + aiLoadReport.read + ' saved record' + (aiLoadReport.read === 1 ? '' : 's') + ' and could load ' + aiLoadReport.loaded + ' — the rest had nothing salvageable in them.');
-    note.appendChild(el('b', '', '⚠️ Catalog note'));
-    lines.forEach(function(t){ note.appendChild(el('span', '', t)); });
-    box.appendChild(note);
-  }
-  if (!AI.bots.length) {
-    var empty = el('div', 'ai-empty');
-    empty.appendChild(el('b', '', 'No custom bots yet'));
-    empty.appendChild(el('span', '', 'Build one above — name it, tell it the rules in plain English, save it here, then beta test it on paper.'));
-    box.appendChild(empty);
-    if (ps) ps.textContent = 'No custom bots yet — build your first one.';
-    return;
-  }
-  var running = AI.bots.filter(function(b){ return b.running; }).length;
-  if (ps) ps.textContent = AI.bots.length + ' saved bot' + (AI.bots.length === 1 ? '' : 's') +
-    ' · ' + running + ' beta testing on paper · catalog, stats + version compare inside.';
-  if (AI.bots.length > 1) { try {
-    var lb = el('div', 'ai-leaderboard');
-    lb.appendChild(el('h3', '', '🏆 Bot leaderboard — standing = points + best earnings'));
-    var ol = el('ol');
-    AI.bots.slice().sort(function(a, b){
-      return aiStanding(b) - aiStanding(a);
-    }).forEach(function(b){
-      var brw = aiEnsureRewards(b);
-      var li = el('li');
-      li.appendChild(el('b', '', b.name));
-      li.appendChild(document.createTextNode(' · '));
-      li.appendChild(el('span', 'num', aiStanding(b) + ' standing'));
-      li.appendChild(document.createTextNode(' · ' + brw.points + ' pts · 💰 best ' + fmtUsd(brw.bestEarnings || 0)));
-      li.appendChild(document.createTextNode(brw.tier > 0
-        ? ' · 🏆 ' + AI_REWARD_TIERS[brw.tier - 1].name
-        : ' · ' + Math.max(0, AI_REWARD_TIERS[0].pts - brw.points) + ' pts to ' + AI_REWARD_TIERS[0].name));
-      if (brw.streak >= 3) li.appendChild(document.createTextNode(' · 🔥 ' + brw.streak + '-win streak'));
-      if (b.chase) li.appendChild(document.createTextNode(' · 🏃 chasing #1 (' + (b.chaseGap || 0) + ' standing back)'));
-      ol.appendChild(li);
-    });
-    lb.appendChild(ol);
-    box.appendChild(lb);
-    } catch (lbErr) { if (window.console && console.error) console.error('Sleepy Runners: leaderboard render failed', lbErr); }
-  }
-  AI.bots.forEach(function(bot){
+/* The ONE bot-card builder — shared by the catalog below and by
+   Banky's fresh section at the top of the Beta, so his card (name,
+   honest labels, his bank/entry controls, beta-test, his log) is the
+   exact same card wherever it lives. */
+function buildAiBotCard(bot){
     /* 46.1 hotfix: one bot whose saved record trips the card builder
        must not take the whole list down with it — it renders as a
        visible placeholder and every other bot still paints. */
@@ -11364,15 +11321,91 @@ function renderAiCatalog(){
     });
     det.appendChild(log);
     card.appendChild(det);
-    box.appendChild(card);
+    return card;
     } catch (cardErr) {
       if (window.console && console.error) console.error('Sleepy Runners: bot card render failed', bot && bot.id, cardErr);
       var ph = el('article', 'ai-bot-card');
       ph.appendChild(el('p', 'ai-bot-sub', '⚠️ ' + (bot && bot.name ? bot.name : 'One of your bots') +
         ' — Sleepy couldn\'t draw this bot from its saved data, so it is sitting this paint out. ' +
         'The record itself is untouched and still saved; tell Sleepy and he will dig into this one.'));
-      box.appendChild(ph);
+      return ph;
     }
+}
+
+/* V1 placement fix (Cory): Banky's home is the fresh section at the very
+   top of the AI Beta — the first thing seen there, in his own area,
+   presented as the new bot. He never renders as a catalog row. */
+function renderBankyHome(){
+  var mount = $('bankyHomeMount');
+  if (!mount) return;
+  mount.textContent = '';
+  var bot = null;
+  AI.bots.forEach(function(b){ if (b && b.kind === 'banky') bot = b; });
+  if (!bot) return;
+  mount.appendChild(buildAiBotCard(bot));
+}
+
+function renderAiCatalog(){
+  var box = $('aiCatalog');
+  if (!box) return;
+  box.textContent = '';
+  var ps = $('aiPortalStats');
+  /* 47.1 fleet guard: if loading the catalog was anything but
+     clean, SAY SO at the top of the catalog — a fleet must never
+     again thin out (or vanish) without a visible reason on the
+     page itself. */
+  if (typeof aiLoadReport !== 'undefined' && aiLoadReport &&
+      (aiLoadReport.backupUsed || aiLoadReport.corrupt || aiLoadReport.repaired > 0 ||
+       aiLoadReport.read > aiLoadReport.loaded)) {
+    var note = el('div', 'ai-load-note');
+    var lines = [];
+    if (aiLoadReport.corrupt) lines.push('The saved bot catalog on this device couldn\'t be read — it has been preserved untouched on the device for Sleepy to inspect, not overwritten.');
+    if (aiLoadReport.backupUsed) lines.push('Your bots below were recovered from the on-device backup copy (' + aiLoadReport.loaded + ' bot' + (aiLoadReport.loaded === 1 ? '' : 's') + ') and re-saved as the main catalog. Nothing was deleted.');
+    if (aiLoadReport.repaired > 0) lines.push(aiLoadReport.repaired + ' saved bot' + (aiLoadReport.repaired === 1 ? '' : 's') + ' needed small repairs to load (missing name or settings, rebuilt from their own history) — they\'re in the list below.');
+    if (!aiLoadReport.backupUsed && aiLoadReport.read > aiLoadReport.loaded)
+      lines.push('Sleepy read ' + aiLoadReport.read + ' saved record' + (aiLoadReport.read === 1 ? '' : 's') + ' and could load ' + aiLoadReport.loaded + ' — the rest had nothing salvageable in them.');
+    note.appendChild(el('b', '', '⚠️ Catalog note'));
+    lines.forEach(function(t){ note.appendChild(el('span', '', t)); });
+    box.appendChild(note);
+  }
+  if (!AI.bots.length) {
+    var empty = el('div', 'ai-empty');
+    empty.appendChild(el('b', '', 'No custom bots yet'));
+    empty.appendChild(el('span', '', 'Build one above — name it, tell it the rules in plain English, save it here, then beta test it on paper.'));
+    box.appendChild(empty);
+    if (ps) ps.textContent = 'No custom bots yet — build your first one.';
+    return;
+  }
+  var running = AI.bots.filter(function(b){ return b.running; }).length;
+  if (ps) ps.textContent = AI.bots.length + ' saved bot' + (AI.bots.length === 1 ? '' : 's') +
+    ' · ' + running + ' beta testing on paper · catalog, stats + version compare inside.';
+  if (AI.bots.length > 1) { try {
+    var lb = el('div', 'ai-leaderboard');
+    lb.appendChild(el('h3', '', '🏆 Bot leaderboard — standing = points + best earnings'));
+    var ol = el('ol');
+    AI.bots.slice().sort(function(a, b){
+      return aiStanding(b) - aiStanding(a);
+    }).forEach(function(b){
+      var brw = aiEnsureRewards(b);
+      var li = el('li');
+      li.appendChild(el('b', '', b.name));
+      li.appendChild(document.createTextNode(' · '));
+      li.appendChild(el('span', 'num', aiStanding(b) + ' standing'));
+      li.appendChild(document.createTextNode(' · ' + brw.points + ' pts · 💰 best ' + fmtUsd(brw.bestEarnings || 0)));
+      li.appendChild(document.createTextNode(brw.tier > 0
+        ? ' · 🏆 ' + AI_REWARD_TIERS[brw.tier - 1].name
+        : ' · ' + Math.max(0, AI_REWARD_TIERS[0].pts - brw.points) + ' pts to ' + AI_REWARD_TIERS[0].name));
+      if (brw.streak >= 3) li.appendChild(document.createTextNode(' · 🔥 ' + brw.streak + '-win streak'));
+      if (b.chase) li.appendChild(document.createTextNode(' · 🏃 chasing #1 (' + (b.chaseGap || 0) + ' standing back)'));
+      ol.appendChild(li);
+    });
+    lb.appendChild(ol);
+    box.appendChild(lb);
+    } catch (lbErr) { if (window.console && console.error) console.error('Sleepy Runners: leaderboard render failed', lbErr); }
+  }
+  AI.bots.forEach(function(bot){
+    if (bot.kind === 'banky') return; /* V1 placement fix (Cory): Banky is NOT a catalog row — his home is the fresh section at the top of the Beta (renderBankyHome). */
+    box.appendChild(buildAiBotCard(bot));
   });
 }
 function renderAiCompare(){
@@ -11445,6 +11478,7 @@ function renderAi(){
       box.appendChild(el('p', 'compare-note', 'Sleepy hit a snag drawing your bot list — your bots and their records are safe and still saved. Reopen the app to try again, and if it keeps happening, tell Sleepy.'));
     }
   }
+  try { renderBankyHome(); } catch (bhErr) { if (window.console && console.error) console.error('Sleepy Runners: renderBankyHome failed', bhErr); }
   try { renderAiCompare(); } catch (cmpErr) { if (window.console && console.error) console.error('Sleepy Runners: renderAiCompare failed', cmpErr); }
   if (typeof renderInherit === 'function') { try { renderInherit(); } catch (inhErr) { if (window.console && console.error) console.error('Sleepy Runners: renderInherit failed', inhErr); } }
   if (typeof renderOwnerHarvest === 'function') { try { renderOwnerHarvest(); } catch (harvErr) { if (window.console && console.error) console.error('Sleepy Runners: renderOwnerHarvest failed', harvErr); } }
@@ -12134,7 +12168,11 @@ function wireAiBeta(){
     aiRenderUnderstand();
   });
   var deleteArmed = {};
-  $('aiCatalog').addEventListener('click', function(e){
+  /* Card actions delegate from the whole Beta view (#aiView): catalog
+     cards live in #aiCatalog and Banky's card lives up top in
+     #bankyHome — both inside #aiView, and [data-ai-act] buttons
+     exist only on bot cards, so the wider net changes nothing else. */
+  $('aiView').addEventListener('click', function(e){
     var b = e.target.closest ? e.target.closest('[data-ai-act]') : null;
     if (!b) return;
     var bot = aiBot(b.getAttribute('data-ai-id'));
@@ -12209,11 +12247,11 @@ function wireAiBeta(){
   });
   /* v46 rename field: Enter saves, Escape cancels, and the draft
      survives the catalog's background re-renders while typing. */
-  $('aiCatalog').addEventListener('input', function(e){
+  $('aiView').addEventListener('input', function(e){
     var inp = e.target.closest ? e.target.closest('[data-ai-rename-input]') : null;
     if (inp) aiRenameDraft = inp.value;
   });
-  $('aiCatalog').addEventListener('keydown', function(e){
+  $('aiView').addEventListener('keydown', function(e){
     var inp = e.target.closest ? e.target.closest('[data-ai-rename-input]') : null;
     if (!inp) return;
     var bot = aiBot(inp.getAttribute('data-ai-rename-input'));
