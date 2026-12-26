@@ -3520,6 +3520,7 @@ function effectiveRows(){
 }
 var GT = 'https://api.geckoterminal.com/api/v2/networks/solana';
 var DS_TOKENS = 'https://api.dexscreener.com/tokens/v1/solana/';
+var DS_PROFILES = 'https://api.dexscreener.com/token-profiles/latest/v1';
 var SOL_MINT = 'So11111111111111111111111111111111111111112';
 var RPC = 'https://api.mainnet-beta.solana.com';
 var PUMP_DEXES = { 'pump-fun': 1, 'pumpswap': 1 };
@@ -3550,6 +3551,7 @@ var S = {
   mode: 'turbo', filter: 'runners', query: '', paused: false, hidden: document.hidden,
   live: false, rateLimited: false, backoff: 0, timer: 0, gapTimer: 0, inflight: null,
   lastFetchStart: 0, lastOk: 0, newAt: 0, dexAt: 0, hotAt: 0, solAt: 0,
+  lastIntakeAt: 0, fallbackAt: 0, fallbackBusy: false, fallbackLogAt: 0, fallbackMints: {},
   hot: [], newp: [], watch: {}, solPx: SNAPSHOT_SOL, solLive: false,
   tapeOn: false, tapeWs: null, tapeRetry: 0, tapeTimer: 0,
   chartMint: null, chartFollow: true, chartTf: '5s', chartZoomExp: 0,
@@ -3731,6 +3733,7 @@ function dedupe(list){
 function absorb(list){
   list.forEach(function(t){
     var old = pool[t.mint];
+    if (!old) S.lastIntakeAt = Date.now(); // a fresh launch just arrived, from any source
     if (!old || old.seen <= t.seen) {
       if (old) { // keep discovery facts a later source may not report
         if (!t.created && old.created) t.created = old.created;
@@ -3750,8 +3753,56 @@ function absorb(list){
         }
       }
       pool[t.mint] = t;
+      if (t.price != null && t.price > 0 && S.fallbackMints[t.mint]) delete S.fallbackMints[t.mint];
     }
   });
+}
+/* Fallback intake (2026-12-26): GeckoTerminal's new_pools is the
+   app's only source of fresh launches, and when it fails the pool
+   starves in silence — Banky judges nothing and logs nothing.
+   DexScreener's latest token profiles are the second source. They
+   carry no price and no birth time, so each Solana pump.fun mint
+   lands as a stub in the tape stub's shape (first sighting stands
+   in for created/seen) and the normal DexScreener batch in
+   refresh() prices it on the next pass — the pair's real facts,
+   pairCreatedAt included, replace the stub's on absorb. */
+function fromProfiles(arr){
+  var out = [], seenM = {};
+  (Array.isArray(arr) ? arr : []).forEach(function(p){
+    if (!p || p.chainId !== 'solana') return;
+    var mint = p.tokenAddress || '';
+    if (!MINT_RE.test(mint) || !/pump$/.test(mint) || seenM[mint]) return;
+    seenM[mint] = 1;
+    out.push({ mint: mint, pool: '', dex: 'pump-fun', symbol: '???', name: '',
+      price: null, m5: null, h1: null, h6: null, h24: null,
+      vol24: null, vol5: null, buys5: null, sells5: null,
+      liq: null, mcap: null, created: Date.now(), seen: Date.now(),
+      devBuySol: null });
+  });
+  return out;
+}
+function fallbackIntake(){
+  var now = Date.now();
+  if (S.fallbackBusy || now - S.fallbackAt < 30000) return;
+  S.fallbackBusy = true; S.fallbackAt = now;
+  getJSON(DS_PROFILES).then(function(json){
+    S.fallbackBusy = false;
+    var stubs = fromProfiles(json).filter(function(t){ return !pool[t.mint]; });
+    if (!stubs.length) return;
+    stubs.forEach(function(t){ S.fallbackMints[t.mint] = t.seen; });
+    absorb(stubs);
+    queueRender('terminal'); queueRender('status');
+    if (Date.now() - S.fallbackLogAt > 300000) {
+      var banky = null;
+      if (typeof AI !== 'undefined' && AI && AI.bots) AI.bots.forEach(function(b){ if (b && b.kind === 'banky') banky = b; });
+      if (banky) {
+        S.fallbackLogAt = Date.now();
+        aiLog(banky, '🌐 FALLBACK FEED — GeckoTerminal new pools unreachable, watching DexScreener latest launches', '', '', 0, null,
+          'the main launch feed failed or came back with nothing new, so fresh launches are arriving through DexScreener token profiles instead — stubs first, real prices from the usual DexScreener batch.');
+        aiSave();
+      }
+    }
+  }).catch(function(){ S.fallbackBusy = false; });
 }
 function allBotPositions(){
   if (typeof BOOKS === 'undefined' || !BOOKS.runners) return [];
@@ -4317,6 +4368,14 @@ function refresh(manual){
   function addDexMint(m){ if (m && !dexSeen[m] && dexMints.length < 30) { dexSeen[m] = 1; dexMints.push(m); } }
   if (S.chartMint) addDexMint(S.chartMint);
   if (runnersRunning) BOOKS.runners.positions.forEach(function(x){ addDexMint(x.mint); });
+  // Fallback stubs carry no price — price them ahead of the scored
+  // slice or they may never make the batch and Banky can never judge
+  // them. Empty whenever the main feed is healthy (no stubs exist).
+  Object.keys(S.fallbackMints).forEach(function(m){
+    var ft = pool[m];
+    if (!ft || (ft.price != null && ft.price > 0) || Date.now() - S.fallbackMints[m] > 21 * 60000) { delete S.fallbackMints[m]; return; }
+    addDexMint(m);
+  });
   Object.keys(pool).map(function(m){ return pool[m]; })
     .filter(function(t){ var a = ageSec(t); return a != null && a >= 15 && a <= 1260; })
     .map(function(t){ return [runnerScore(t), t]; })
@@ -4335,10 +4394,10 @@ function refresh(manual){
     if (S.inflight !== ctrl) return;
     S.inflight = null;
     if (ctrl.signal.aborted) return;
-    var ok = false, limited = false;
+    var ok = false, limited = false, newFailed = false, newFresh = 0;
     res.forEach(function(r, i){
-      if (r.status === 'rejected') { if (r.reason && r.reason.status === 429) limited = true; return; }
-      if (kinds[i] === 'new') { S.newp = dedupe(fromGecko(r.value)); S.newAt = Date.now(); absorb(S.newp); ok = true; }
+      if (r.status === 'rejected') { if (r.reason && r.reason.status === 429) limited = true; if (kinds[i] === 'new') newFailed = true; return; }
+      if (kinds[i] === 'new') { S.newp = dedupe(fromGecko(r.value)); S.newAt = Date.now(); newFresh = S.newp.filter(function(t){ return !pool[t.mint]; }).length; absorb(S.newp); ok = true; }
       else if (kinds[i] === 'dex') {
         absorb(fromDex(r.value)); S.dexAt = Date.now(); ok = true;
       }
@@ -4347,6 +4406,10 @@ function refresh(manual){
         if (rows.length && rows[0].price) { S.solPx = rows[0].price; S.solLive = true; S.solAt = Date.now(); }
       }
     });
+    /* The main launch feed failed or brought nothing new — engage
+       the DexScreener profiles fallback so fresh coins keep
+       arriving (throttled inside fallbackIntake). */
+    if (newFailed || !newFresh) fallbackIntake();
     prunePool();
     if (ok) { S.live = true; S.lastOk = Date.now(); S.backoff = 0; S.rateLimited = false; }
     else { S.rateLimited = limited; S.backoff = Math.min(3, S.backoff + 1); }
@@ -4427,6 +4490,7 @@ function addTapeItem(m){
   var devBuy = num(m.solAmount);
   var existing = pool[m.mint];
   if (!existing) {
+    S.lastIntakeAt = Date.now();
     pool[m.mint] = { mint: m.mint, pool: '', dex: 'pump-fun', symbol: sym, name: name,
       price: null, m5: null, h1: null, h6: null, h24: null,
       vol24: null, vol5: null, buys5: null, sells5: null,
@@ -11802,7 +11866,7 @@ function aiTickBot(bot){
    - Paper only. Every decision (entries, passes, failures) lands
      in his log — the data collected through V1 is the point. */
 var BKY = { endpoint: '', model: 'banky-fast', cfgAt: 0, checking: false,
-  status: 'unknown', inflight: false, backoffUntil: 0 };
+  status: 'unknown', inflight: false, backoffUntil: 0, bootAt: Date.now() };
 function bkyFetch(url, opts, timeoutMs){
   opts = opts || {};
   var ctrl = window.AbortController ? new AbortController() : null;
@@ -11954,12 +12018,27 @@ function bankyAsk(prompt){
       secs: Math.round((Date.now() - t0) / 100) / 10 };
   });
 }
+function bkyFeedWaitNote(bot){
+  /* No more silence (2026-12-26): while Banky is running, if no
+     fresh launch has entered the pool for over ~2 minutes, his log
+     says so — one line per ~5 minutes — instead of sitting frozen
+     with no explanation. This is the feed, not the brain. */
+  var now = Date.now();
+  var lastIn = Math.max(S.lastIntakeAt || 0, BKY.bootAt || 0);
+  if (now - lastIn < 120000) return;
+  if (bot.lastFeedWaitAt && now - bot.lastFeedWaitAt < 300000) return;
+  bot.lastFeedWaitAt = now;
+  aiLog(bot, '🌐 FEED WAITING — no fresh launches arriving (market feed), Banky is awake and watching.', '', '', 0, null,
+    'the launch feed has delivered nothing new for a while — the brain is fine and judging resumes the moment fresh coins land.');
+  aiSave();
+}
 function bankyTickBot(bot){
   aiTickExits(bot); // house-rule exits first — the brain never overrides them
   var now = Date.now();
   var scanStamp = Math.max(S.newAt || 0, S.dexAt || 0);
   var feedFresh = scanStamp && now - scanStamp < MODES[S.mode].poll * 2.5;
-  if (!feedFresh || scanStamp === bot.lastBankyScan) return;
+  if (!feedFresh) { bkyFeedWaitNote(bot); return; }
+  if (scanStamp === bot.lastBankyScan) return;
   bot.lastBankyScan = scanStamp;
   bankyScan(bot);
 }
@@ -11994,7 +12073,7 @@ function bankyScan(bot){
     if (cd && now - cd < 10 * 60000) return false;
     return true;
   }).sort(function(a, b){ return b.created - a.created; }).slice(0, 6);
-  if (!cands.length) return;
+  if (!cands.length) { bkyFeedWaitNote(bot); return; }
   BKY.inflight = true;
   var i = 0;
   function done(){
