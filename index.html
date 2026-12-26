@@ -1085,6 +1085,10 @@ body.wallet-live .pod-actions .buy.real-sell{background:rgba(240,138,138,.16);co
 .adv-details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--muted);font-size:13.5px}
 .ai-actions .btn{min-height:50px;flex:1 1 200px}
 .ai-catalog{display:grid;gap:12px;margin-top:12px}
+.banky-set{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}
+.banky-set label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:650;color:var(--muted)}
+.banky-set input{width:130px;padding:9px 10px;border-radius:10px;border:1px solid var(--line2);background:#0a0b0d;color:inherit;font-size:15px}
+.banky-status{margin-top:8px}
 .ai-bot-card{padding:15px 16px;border-radius:16px;background:#0f1013;border:1px solid var(--line2)}
 .ai-bot-card.running{border-color:rgba(92,225,216,.65);box-shadow:0 0 0 1px rgba(92,225,216,.25)}
 .ai-bot-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -2339,7 +2343,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     </button>
     <button class="set-row" type="button" data-settings-action="ai">
       <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M8 4h8"/><circle cx="9.5" cy="13.5" r="1" fill="currentColor"/><circle cx="14.5" cy="13.5" r="1" fill="currentColor"/></svg></span>
-      <span class="set-main"><span class="set-name">AI Beta <span class="new-badge">BETA</span></span><span class="set-sub">Its own area — create your own AI bot, beta test it paper-only, tune + version it. Sleepy Autopilot + Risk Runner live there too.</span></span>
+      <span class="set-main"><span class="set-name">AI Beta <span class="new-badge">BETA</span></span><span class="set-sub">Its own area — create your own AI bot, beta test it paper-only, tune + version it. Banky, the live-brain bot, lives there.</span></span>
       <span class="set-chev" aria-hidden="true">›</span>
     </button>
     <button class="set-row" type="button" id="replaySplashBtn">
@@ -2727,7 +2731,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <span class="portal-main">
       <span class="portal-kicker">AI BETA · PAPER-ONLY BOTS · ITS OWN AREA</span>
       <span class="portal-title">AI <b>Beta</b></span>
-      <span class="portal-sub">Create your own AI bot in plain English, beta test it on paper, keep it in your catalog with stats + log, then tune what it understands — every update versioned, before/after compared. Grab any bot's full transcript to birth a smarter new bot from it — or brain-swap the same bot in place — and bots that trade well earn reward bonuses up the ladder. Sleepy Autopilot + Risk Runner live in there too.</span>
+      <span class="portal-sub">Create your own AI bot in plain English, beta test it on paper, keep it in your catalog with stats + log, then tune what it understands — every update versioned, before/after compared. Grab any bot's full transcript to birth a smarter new bot from it — or brain-swap the same bot in place — and bots that trade well earn reward bonuses up the ladder. Banky, the live-brain bot, lives in there too.</span>
       <span class="portal-stats" id="aiPortalStats">No custom bots yet — build your first one.</span>
     </span>
     <span class="portal-enter">Enter AI Beta →</span>
@@ -3189,122 +3193,11 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <button class="btn btn-quiet" type="button" data-ai-top>↑ Back to AI Beta top</button>
     </div>
   </section>
-<section class="bot runners" id="botCard" aria-label="Sleepy Autopilot, built-in AI Beta bot">
-    <div class="bot-head">
-      <h2>Sleepy Autopilot <span style="color:var(--muted);font-size:13px;font-weight:650">· built-in AI Beta bot — cleanest filters, presses for you</span></h2>
-      <span class="paper-badge">AI BETA · PAPER ONLY · NO SIGNING</span>
-      <span class="risk-badge" id="botRiskBadge">FILTERS ON · PASSING IS NOT SAFE · SKYROCKETS + DEAD FILTERED</span>
-      <span class="bot-status" id="botStatus" role="status">Paused — built-in AI Beta bot. Start it and Sleepy presses on paper; your own paper presses live in The Game.</span>
-      <div class="bot-actions">
-        <button class="btn btn-acid btn-sm" type="button" id="botToggle">Start autopilot</button>
-        <button class="btn btn-tif btn-sm" type="button" id="botPreset">Cleanest Runner rules</button>
-        <button class="btn btn-quiet btn-sm" type="button" id="botReset">Reset</button>
-        <button class="btn btn-quiet btn-sm" type="button" id="botCopyLog">Copy log</button>
-      </div>
-    </div>
-    <p class="bot-other" id="botOther" role="status"></p>
-    <div class="bot-stats" id="botStats"></div>
-    <p class="bot-scan" id="botScan" role="status">Scanner idle — start the autopilot on the live feed and it will show what it scanned, what passed the filters (still not safe), and why the rest were skipped.</p>
-    <div class="bot-grid">
-      <div>
-        <details id="botRules">
-        <summary>Advanced — filter rules (tap to tune)</summary>
-        <div class="bot-settings" style="margin-top:12px">
-          <label>Paper bankroll<span class="fixed-money">$1,000 start — resets return to it, winnings grow past it</span></label>
-          <label>Entry per trade $<input id="botEntry" type="number" min="0.25" step="0.25" inputmode="decimal"></label>
-          <label>Max open positions<input id="botMaxOpen" type="number" min="1" max="10" step="1" inputmode="numeric"></label>
-          <label>Min liquidity $<input id="botMinLiq" type="number" min="0" step="100" inputmode="numeric"></label>
-          <label><span id="botMinVolLabel">Min 5m volume $</span><input id="botMinVol" type="number" min="0" step="250" inputmode="numeric"></label>
-          <label>Min age (seconds)<input id="botRunMinAge" type="number" min="0" max="600" step="5" inputmode="numeric"></label>
-          <label>Max age (minutes)<input id="botRunMaxAge" type="number" min="1" max="60" step="1" inputmode="numeric"></label>
-          <label>Min market cap $<input id="botRunMinMcap" type="number" min="0" step="500" inputmode="numeric"></label>
-          <label>Max market cap $<input id="botRunMaxMcap" type="number" min="1000" step="5000" inputmode="numeric"></label>
-          <label>Max dev buy (SOL)<input id="botMaxDevBuy" type="number" min="0" step="0.5" inputmode="decimal"></label>
-          <label>5m momentum min %<input id="botM5Min" type="number" step="1" inputmode="decimal"></label>
-          <label>5m momentum max %<input id="botM5Max" type="number" step="5" inputmode="decimal"></label>
-          <label>Confirm scans before buy<input id="botConfirm" type="number" min="1" max="5" step="1" inputmode="numeric"></label>
-          <label>Rug exit: liq drop −%<input id="botRugDrop" type="number" min="10" max="90" step="5" inputmode="numeric"></label>
-          <label>Bank half at % of entry<input id="botBankAt" type="number" min="5" step="5" inputmode="decimal"></label>
-          <label>Hard stop −%<input id="botStop" type="number" min="5" max="90" step="1" inputmode="numeric"></label>
-          <label>Runner trailing stop −%<input id="botTrail" type="number" min="5" max="90" step="1" inputmode="numeric"></label>
-          <label>Max hold (minutes)<input id="botMaxHold" type="number" min="5" step="5" inputmode="numeric"></label>
-          <label>Slippage tolerance %<input id="botSlip" type="number" min="0" max="50" step="0.5" inputmode="decimal"></label>
-          <label>Priority + tip (SOL)<input id="botPriority" type="number" min="0" step="0.0002" inputmode="decimal"></label>
-          <label>Sell tax %<input id="botSellTax" type="number" min="0" max="50" step="0.5" inputmode="decimal"></label>
-        </div>
-        <h4 style="margin-top:16px" id="botHuntTitle">How the filters decide — and why the board is often empty</h4>
-        <ol class="bot-hunt" id="huntRunners">
-          <li><b>Running up, in the window.</b> 30 seconds to 5 minutes old, market cap <b>$4K–$30K</b>, 5m momentum <b>+20% to +150%</b>. Under that it isn't running yet; over that it already ran and you're the exit.</li>
-          <li><b>No coin is safe — passing is not safe.</b> A coin that passes is only less-bad right now: it can still rug, get dumped on, or go to zero in seconds. Most fresh coins do. That is why the board is often empty and why near-misses are watch-only with buys locked.</li>
-          <li><b>Skyrocket / dev-loaded = filtered out.</b> Dev buy over <b>2 SOL</b> at mint, market cap already too high for its age, already graduated, or one whale-sized average trade — skipped, no matter how green the candle is. That's the dev pumping it stupidly high before you ever had a chance.</li>
-          <li><b>Dead status = filtered out.</b> Liquidity under <b>$1.8K</b>, 5m volume under <b>$1K</b>, fewer than <b>12 buys</b>, buys not clearly beating sells, missing buy/sell data, wash churn, or already dumping 40% off its peak — skipped. If the status doesn't look right, it doesn't list and nobody's press touches it.</li>
-          <li><b>One bot, learning correctly.</b> $1.25 paper entries, one buy per scan, best cleanest setup wins, must pass <b>2 straight scans</b> without going vertical or dumping. Bank half at <b>+50% of the entry</b>, −35% stop needs a second harder dip, liquidity pulled 30% bails instantly, 20-minute time exit. Judge it after 20+ closed trades in the log — that's the lesson, on fake money.</li>
-        </ol>
-        <p class="bot-note" id="noteRunners">Turbo mode (10s refresh, in ☰ Settings → Performance) fits this window best. Fills model real money: curve impact by liquidity, 1% curve fee, 0.0012 SOL priority+tip at the live SOL price, latency drift, 5% slippage tolerance (beat it and the fill fails), partial/no fill on a rug, glitch quotes rejected. Passing means less-bad right now, never safe — most fresh coins still go to zero, so this stays paper until the log proves green. It can never sign a real transaction.</p>
-        </details>
-      </div>
-      <div>
-        <h4>Open paper positions</h4>
-        <ul class="bot-pos" id="botPositions"></ul>
-        <h4 style="margin-top:16px">Trade log</h4>
-        <ul class="bot-log" id="botLog"></ul>
-      </div>
-    </div>
-    <div class="area-back-row">
-      <button class="btn btn-quiet" type="button" data-ai-top>↑ Back to AI Beta top</button>
-    </div>
-  </section>
+<!-- V1: this built-in preset bot was replaced by Banky (see the AI Beta catalog). -->
 
-<section class="risk" id="riskCard" aria-label="Risk Runner, built-in AI Beta bot">
-    <div class="bot-head">
-      <h2>Risk Runner bot <span style="color:var(--muted);font-size:13px;font-weight:650">· built-in AI Beta bot — separate book, your Game money is untouched</span></h2>
-      <span class="paper-badge">AI BETA · PAPER ONLY · NO SIGNING</span>
-      <span class="risk-badge">TAKES ALL RISK · SKYROCKETS + DEAD STATUS WELCOME</span>
-      <span class="bot-status" id="riskStatus" role="status">Paused — start it and it chases the hottest pump.fun runner on paper, filters be damned.</span>
-      <div class="bot-actions">
-        <button class="btn btn-acid btn-sm" type="button" id="riskToggle">Start Risk Runner</button>
-        <button class="btn btn-tif btn-sm" type="button" id="riskPreset">Full-send rules</button>
-        <button class="btn btn-quiet btn-sm" type="button" id="riskReset">Reset</button>
-        <button class="btn btn-quiet btn-sm" type="button" id="riskCopyLog">Copy detailed log</button>
-      </div>
-    </div>
-    <p class="bot-other">This is the learning lab: every entry logs the full measurements, the exact settings in force, the fill breakdown and the outcome — so the log teaches how to tune a risk bot correctly. Paper only, sane-price caps still apply so glitched quotes never fake a win.</p>
-    <div class="bot-stats" id="riskStats"></div>
-    <p class="bot-scan" id="riskScan" role="status">Scanner idle — start Risk Runner on the live feed and it will show what it chased and what it skipped.</p>
-    <div class="bot-grid">
-      <div>
-        <details id="riskRules">
-        <summary>Advanced — risk tuning (tap to tune)</summary>
-        <div class="bot-settings" style="margin-top:12px">
-          <label>Paper bankroll<span class="fixed-money">$1,000 start — resets return to it, winnings grow past it</span></label>
-          <label>Entry per trade $<input data-risk-cfg="entry" type="number" min="0.25" step="0.25" inputmode="decimal"></label>
-          <label>Max open positions<input data-risk-cfg="maxOpen" type="number" min="1" max="10" step="1" inputmode="numeric"></label>
-          <label>Min 5m momentum %<input data-risk-cfg="minM5" type="number" step="10" inputmode="decimal"></label>
-          <label>Max age (minutes)<input data-risk-cfg="maxAgeMin" type="number" min="1" max="60" step="1" inputmode="numeric"></label>
-          <label>Min liquidity $<input data-risk-cfg="minLiq" type="number" min="0" step="100" inputmode="numeric"></label>
-          <label>Max dev buy (SOL)<input data-risk-cfg="maxDevBuySol" type="number" min="0" step="1" inputmode="decimal"></label>
-          <label>Bank half at % of entry<input data-risk-cfg="bankAtPct" type="number" min="5" step="5" inputmode="decimal"></label>
-          <label>Hard stop −%<input data-risk-cfg="stopPct" type="number" min="5" max="95" step="5" inputmode="numeric"></label>
-          <label>Trailing stop −%<input data-risk-cfg="trailPct" type="number" min="5" max="95" step="5" inputmode="numeric"></label>
-          <label>Rug exit: liq drop −%<input data-risk-cfg="rugDropPct" type="number" min="10" max="95" step="5" inputmode="numeric"></label>
-          <label>Max hold (minutes)<input data-risk-cfg="maxHoldMin" type="number" min="1" step="1" inputmode="numeric"></label>
-          <label>Slippage tolerance %<input data-risk-cfg="slipPct" type="number" min="0" max="50" step="1" inputmode="decimal"></label>
-          <label>Priority + tip (SOL)<input data-risk-cfg="prioritySol" type="number" min="0" step="0.0002" inputmode="decimal"></label>
-        </div>
-        <p class="bot-note">Full-send defaults: hottest 5m momentum wins, no dev-buy cap (99 SOL), no liquidity floor, no confirmation scans, −50% hard stop with no second-dip mercy, bank half at +50% of entry, −40% trail, 10-minute max hold. Tune one knob at a time and judge by expectancy in the stats — that's the lesson. Every trade snapshots these settings into its log line, so you can see exactly which tuning produced which outcome.</p>
-        </details>
-      </div>
-      <div>
-        <h4>Open risk positions</h4>
-        <ul class="bot-pos" id="riskPositions"></ul>
-        <h4 style="margin-top:16px">Detailed trade log · measurements · settings · outcome</h4>
-        <ul class="bot-log" id="riskLog"></ul>
-      </div>
-    </div>
-    <div class="area-back-row">
-      <button class="btn btn-quiet" type="button" data-ai-top>↑ Back to AI Beta top</button>
-    </div>
-  </section>
+
+<!-- V1: this built-in preset bot was replaced by Banky (see the AI Beta catalog). -->
+
 <section class="ai-beta" id="resurrectCard" aria-label="Resurrect Box — the brains of busted bots wait here">
     <div class="game-head">
       <h2>⚰️ The Resurrect Box</h2>
@@ -7627,6 +7520,12 @@ function loadBooks(){
 }
 var BOOKS = loadBooks();
 var BOT = BOOKS.runners;
+/* V1 (2026-12-25): Sleepy Autopilot is retired as an AI Beta bot —
+   Banky runs the Beta now. This book stays because it is also The
+   Game's paper book: botTickBook keeps processing its exits on live
+   data, but the autopilot's Beta card and toggle are gone, so it can
+   never be switched back on — its own entries stay off for good. */
+if (BOT.running) BOT.running = false;
 function saveBot(){
   try { localStorage.setItem(BOT_KEY, JSON.stringify(BOOKS)); } catch (e) { /* preview may block storage */ }
 }
@@ -8061,9 +7960,13 @@ function botStopConfirmed(pos, value, now){
   return false;
 }
 function botTick(){
-  if (S.live && BOT.running) botTickBook(); // never trade paper on stale snapshot data
-  if (S.live && typeof RISK !== 'undefined' && RISK.running) riskTickBook();
-  if (S.live && typeof aiTick === 'function') aiTick(); // AI Beta custom bots, paper only
+  /* V1: botTickBook always runs on live data so the shared Game
+     book's exits (bank-half / stop / rug bail / time exit) keep
+     processing; its ENTRIES stay gated on BOT.running inside, and
+     V1 retired the autopilot, so BOT.running stays off. Risk Runner
+     is retired — Banky runs the Beta now. */
+  if (S.live) botTickBook();
+  if (S.live && typeof aiTick === 'function') aiTick(); // AI Beta bots (Banky + custom), paper only
   queueRender('bot');
 }
 function botTickBook(){
@@ -8210,7 +8113,8 @@ function syncBotInputs(){
   BOT_FIELDS.forEach(function(f){ var i = $(f[0]); if (i && document.activeElement !== i) i.value = BOT.cfg[f[1]]; });
 }
 function syncBotModeUI(){
-  document.querySelector('.bot').classList.add('runners');
+  var botEl = document.querySelector('.bot');
+  if (botEl) botEl.classList.add('runners');
   syncBotInputs();
 }
 /* ---------- v43: signed view renders (the tab-switch fix) ----------
@@ -8317,6 +8221,7 @@ function renderBot(force){
     ['Cash / open', fmtUsd(BOT.cash) + ' · ' + BOT.positions.length + '/' + cfg.maxOpen, ''],
     ['Closed · win rate', BOT.closed + ' · ' + (BOT.closed ? Math.round(BOT.wins / BOT.closed * 100) + '%' : '—'), '']
   ];
+  if (!$('botStats')) { renderGame(); S.botRendered = true; renderBot._sig = bsig; return; } // V1: the Autopilot card left the Beta; The Game render still runs
   $('botStats').innerHTML = stats.map(function(s){
     return '<div><span>' + s[0] + '</span><b class="' + s[2] + '">' + s[1] + '</b></div>';
   }).join('');
@@ -9638,6 +9543,7 @@ function aiBotBusted(bot){
      can't fund even the floor entry. A bot holding positions is
      never busted while they live — their value isn't cash yet. */
   if (!bot) return false;
+  if (bot.kind === 'banky') return false; /* V1: Banky IS the Beta — he never busts out of the catalog */
   if (bot.positions && bot.positions.length) return false;
   return typeof bot.cash !== 'number' || !isFinite(bot.cash) || bot.cash < BUST_FLOOR;
 }
@@ -10225,7 +10131,7 @@ function aiParseWords(cfg){
   return { cfg: c, understood: understood };
 }
 function aiDescribe(cfg){
-  var style = cfg.style === 'risk' ? 'full-send risk' : cfg.style === 'balanced' ? 'balanced' : 'cleanest filters only (still not safe)';
+  var style = cfg.style === 'banky' ? 'live brain — full-market firehose, no filter fence' : cfg.style === 'risk' ? 'full-send risk' : cfg.style === 'balanced' ? 'balanced' : 'cleanest filters only (still not safe)';
   return [
     'Style: ' + style + ' · entry ' + fmtUsd(cfg.entry) + ' paper · bankroll ' + fmtUsd(cfg.bankroll) + ' · max ' + cfg.maxOpen + ' open',
     'Filters: age ≤ ' + cfg.maxAgeMin + 'm · liquidity ≥ ' + fmtUsd(cfg.minLiq) + ' · 5m volume ≥ ' + fmtUsd(cfg.minVol) +
@@ -11358,6 +11264,7 @@ function renderAiCatalog(){
     }
     head.appendChild(el('span', 'ai-ver', 'v' + bot.version));
     if (bot.parentName) head.appendChild(el('span', 'lineage-tag', '🧬 LEARNED FROM ' + bot.parentName.toUpperCase()));
+    if (bot.kind === 'banky') head.appendChild(el('span', 'reward-tag', '🧠 LIVE BRAIN · BANKY-FAST'));
     if (bot.swaps) head.appendChild(el('span', 'lineage-tag', '🧠 BRAIN ×' + bot.swaps));
     var rw = aiEnsureRewards(bot);
     if (rw.tier > 0) {
@@ -11367,7 +11274,9 @@ function renderAiCatalog(){
     if (bot.chase) head.appendChild(el('span', 'reward-tag', '🏃 CHASING #1 · ' + (bot.chaseGap || 0) + ' PTS BACK'));
     head.appendChild(el('span', 'ai-run-state', bot.running ? '● BETA TESTING · PAPER' : '○ PAUSED'));
     card.appendChild(head);
-    card.appendChild(el('p', 'ai-bot-sub', aiDescribe(bot.cfg).join(' · ')));
+    card.appendChild(el('p', 'ai-bot-sub', bot.kind === 'banky'
+      ? 'The live brain: banky-fast on Rebel Rose reads the full pump.fun firehose — no cleanest-filter fence — and calls his own entries. You set his bank and his per-position entry below; exits run the house rules (bank half at +50% of entry · −35% stop · instant bail on a 30% liquidity pull · 20-minute time exit, banked runners exempt). Paper only — his log is learning data, never real money.'
+      : aiDescribe(bot.cfg).join(' · ')));
     var equity = aiEquity(bot);
     var winRate = bot.closed ? Math.round(bot.wins / bot.closed * 100) + '%' : '—';
     var stats = el('div', 'ai-stats');
@@ -11402,6 +11311,29 @@ function renderAiCatalog(){
         return pos.symbol + ' ' + fmtUsd(botNetValue(pos, pos.lastPrice, { cfg: bot.cfg }));
       }).join(' · ')));
     }
+    if (bot.kind === 'banky') {
+      var bset = el('div', 'banky-set');
+      var bLab1 = el('label', '', 'His paper bank $');
+      var bIn1 = el('input', 'banky-bank-in');
+      bIn1.type = 'number'; bIn1.min = '10'; bIn1.max = '1000'; bIn1.step = '1'; bIn1.inputMode = 'decimal';
+      bIn1.value = bot.cfg.bankroll;
+      bIn1.setAttribute('aria-label', 'Banky paper bank in dollars');
+      bLab1.appendChild(bIn1); bset.appendChild(bLab1);
+      var bLab2 = el('label', '', 'Per position $');
+      var bIn2 = el('input', 'banky-entry-in');
+      bIn2.type = 'number'; bIn2.min = '0.25'; bIn2.step = '0.25'; bIn2.inputMode = 'decimal';
+      bIn2.value = bot.cfg.entry;
+      bIn2.setAttribute('aria-label', 'Banky entry per position in dollars');
+      bLab2.appendChild(bIn2); bset.appendChild(bLab2);
+      var bBtn = el('button', 'btn btn-tif btn-sm', 'Set his numbers');
+      bBtn.type = 'button'; bBtn.dataset.aiAct = 'banky-set'; bBtn.dataset.aiId = bot.id;
+      bset.appendChild(bBtn);
+      card.appendChild(bset);
+      var bstat = el('p', 'ai-bot-sub banky-status');
+      bstat.setAttribute('data-banky-status', '');
+      bstat.textContent = bkyStatusText();
+      card.appendChild(bstat);
+    }
     var actions = el('div', 'ai-bot-actions');
     function actBtn(label, act, cls){
       var b = el('button', 'btn ' + (cls || 'btn-quiet') + ' btn-sm', label);
@@ -11409,13 +11341,15 @@ function renderAiCatalog(){
       actions.appendChild(b);
     }
     actBtn(bot.running ? 'Pause beta test' : '▶ Beta test · paper', 'toggle', bot.running ? 'btn-quiet' : 'btn-acid');
-    actBtn('Tune / update', 'tune', 'btn-tif');
-    actBtn('Compare versions', 'compare');
     actBtn('📋 Grab log', 'grab');
-    actBtn('🧬 New bot from log', 'inherit', 'btn-tif');
-    actBtn('🧠 Brain-swap me', 'swap', 'btn-tif');
-    actBtn('🧬 Export brain', 'export');
-    actBtn('Delete', 'delete');
+    if (bot.kind !== 'banky') {
+      actBtn('Tune / update', 'tune', 'btn-tif');
+      actBtn('Compare versions', 'compare');
+      actBtn('🧬 New bot from log', 'inherit', 'btn-tif');
+      actBtn('🧠 Brain-swap me', 'swap', 'btn-tif');
+      actBtn('🧬 Export brain', 'export');
+      actBtn('Delete', 'delete');
+    }
     card.appendChild(actions);
     var det = el('details');
     det.appendChild(el('summary', '', 'Bot log · ' + bot.log.length + ' entries'));
@@ -11728,7 +11662,12 @@ function aiCandidateCheck(bot, t, cfg){
   if (t.devBuySol != null && t.devBuySol > cfg.maxDevBuySol && cfg.style !== 'risk') return false;
   return true;
 }
-function aiTickBot(bot){
+function aiTickExits(bot){
+  /* The house-rule exits, shared by every Beta bot. V1: Banky runs
+     these exact exits too — his brain makes ENTRY calls only; the
+     exits are the house rules (bank half at +bankAtPct% of entry,
+     −stopPct% stop, instant bail on a rugDropPct% liquidity pull,
+     maxHoldMin time exit, banked runners exempt from the clock). */
   var cfg = bot.cfg, now = Date.now();
   var freshScan = S.lastOk && S.lastOk !== bot.lastExitScan;
   if (freshScan) bot.lastExitScan = S.lastOk;
@@ -11779,6 +11718,10 @@ function aiTickBot(bot){
       aiSell(bot, pos, 1, 'TIME EXIT', 'max hold ' + cfg.maxHoldMin + 'm reached');
     }
   });
+}
+function aiTickBot(bot){
+  var cfg = bot.cfg, now = Date.now();
+  aiTickExits(bot);
   var scanStamp = Math.max(S.newAt || 0, S.dexAt || 0);
   var feedFresh = scanStamp && now - scanStamp < MODES[S.mode].poll * 2.5;
   if (!feedFresh || scanStamp === bot.lastScanAt) return;
@@ -11796,10 +11739,277 @@ function aiTickBot(bot){
     });
   if (candidates.length) aiEntry(bot, candidates[0]);
 }
+/* ---------- V1: Banky — the live brain takes over the AI Beta ----------
+   Cory's V1 spec (2026-12-25): the Beta's preset bots (Sleepy
+   Autopilot, Risk Runner) are replaced by ONE bot — Banky. His
+   brain is the banky-fast model on Rebel Rose, named ONLY by
+   version.json (bankyEndpoint + bankyModel), the same manifest
+   pattern as Ask Sleepy's assistantEndpoint/assistantModel.
+   - Entries are the BRAIN's calls: on each fresh scan he reads the
+     FULL pump.fun pool (the firehose — no cleanest-filter fence,
+     no safety-net filters; the Beta faces the full market at full
+     risk, per Cory's Dec 24 Full Market correction) and judges
+     fresh coins from the exact snapshot format the shadow run
+     proved: "Snapshot: coin $SYM, Ns old, liquidity $X, buys B vs
+     sells S in last 5 min, price +P% in 5 min, market cap $M,
+     first sighting, no trend yet. Decide." — answered with the
+     DECISION / SIZE / REASON / RISK block, think:false, 110-token
+     cap, via Ollama /api/generate.
+   - His settings are the app's Simple pattern: the USER picks his
+     bankroll and his per-position entry on his card. An ENTER
+     (size > 0) opens a paper position at the user's entry against
+     the user's bank — never more, never his own invention.
+   - Exits are NOT the brain's job in v1: aiTickExits runs the
+     house rules (bank half at +50% of entry, −35% stop, instant
+     bail on a 30% liquidity pull, 20-minute time exit, banked
+     runners exempt).
+   - Fail-safe: a failed / timed-out / unparseable brain call makes
+     NO entry and is logged as a failure. Nothing is invented.
+   - Paper only. Every decision (entries, passes, failures) lands
+     in his log — the data collected through V1 is the point. */
+var BKY = { endpoint: '', model: 'banky-fast', cfgAt: 0, checking: false,
+  status: 'unknown', inflight: false, backoffUntil: 0 };
+function bkyFetch(url, opts, timeoutMs){
+  opts = opts || {};
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var killer = 0;
+  if (ctrl) { opts.signal = ctrl.signal; killer = setTimeout(function(){ ctrl.abort(); }, timeoutMs); }
+  return fetch(url, opts).then(function(r){ if (killer) clearTimeout(killer); return r; },
+    function(e){ if (killer) clearTimeout(killer); throw e; });
+}
+function bkyLoadConfig(){
+  if (BKY.checking) return;
+  BKY.checking = true; BKY.status = 'checking'; bkyRenderStatus();
+  var url = UPDATE_MANIFEST_URL +
+    (UPDATE_MANIFEST_URL.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+  bkyFetch(url, { cache: 'no-store' }, 6000).then(function(r){
+    if (!r.ok) throw new Error('manifest ' + r.status);
+    return r.json();
+  }).then(function(m){
+    var ep = (m && typeof m.bankyEndpoint === 'string') ? m.bankyEndpoint.trim() : '';
+    if (ep && !/^https?:\/\//i.test(ep)) ep = '';
+    BKY.endpoint = ep.replace(/\/+$/, '');
+    BKY.model = (m && typeof m.bankyModel === 'string' && m.bankyModel.trim())
+      ? m.bankyModel.trim() : 'banky-fast';
+    BKY.cfgAt = Date.now();
+    return bkyHealth();
+  }).catch(function(){
+    BKY.cfgAt = Date.now();
+    BKY.status = 'asleep'; BKY.checking = false; bkyRenderStatus();
+  });
+}
+function bkyHealth(){
+  if (!BKY.endpoint) {
+    BKY.status = 'asleep'; BKY.checking = false; bkyRenderStatus();
+    return Promise.resolve(false);
+  }
+  return bkyFetch(BKY.endpoint + '/api/tags', { cache: 'no-store' }, 5000).then(function(r){
+    BKY.status = r.ok ? 'awake' : 'asleep';
+    BKY.checking = false; bkyRenderStatus();
+    return r.ok;
+  }).catch(function(){
+    BKY.status = 'asleep'; BKY.checking = false; bkyRenderStatus();
+    return false;
+  });
+}
+function bkyStatusText(){
+  if (BKY.checking || BKY.status === 'checking') return 'Waking Banky’s brain on Rebel Rose…';
+  if (BKY.status === 'awake') return 'Brain awake — ' + BKY.model + ' on Rebel Rose is answering. Banky only enters on its calls.';
+  if (BKY.status === 'asleep') return 'Brain asleep — Rebel Rose is off or unreachable. Banky makes NO entries while it’s down, and never invents a call.';
+  return 'Brain not checked yet — it checks itself when Banky scans.';
+}
+function bkyRenderStatus(){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-banky-status]'), function(n){
+    n.textContent = bkyStatusText();
+  });
+}
+function bankyEnsure(){
+  var existing = null;
+  AI.bots.forEach(function(b){ if (b && b.kind === 'banky') existing = b; });
+  if (existing) {
+    if (!existing.bankyJudged || typeof existing.bankyJudged !== 'object') existing.bankyJudged = {};
+    return existing;
+  }
+  var cfg = aiDefaults();
+  cfg.style = 'banky';
+  cfg.bankroll = START_BANK;
+  cfg.entry = (typeof ENTRY_CFG !== 'undefined' ? ENTRY_CFG.standard : 1.25);
+  cfg.maxOpen = Math.max(1, Math.min(10, Math.floor(cfg.bankroll / Math.min(cfg.entry, cfg.bankroll))));
+  var bot = { id: 'banky', name: 'Banky', kind: 'banky', version: 1,
+    running: false, cfg: cfg, cash: cfg.bankroll, positions: [], log: [],
+    cooldown: {}, closed: 0, wins: 0, realized: 0, createdAt: Date.now(), lastScanAt: 0,
+    rewards: { points: 0, tier: 0, bonuses: 0, streak: 0, bestStreak: 0 }, careerV42: 1,
+    bankyJudged: {},
+    versions: [{ v: 1, ts: Date.now(),
+      note: 'Banky v1 — the live brain takes over the Beta (banky-fast on Rebel Rose, full-market firehose, paper only)',
+      cfg: Object.assign({}, cfg), stats: { closed: 0, wins: 0, pnl: 0 } }] };
+  aiLog(bot, '🧠 BANKY ONLINE', 'Banky', '', 0, null,
+    'v1 — Banky takes over the AI Beta. His brain is banky-fast on Rebel Rose: he reads the full pump.fun firehose (no cleanest-filter fence) and calls his own entries from live snapshots. You set his bank (' +
+    fmtUsd(cfg.bankroll) + ') and his per-position entry (' + fmtUsd(cfg.entry) +
+    ') on his card — he trades inside those numbers. Exits run the house rules: bank half at +50% of entry, −35% stop, instant bail on a 30% liquidity pull, 20-minute time exit for non-runners. Paper only — this log is learning data, never real money.');
+  /* Append, never unshift, and no aiSave here: seeding must not
+     disturb the existing fleet's order or rewrite the store on a
+     plain boot — Banky simply joins the catalog in memory, and the
+     next real save (any bot action) persists him like anyone else. */
+  AI.bots.push(bot);
+  return bot;
+}
+function bankyApplySettings(bot, bankRaw, entryRaw){
+  var bankIn = parseFloat(bankRaw), entryIn = parseFloat(entryRaw);
+  var bank = clampStartBank(isFinite(bankIn) ? bankIn : bot.cfg.bankroll);
+  var entry = (isFinite(entryIn) && entryIn >= 0.25) ? Math.round(entryIn * 100) / 100 : bot.cfg.entry;
+  if (entry > bank) entry = bank;
+  var delta = bank - bot.cfg.bankroll;
+  bot.cfg.bankroll = bank;
+  bot.cfg.entry = entry;
+  bot.cfg.maxOpen = Math.max(1, Math.min(10, Math.floor(bank / Math.min(entry, bank))));
+  if (delta) bot.cash = Math.max(0, bot.cash + delta);
+  bot.version += 1;
+  bot.versions.push({ v: bot.version, ts: Date.now(),
+    note: 'Your numbers — bank ' + fmtUsd(bank) + ', entry ' + fmtUsd(entry) + ' per position',
+    cfg: Object.assign({}, bot.cfg), stats: { closed: 0, wins: 0, pnl: 0 } });
+  aiLog(bot, '⚙️ YOUR NUMBERS', bot.name, '', 0, null,
+    'v' + bot.version + ' — you set his bank to ' + fmtUsd(bank) + ' and his entry to ' + fmtUsd(entry) +
+    ' per position (up to ' + bot.cfg.maxOpen + ' open). He trades inside those numbers; profit is uncapped past the bank.');
+  aiSave(); renderAi();
+  toast('Banky set: ' + fmtUsd(bank) + ' paper bank, ' + fmtUsd(entry) + ' a position — your numbers, his calls. Paper only.', 8000);
+}
+function bankySnapshot(t){
+  /* The shadow run's exact snapshot format (shadow_run.py). */
+  var now = Date.now();
+  var parts = ['coin $' + (t.symbol || '?')];
+  var ageS = t.created ? Math.floor((now - t.created) / 1000) : -1;
+  if (ageS >= 0) parts.push(ageS + 's old');
+  if (t.liq) parts.push('liquidity $' + Math.round(t.liq).toLocaleString('en-US'));
+  if (t.buys5 != null && t.sells5 != null)
+    parts.push('buys ' + t.buys5 + ' vs sells ' + t.sells5 + ' in last 5 min');
+  if (t.m5 != null)
+    parts.push('price ' + (t.m5 < 0 ? '-' : '+') + Math.abs(Math.round(t.m5)) + '% in 5 min');
+  if (t.mcap) parts.push('market cap $' + Math.round(t.mcap).toLocaleString('en-US'));
+  parts.push('first sighting, no trend yet');
+  return { prompt: 'Snapshot: ' + parts.join(', ') + '. Decide.', snap: parts.join(', ') };
+}
+function bankyParse(text){
+  /* The decision block: DECISION / SIZE / REASON / RISK, last line
+     wins per key (the shadow run's parsing rule). */
+  var d = { decision: 'UNKNOWN', size: NaN, reason: '', risk: '', raw: String(text || '').trim() };
+  String(text || '').split('\n').forEach(function(line){
+    var m = line.trim().match(/^(DECISION|SIZE|REASON|RISK)\s*:\s*(.*)$/i);
+    if (!m) return;
+    var k = m[1].toUpperCase(), v = m[2].trim();
+    if (k === 'DECISION') d.decision = v.toUpperCase();
+    else if (k === 'SIZE') d.size = parseFloat(v);
+    else if (k === 'REASON') d.reason = v;
+    else if (k === 'RISK') d.risk = v;
+  });
+  return d;
+}
+function bankyAsk(prompt){
+  /* The shadow run's exact call: Ollama /api/generate, think off,
+     110-token cap. */
+  var t0 = Date.now();
+  return bkyFetch(BKY.endpoint + '/api/generate', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: BKY.model, prompt: prompt, stream: false,
+      think: false, options: { num_predict: 110 } })
+  }, 120000).then(function(r){
+    if (!r.ok) throw new Error('brain HTTP ' + r.status);
+    return r.json();
+  }).then(function(body){
+    return { text: (body && body.response ? String(body.response) : '').trim(),
+      secs: Math.round((Date.now() - t0) / 100) / 10 };
+  });
+}
+function bankyTickBot(bot){
+  aiTickExits(bot); // house-rule exits first — the brain never overrides them
+  var now = Date.now();
+  var scanStamp = Math.max(S.newAt || 0, S.dexAt || 0);
+  var feedFresh = scanStamp && now - scanStamp < MODES[S.mode].poll * 2.5;
+  if (!feedFresh || scanStamp === bot.lastBankyScan) return;
+  bot.lastBankyScan = scanStamp;
+  bankyScan(bot);
+}
+function bankyScan(bot){
+  var cfg = bot.cfg, now = Date.now();
+  if (BKY.inflight || now < BKY.backoffUntil) return;
+  if (unbankedOpen(bot) >= cfg.maxOpen || bot.cash < cfg.entry) return;
+  if (!BKY.endpoint) {
+    if (!BKY.checking && now - BKY.cfgAt > 60000) bkyLoadConfig();
+    return;
+  }
+  if (!bot.bankyJudged || typeof bot.bankyJudged !== 'object') bot.bankyJudged = {};
+  var judgedKeys = Object.keys(bot.bankyJudged);
+  judgedKeys.forEach(function(m){ if (now - bot.bankyJudged[m] > 2 * 3600 * 1000) delete bot.bankyJudged[m]; });
+  if (judgedKeys.length > 300) {
+    judgedKeys.sort(function(a, b){ return bot.bankyJudged[a] - bot.bankyJudged[b]; })
+      .slice(0, judgedKeys.length - 300)
+      .forEach(function(m){ delete bot.bankyJudged[m]; });
+  }
+  /* The firehose: every fresh coin in the pool gets judged on first
+     sighting — no filter fence, no safety net. Only tradeability
+     sanity (a real price, a real birth time, a live quote) and the
+     bookkeeping guards (not held, not on cooldown, not judged). */
+  var cands = Object.keys(pool).map(function(m){ return pool[m]; }).filter(function(t){
+    if (!t || !t.price || t.price <= 0 || !t.created) return false;
+    if (now - t.seen > 45000) return false;
+    var ageS = (now - t.created) / 1000;
+    if (ageS < 5 || ageS > 30 * 60) return false;
+    if (bot.bankyJudged[t.mint]) return false;
+    if (bot.positions.some(function(x){ return x.mint === t.mint; })) return false;
+    var cd = bot.cooldown[t.mint];
+    if (cd && now - cd < 10 * 60000) return false;
+    return true;
+  }).sort(function(a, b){ return b.created - a.created; }).slice(0, 6);
+  if (!cands.length) return;
+  BKY.inflight = true;
+  var i = 0;
+  function done(){
+    BKY.inflight = false;
+    aiSave();
+    if (currentView === 'ai') renderAi(); else renderAiCatalog();
+  }
+  function step(){
+    if (i >= cands.length || !bot.running) { done(); return; }
+    var t = cands[i++];
+    if (bot.bankyJudged[t.mint]) { step(); return; }
+    bot.bankyJudged[t.mint] = Date.now();
+    if (unbankedOpen(bot) >= cfg.maxOpen || bot.cash < cfg.entry) { done(); return; }
+    var snap = bankySnapshot(t);
+    bankyAsk(snap.prompt).then(function(res){
+      var d = bankyParse(res.text);
+      BKY.status = 'awake'; bkyRenderStatus();
+      aiLog(bot, '🧠 ' + d.decision, t.symbol, t.mint, 0, null,
+        BKY.model + ' (' + res.secs + 's) · ' + (d.raw ? d.raw.replace(/\n/g, ' · ') : '(empty answer)') +
+        ' · snapshot: ' + snap.snap);
+      if (d.decision === 'ENTER' && d.size > 0) {
+        var live = pool[t.mint];
+        if (live && live.price > 0 && bot.running &&
+            unbankedOpen(bot) < cfg.maxOpen && bot.cash >= cfg.entry) {
+          aiEntry(bot, live);
+        } else {
+          aiLog(bot, '⏭ SKIP', t.symbol, t.mint, 0, null,
+            'Banky said ENTER but the coin moved on or the book filled first — no entry');
+          aiSave();
+        }
+      }
+      step();
+    }, function(err){
+      /* Fail-safe: NO entry, the failure is logged, and the brain
+         gets a minute before anyone asks it anything again. */
+      BKY.status = 'asleep'; BKY.backoffUntil = Date.now() + 60000; bkyRenderStatus();
+      aiLog(bot, '💤 BRAIN OFFLINE', t.symbol, t.mint, 0, null,
+        'brain call failed (' + (err && err.message ? err.message : 'unreachable') +
+        ') — NO entry made, nothing invented. Banky retries in a minute.');
+      done();
+    });
+  }
+  step();
+}
 function aiTick(){
+
   var any = false;
   aiRefreshChase(); // v42: standings first — Chase state is set before any bot scans
-  AI.bots.forEach(function(bot){ if (bot.running) { any = true; aiTickBot(bot); } });
+  AI.bots.forEach(function(bot){ if (bot.running) { any = true; if (bot.kind === 'banky') bankyTickBot(bot); else aiTickBot(bot); } });
   /* Bust evaluation point: a trade close happens inside a tick,
      so the sweep runs the moment the tick's trading is done —
      a bot that closed its last position under the floor deletes
@@ -11815,6 +12025,7 @@ function wireAiBeta(){
       input.setAttribute('aria-label', l.textContent.trim().split('\n')[0]);
   });
   aiLoad();
+  bankyEnsure(); // V1: Banky is seeded into the catalog on first boot and kept there
   aiBustSweep(); // boot evaluation point: a bot that ended last session under the floor busts now
   wireResurrectBox();
   wireBrainShare();
@@ -11975,7 +12186,13 @@ function wireAiBeta(){
       brainRenderExport();
       copyText(brainExportCode(bot), bot.name + '’s brain code copied — settings only (name + rules), no wallet, no keys, nothing personal in it. Send it to anyone; they paste it into Brain sharing below to run the same brain.');
       var bsp = $('brainSharePanel'); if (bsp) bsp.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } else if (act === 'banky-set') {
+      var bCard = b.closest ? b.closest('.ai-bot-card') : null;
+      var bkIn = bCard ? bCard.querySelector('.banky-bank-in') : null;
+      var enIn = bCard ? bCard.querySelector('.banky-entry-in') : null;
+      bankyApplySettings(bot, bkIn ? bkIn.value : '', enIn ? enIn.value : '');
     } else if (act === 'delete') {
+      if (bot.kind === 'banky') { toast('Banky is the Beta’s bot — he stays. Pause his beta test if you want him quiet.'); return; }
       if (!deleteArmed[bot.id]) {
         deleteArmed[bot.id] = true;
         b.textContent = 'Tap again to delete';
@@ -13616,10 +13833,10 @@ function safeStep(fn){ try { var r = fn(); if (r && r.catch) r.catch(function(){
 safeStep(initView);
 safeStep(playSplash);
 safeStep(function(){ bootStatus('Loading the board…'); absorb(S.hot); });
-safeStep(wireBot);
+/* V1: wireBot retired with the Autopilot card — Banky runs the Beta. */
 safeStep(wireChartZoom);
 safeStep(wireGame);
-safeStep(wireRisk);
+/* V1: wireRisk retired with the Risk Runner card. */
 safeStep(wireWallet);
 safeStep(wireAppLock);
 safeStep(wireAiBeta);

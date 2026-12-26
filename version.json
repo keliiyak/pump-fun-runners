@@ -1,10 +1,1 @@
-{
-  "apkFallbackUrl": "https://drive.google.com/uc?export=download&id=137cLEqSgzw8BE--2YO0bkV7J5v3BPXAD",
-  "apkUrl": "https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk",
-  "assistantEndpoint": "https://book-q4s81msrlj.tail9ed996.ts.net",
-  "assistantModel": "sleepy",
-  "major": false,
-  "notes": "Sleepy Runners v61 — a hard update that carries the girls' roll into the app itself. The opening splash and every refresh now play Bandit and Kaos doing their playful roll, built right into the app instead of depending on the page check landing — same roll, already on board the moment you install. Nothing else changed: the opening film, the App Lock waiting loop, your bots, settings, wallet and Ask Sleepy all work exactly as before.",
-  "pageVersion": "2026.12.25-7",
-  "version": "61.0"
-}
+{"apkFallbackUrl":"https://drive.google.com/uc?export=download&id=137cLEqSgzw8BE--2YO0bkV7J5v3BPXAD","apkUrl":"https://keliiyak.github.io/pump-fun-runners/Sleepy-Runners.apk","assistantEndpoint":"https://book-q4s81msrlj.tail9ed996.ts.net","assistantModel":"sleepy","bankyEndpoint":"https://desktop-rebelrose.tail9ed996.ts.net","bankyModel":"banky-fast","major":false,"notes":"Sleepy Runners v61 \u2014 a hard update that carries the girls' roll into the app itself. The opening splash and every refresh now play Bandit and Kaos doing their playful roll, built right into the app instead of depending on the page check landing \u2014 same roll, already on board the moment you install. Nothing else changed: the opening film, the App Lock waiting loop, your bots, settings, wallet and Ask Sleepy all work exactly as before.","pageVersion":"2026.12.25-8","version":"61.0"}
