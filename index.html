@@ -10222,7 +10222,7 @@ function aiDescribe(cfg){
   var style = cfg.style === 'banky' ? 'live brain — full-market firehose, no filter fence' : cfg.style === 'risk' ? 'full-send risk' : cfg.style === 'balanced' ? 'balanced' : 'cleanest filters only (still not safe)';
   return [
     'Style: ' + style + ' · entry ' + fmtUsd(cfg.entry) + ' paper · bankroll ' + fmtUsd(cfg.bankroll) + ' · max ' + cfg.maxOpen + ' open' +
-      (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min + evidence gate (≥25 buys / ≥10 sells / price moved ≥5%)' : ''),
+      (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min + evidence gate (≥25 buys / ≥10 sells / price moved ≥5%) · recovery sizing below his entry (a quarter of his cash) · prime directive: finish with more than he started with' : ''),
     'Filters: age ≤ ' + cfg.maxAgeMin + 'm · liquidity ≥ ' + fmtUsd(cfg.minLiq) + ' · 5m volume ≥ ' + fmtUsd(cfg.minVol) +
       ' · momentum +' + cfg.m5Min + '% to +' + cfg.m5Max + '% · dev buy ≤ ' + cfg.maxDevBuySol + ' SOL',
     'Exits: bank 50% at +' + bankPctLabel(cfg) + '% of entry · hard stop −' + cfg.stopPct + '% · trail −' + cfg.trailPct +
@@ -11644,7 +11644,15 @@ function aiSell(bot, pos, fraction, action, reason, opts){
 }
 function aiEntry(bot, t){
   var cfg = bot.cfg;
-  var entryUsd = Math.min(cfg.entry, bot.cash);
+  /* Recovery sizing (Cory's call, 2026-12-26): while Banky's cash
+     sits below his set entry, an entry is a quarter of the cash he
+     has — several shots at climbing back instead of one all-in.
+     The moment cash is back at or above the set entry, his normal
+     numbers rule again. His set numbers are never changed. */
+  var recovery = bot.kind === 'banky' && bot.cash < cfg.entry;
+  var entryUsd = recovery
+    ? Math.min(Math.max(0.25, Math.round(bot.cash * 25) / 100), bot.cash)
+    : Math.min(cfg.entry, bot.cash);
   if (entryUsd < 0.25) return false;
   var q = botFillQuote('buy', { cfg: cfg, dex: t.dex, quote: t.price, liq: t.liq,
     m5: t.m5, usd: entryUsd, mint: t.mint, salt: 'ai:' + bot.id + ':' + Math.floor(Date.now() / 1000) });
@@ -11673,7 +11681,8 @@ function aiEntry(bot, t){
   bot.cash -= entryUsd;
   bot.positions.push(pos);
   aiLog(bot, 'BUY', t.symbol, t.mint, entryUsd, null,
-    'v' + bot.version + ' ' + cfg.style + ' entry ' + fmtUsd(entryUsd) + ' paper · age ' +
+    'v' + bot.version + ' ' + cfg.style + ' entry ' + fmtUsd(entryUsd) + ' paper' +
+    (recovery ? ' · recovery sizing — a quarter of his cash while it sits below his ' + fmtUsd(cfg.entry) + ' entry' : '') + ' · age ' +
     fmtAgePrecise(t.created) + ' · mcap ' + fmtUsd(t.mcap) + ' · liq ' + fmtUsd(t.liq) +
     ' · 5m ' + fmtPct(t.m5) + ' · ' + botFillBreakdown('buy', q, t.price, effPrice));
   aiSave();
@@ -12025,10 +12034,15 @@ function bankyApplySettings(bot, bankRaw, entryRaw){
   aiSave(); renderAi();
   toast('Banky set: ' + fmtUsd(bank) + ' paper bank, ' + fmtUsd(entry) + ' a position — your numbers, his calls. Paper only.', 8000);
 }
-function bankySnapshot(t){
-  /* The shadow run's exact snapshot format (shadow_run.py). */
+function bankySnapshot(t, bot){
+  /* The shadow run's snapshot format (shadow_run.py), plus — since
+     2026-12-26 — his prime directive (Cory's words: his life is
+     making sure he has more than what he had when he started):
+     every prompt carries his starting bank and his cash now, so
+     the brain judges with the bank's survival in front of it. */
   var now = Date.now();
   var parts = ['coin $' + (t.symbol || '?')];
+  if (bot && bot.cfg) parts.push('your bank: started at ' + fmtUsd(bot.cfg.bankroll) + ', cash now ' + fmtUsd(bot.cash) + ' — your one job is to finish with more than you started with; protect the bank first, grow it second');
   var ageS = t.created ? Math.floor((now - t.created) / 1000) : -1;
   if (ageS >= 0) parts.push(ageS + 's old');
   if (t.liq) parts.push('liquidity $' + Math.round(t.liq).toLocaleString('en-US'));
@@ -12145,7 +12159,7 @@ function bankyScan(bot){
       aiSave();
     } else return;
   }
-  if (unbankedOpen(bot) >= cfg.maxOpen || bot.cash < cfg.entry) return;
+  if (unbankedOpen(bot) >= cfg.maxOpen || bot.cash < 0.25) return; /* the cash floor is the recovery minimum, not his set entry — this line used to stop him cold below his entry (the frozen-at-$10 bug); below his entry he sizes down (aiEntry), he does not stop */
   if (!BKY.endpoint) {
     if (!BKY.checking && now - BKY.cfgAt > 60000) bkyLoadConfig();
     return;
@@ -12186,8 +12200,8 @@ function bankyScan(bot){
     var t = cands[i++];
     if (bot.bankyJudged[t.mint]) { step(); return; }
     bot.bankyJudged[t.mint] = Date.now();
-    if (unbankedOpen(bot) >= cfg.maxOpen || bot.cash < cfg.entry) { done(); return; }
-    var snap = bankySnapshot(t);
+    if (unbankedOpen(bot) >= cfg.maxOpen || bot.cash < 0.25) { done(); return; } /* the cash floor is the recovery minimum, not his set entry — below his entry he sizes down (aiEntry), he does not stop */
+    var snap = bankySnapshot(t, bot);
     bankyAsk(snap.prompt).then(function(res){
       var d = bankyParse(res.text);
       BKY.status = 'awake'; bkyRenderStatus();
@@ -12197,7 +12211,7 @@ function bankyScan(bot){
       if (d.decision === 'ENTER' && d.size > 0) {
         var live = pool[t.mint];
         if (live && live.price > 0 && bot.running &&
-            unbankedOpen(bot) < cfg.maxOpen && bot.cash >= cfg.entry) {
+            unbankedOpen(bot) < cfg.maxOpen && bot.cash >= 0.25) {
           var gate = bankyGateCheck(live, t, (cfg.ageFloorMin || 5) * 60);
           if (gate.ok) {
             aiEntry(bot, live);
