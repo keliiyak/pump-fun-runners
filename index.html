@@ -12068,6 +12068,35 @@ function bkyFeedWaitNote(bot){
     'the launch feed has delivered nothing new for a while — the brain is fine and judging resumes the moment fresh coins land.');
   aiSave();
 }
+/* Run-1 evidence floor (Cory's revamp order, 2026-12-26): the
+   brain may say ENTER on anything, but code only honors it when
+   the coin shows real two-sided action. Run 1 proved the brain
+   reads silence as safety — GRNNYB got an ENTER on 1 buy / 0
+   sells and rugged in 7 seconds; $CRUMBO got one on 5 buys and
+   its stop filled at $0.00. Floors: >=25 buys AND >=10 sells in
+   the last 5 minutes, and a price that has actually moved (>=5%
+   either way in 5 min). Missing numbers count as no evidence.
+   BKY_GATE_MIN_AGE_S is the age floor, 0 = off until Cory calls
+   it (run 1's entries were all 43s-2m19s old). */
+var BKY_GATE_MIN_AGE_S = 0;
+function bankyGateCheck(live, t){
+  var g = (live && live.buys5 != null) ? live : t;
+  var b = (g && typeof g.buys5 === 'number') ? g.buys5 : -1;
+  var s = (g && typeof g.sells5 === 'number') ? g.sells5 : -1;
+  var m5 = g ? g.m5 : null;
+  if (b < 25 || s < 10)
+    return { ok: false, why: 'only ' + (b < 0 ? 'no' : b) + ' buys vs ' + (s < 0 ? 'no' : s) +
+      ' sells in the last 5 min (floor: 25 buys / 10 sells).' };
+  if (m5 == null || Math.abs(m5) < 5)
+    return { ok: false, why: 'price has not actually moved (' +
+      (m5 == null ? 'no 5-minute reading' : ((m5 < 0 ? '-' : '+') + Math.abs(Math.round(m5)) + '% in 5 min')) + ').' };
+  if (BKY_GATE_MIN_AGE_S > 0 && g && g.created) {
+    var ageS = Math.floor((Date.now() - g.created) / 1000);
+    if (ageS < BKY_GATE_MIN_AGE_S)
+      return { ok: false, why: 'coin is only ' + ageS + 's old (floor: ' + BKY_GATE_MIN_AGE_S + 's).' };
+  }
+  return { ok: true };
+}
 function bankyTickBot(bot){
   aiTickExits(bot); // house-rule exits first — the brain never overrides them
   var now = Date.now();
@@ -12148,7 +12177,15 @@ function bankyScan(bot){
         var live = pool[t.mint];
         if (live && live.price > 0 && bot.running &&
             unbankedOpen(bot) < cfg.maxOpen && bot.cash >= cfg.entry) {
-          aiEntry(bot, live);
+          var gate = bankyGateCheck(live, t);
+          if (gate.ok) {
+            aiEntry(bot, live);
+          } else {
+            aiLog(bot, '🛡 GATE', t.symbol, t.mint, 0, null,
+              'Banky said ENTER but the evidence floor stopped it — ' + gate.why +
+              ' No entry. (Run-1 rule: no evidence, no entry.)');
+            aiSave();
+          }
         } else {
           aiLog(bot, '⏭ SKIP', t.symbol, t.mint, 0, null,
             'Banky said ENTER but the coin moved on or the book filled first — no entry');
