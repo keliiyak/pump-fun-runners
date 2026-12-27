@@ -10225,8 +10225,10 @@ function aiDescribe(cfg){
       (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min + evidence gate (≥25 buys / ≥10 sells / price moved ≥5%) · recovery sizing below his entry (a quarter of his cash) · prime directive: finish with more than he started with' : ''),
     'Filters: age ≤ ' + cfg.maxAgeMin + 'm · liquidity ≥ ' + fmtUsd(cfg.minLiq) + ' · 5m volume ≥ ' + fmtUsd(cfg.minVol) +
       ' · momentum +' + cfg.m5Min + '% to +' + cfg.m5Max + '% · dev buy ≤ ' + cfg.maxDevBuySol + ' SOL',
-    'Exits: bank 50% at +' + bankPctLabel(cfg) + '% of entry · hard stop −' + cfg.stopPct + '% · trail −' + cfg.trailPct +
-      '% after banking · time exit ' + cfg.maxHoldMin + 'm · rug bail on −' + cfg.rugDropPct + '% liquidity'
+    cfg.style === 'banky'
+      ? 'Exits: ride the climb — no fixed bank · peak trail −' + cfg.trailPct + '% armed once the peak is +25% over the entry · stagnation take 75% after 3 flat minutes in profit · hard stop −' + cfg.stopPct + '% · time exit ' + cfg.maxHoldMin + 'm · rug bail on −' + cfg.rugDropPct + '% liquidity'
+      : 'Exits: bank 50% at +' + bankPctLabel(cfg) + '% of entry · hard stop −' + cfg.stopPct + '% · trail −' + cfg.trailPct +
+        '% after banking · time exit ' + cfg.maxHoldMin + 'm · rug bail on −' + cfg.rugDropPct + '% liquidity'
   ];
 }
 function aiFormCfg(){
@@ -10661,7 +10663,7 @@ function aiScoreClose(bot, posPnl, action, pos){
         Math.floor(best / EARNINGS_PER_STANDING_PT) + ' earnings pts');
     });
   }
-  if (action === 'BANK HALF') {
+  if (action === 'BANK HALF' || action === 'STAGNATION TAKE') {
     var bankRes = rewardScore(r, null, pos);
     if (pos) aiLog(bot, '🏆 PTS', pos.symbol, pos.mint, 0, null, bankRes.note + ' · ' + r.points + ' pts total');
     noteEarnings();
@@ -11310,7 +11312,7 @@ function buildAiBotCard(bot){
     head.appendChild(el('span', 'ai-run-state', bot.running ? '● BETA TESTING · PAPER' : '○ PAUSED'));
     card.appendChild(head);
     card.appendChild(el('p', 'ai-bot-sub', bot.kind === 'banky'
-      ? 'The live brain: banky-fast on Rebel Rose reads the full pump.fun firehose — no cleanest-filter fence — and calls his own entries. You set his bank and his per-position entry below; exits run the house rules (bank half at +50% of entry · −35% stop · instant bail on a 30% liquidity pull · 20-minute time exit, banked runners exempt). Paper only — his log is learning data, never real money.'
+      ? 'The live brain: banky-fast on Rebel Rose reads the full pump.fun firehose — no cleanest-filter fence — and calls his own entries. You set his bank and his per-position entry below; exits run his behavior rules (a climber rides to the roof — the peak trail sells it when it turns · a coin dead-flat in profit for 3 minutes pays out 75% and leaves a quarter riding · −35% stop · instant bail on a 30% liquidity pull · 20-minute time exit, banked runners exempt). Paper only — his log is learning data, never real money.'
       : aiDescribe(bot.cfg).join(' · ')));
     var equity = aiEquity(bot);
     var winRate = bot.closed ? Math.round(bot.wins / bot.closed * 100) + '%' : '—';
@@ -11627,7 +11629,7 @@ function aiSell(bot, pos, fraction, action, reason, opts){
     reason + ' · sold ' + Math.round(fraction * fillFrac * 100) + '% for ' + fmtUsd(proceeds) +
     ' paper (' + fmtSignedUsd(pnl) + ') · ' + botFillBreakdown('sell', q, quote, effPrice));
   if (opts.forceClose) pos.tokens = 0;
-  if (action === 'BANK HALF') aiScoreClose(bot, null, action, pos);
+  if (action === 'BANK HALF' || action === 'STAGNATION TAKE') aiScoreClose(bot, null, action, pos);
   if ((fraction >= 1 && (fillFrac >= 0.999 || opts.forceClose)) ||
       pos.tokens <= pos.initialTokens * 0.0001) {
     bot.closed++;
@@ -11810,7 +11812,12 @@ function aiTickExits(bot){
      these exact exits too — his brain makes ENTRY calls only; the
      exits are the house rules (bank half at +bankAtPct% of entry,
      −stopPct% stop, instant bail on a rugDropPct% liquidity pull,
-     maxHoldMin time exit, banked runners exempt from the clock). */
+     maxHoldMin time exit, banked runners exempt from the clock).
+     v72 (Cory, 2026-12-26): Banky alone leaves the fixed bank
+     point behind — his exits are behavior rules (see the banky
+     branch below): a climber rides to the roof under a peak
+     trail, a dead-flat winner pays out 75% (stagnation take).
+     Legacy bots keep bank-half exactly as written. */
   var cfg = bot.cfg, now = Date.now();
   var freshScan = S.lastOk && S.lastOk !== bot.lastExitScan;
   if (freshScan) bot.lastExitScan = S.lastOk;
@@ -11830,7 +11837,8 @@ function aiTickExits(bot){
     var value = botNetValue(pos, pos.lastPrice, { cfg: cfg });
     var costLeft = pos.costUsd * (pos.tokens / pos.initialTokens);
     var pnlNow = value - costLeft + (pos.realizedUsd || 0);
-    if (value > pos.peakValue) pos.peakValue = value;
+    if (value > pos.peakValue) { pos.peakValue = value; pos.peakTs = now; }
+    if (bot.kind === 'banky' && !pos.peakTs) pos.peakTs = now;
     if (costLeft > 0) pos.peakMult = Math.max(pos.peakMult || 1, value / costLeft);
     var heldMin = (now - pos.entryTs) / 60000;
     if (t && t.liq != null && pos.entryLiq > 0 && t.liq <= pos.entryLiq * (1 - cfg.rugDropPct / 100)) {
@@ -11842,14 +11850,33 @@ function aiTickExits(bot){
       aiSell(bot, pos, 1, 'STOP', 'hit −' + cfg.stopPct + '% hard stop at ' + fmtPrice(pos.lastPrice));
       return;
     }
-    if (!pos.banked && pnlNow >= bankTriggerUsd(cfg, pos)) {
-      var res = aiSell(bot, pos, 0.5, 'BANK HALF', 'banked 50% at +' + fmtUsd(pnlNow) + ' paper profit — bank point was +' + fmtUsd(bankTriggerUsd(cfg, pos)) + ' (' + bankPctLabel(cfg) + '% of the ' + fmtUsd(pos.costUsd) + ' entry) — runner rides');
-      if (res.filled) { pos.banked = true; pos.peakValue = botNetValue(pos, pos.lastPrice, { cfg: cfg }); }
-      return;
-    }
-    if (pos.banked && pos.peakValue > 0 && value <= pos.peakValue * (1 - cfg.trailPct / 100)) {
-      aiSell(bot, pos, 1, 'TRAIL EXIT', 'runner fell ' + cfg.trailPct + '% from its peak');
-      return;
+    if (bot.kind === 'banky') {
+      /* v72 — Cory's behavior rules: the coin's own behavior picks
+         the exit, not a fixed bank point. A climber rides to the
+         roof — no bank-half strangles it at +50%; the peak trail
+         (armed once the peak stands +25% over what's left of the
+         entry) sells everything the moment it turns. A coin gone
+         dead flat in profit for 3 minutes pays out 75% and leaves
+         the last quarter riding — his stagnation take. */
+      if (pos.peakValue >= costLeft * 1.25 && value <= pos.peakValue * (1 - cfg.trailPct / 100)) {
+        aiSell(bot, pos, 1, 'TRAIL EXIT', 'fell ' + cfg.trailPct + '% from its peak ' + fmtUsd(pos.peakValue) + ' — the roof rule: ride the climb, out fast at the turn');
+        return;
+      }
+      if (!pos.banked && pnlNow > 0 && now - (pos.peakTs || now) >= 180000) {
+        var resB = aiSell(bot, pos, 0.75, 'STAGNATION TAKE', 'dead flat for 3 minutes with ' + fmtUsd(pnlNow) + ' profit on the table — took 75% off, the last quarter rides (dead coins pay rent or leave)');
+        if (resB.filled) { pos.banked = true; pos.peakValue = botNetValue(pos, pos.lastPrice, { cfg: cfg }); pos.peakTs = now; }
+        return;
+      }
+    } else {
+      if (!pos.banked && pnlNow >= bankTriggerUsd(cfg, pos)) {
+        var res = aiSell(bot, pos, 0.5, 'BANK HALF', 'banked 50% at +' + fmtUsd(pnlNow) + ' paper profit — bank point was +' + fmtUsd(bankTriggerUsd(cfg, pos)) + ' (' + bankPctLabel(cfg) + '% of the ' + fmtUsd(pos.costUsd) + ' entry) — runner rides');
+        if (res.filled) { pos.banked = true; pos.peakValue = botNetValue(pos, pos.lastPrice, { cfg: cfg }); }
+        return;
+      }
+      if (pos.banked && pos.peakValue > 0 && value <= pos.peakValue * (1 - cfg.trailPct / 100)) {
+        aiSell(bot, pos, 1, 'TRAIL EXIT', 'runner fell ' + cfg.trailPct + '% from its peak');
+        return;
+      }
     }
     if ((pos.misses || 0) >= 10) {
       pos.lastPrice = pos.sanePrice * 0.5;
@@ -11892,10 +11919,12 @@ function aiTickBot(bot){
      bankroll and his per-position entry on his card. An ENTER
      (size > 0) opens a paper position at the user's entry against
      the user's bank — never more, never his own invention.
-   - Exits are NOT the brain's job in v1: aiTickExits runs the
-     house rules (bank half at +50% of entry, −35% stop, instant
-     bail on a 30% liquidity pull, 20-minute time exit, banked
-     runners exempt).
+   - Exits are NOT the brain's job in v1: aiTickExits runs them.
+     Through v71 the house rules (bank half at +50% of entry,
+     −35% stop, instant bail on a 30% liquidity pull, 20-minute
+     time exit, banked runners exempt); from v72 Banky alone
+     runs Cory's behavior rules instead — ride the climb under a
+     peak trail, stagnation take on dead-flat winners.
    - Fail-safe: a failed / timed-out / unparseable brain call makes
      NO entry and is logged as a failure. Nothing is invented.
    - Paper only. Every decision (entries, passes, failures) lands
@@ -12006,7 +12035,7 @@ function bankyEnsure(){
   aiLog(bot, '🧠 BANKY ONLINE', 'Banky', '', 0, null,
     'v1 — Banky takes over the AI Beta. His brain is banky-fast on Rebel Rose: he reads the full pump.fun firehose (no cleanest-filter fence) and calls his own entries from live snapshots. You set his bank (' +
     fmtUsd(cfg.bankroll) + ') and his per-position entry (' + fmtUsd(cfg.entry) +
-    ') on his card — he trades inside those numbers. Exits run the house rules: bank half at +50% of entry, −35% stop, instant bail on a 30% liquidity pull, 20-minute time exit for non-runners. Paper only — this log is learning data, never real money.');
+    ') on his card — he trades inside those numbers. Exits run his behavior rules: a climber rides to the roof and the peak trail sells it when it turns; a coin dead-flat in profit for 3 minutes pays out 75% and leaves a quarter riding; −35% stop; instant bail on a 30% liquidity pull; 20-minute time exit for non-runners. Paper only — this log is learning data, never real money.');
   /* Append, never unshift, and no aiSave here: seeding must not
      disturb the existing fleet's order or rewrite the store on a
      plain boot — Banky simply joins the catalog in memory, and the
