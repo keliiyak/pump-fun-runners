@@ -11375,7 +11375,7 @@ function buildAiBotCard(bot){
       card.appendChild(bset);
       var bf = el('div', 'banky-floor');
       bf.appendChild(el('span', 'bf-lab', 'Age floor — no entries until a coin is:'));
-      [5, 15, 30].forEach(function(mins){
+      [2, 5, 15, 30].forEach(function(mins){
         var fb = el('button', (bot.cfg.ageFloorMin || 5) === mins ? 'on' : '', mins + ' min old');
         fb.type = 'button'; fb.dataset.aiAct = 'banky-floor'; fb.dataset.aiId = bot.id;
         fb.setAttribute('data-floor-min', String(mins));
@@ -12459,7 +12459,7 @@ function wireAiBeta(){
       var bsp = $('brainSharePanel'); if (bsp) bsp.scrollIntoView({ block: 'start', behavior: 'smooth' });
     } else if (act === 'banky-floor') {
       var fmin = parseInt(b.getAttribute('data-floor-min'), 10);
-      if (fmin === 5 || fmin === 15 || fmin === 30) {
+      if (fmin === 2 || fmin === 5 || fmin === 15 || fmin === 30) {
         bot.cfg.ageFloorMin = fmin;
         aiLog(bot, '⚙️ AGE FLOOR', bot.name, '', 0, null,
           'You set his age floor to ' + fmin + ' minutes — no entries on coins younger than that. A coin he likes younger than the floor gets judged again once it is old enough.');
