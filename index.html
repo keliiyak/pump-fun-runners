@@ -1093,6 +1093,10 @@ body.wallet-live .pod-actions .buy.real-sell{background:rgba(240,138,138,.16);co
 .banky-set{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}
 .banky-set label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:650;color:var(--muted)}
 .banky-set input{width:130px;padding:9px 10px;border-radius:10px;border:1px solid var(--line2);background:#0a0b0d;color:inherit;font-size:15px}
+.banky-floor{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.banky-floor .bf-lab{font-size:12.5px;font-weight:650;color:var(--muted)}
+.banky-floor button{padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:inherit;font-size:14px;font-weight:700}
+.banky-floor button.on{background:var(--tif);border-color:transparent;color:#04211f}
 .banky-status{margin-top:8px}
 .banky-home{border-color:rgba(230,255,0,.65);box-shadow:0 0 0 1px rgba(230,255,0,.22),0 10px 34px rgba(0,0,0,.35);margin-bottom:14px}
 .ai-bot-card{padding:15px 16px;border-radius:16px;background:#0f1013;border:1px solid var(--line2)}
@@ -10217,7 +10221,8 @@ function aiParseWords(cfg){
 function aiDescribe(cfg){
   var style = cfg.style === 'banky' ? 'live brain — full-market firehose, no filter fence' : cfg.style === 'risk' ? 'full-send risk' : cfg.style === 'balanced' ? 'balanced' : 'cleanest filters only (still not safe)';
   return [
-    'Style: ' + style + ' · entry ' + fmtUsd(cfg.entry) + ' paper · bankroll ' + fmtUsd(cfg.bankroll) + ' · max ' + cfg.maxOpen + ' open',
+    'Style: ' + style + ' · entry ' + fmtUsd(cfg.entry) + ' paper · bankroll ' + fmtUsd(cfg.bankroll) + ' · max ' + cfg.maxOpen + ' open' +
+      (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min + evidence gate (≥25 buys / ≥10 sells / price moved ≥5%)' : ''),
     'Filters: age ≤ ' + cfg.maxAgeMin + 'm · liquidity ≥ ' + fmtUsd(cfg.minLiq) + ' · 5m volume ≥ ' + fmtUsd(cfg.minVol) +
       ' · momentum +' + cfg.m5Min + '% to +' + cfg.m5Max + '% · dev buy ≤ ' + cfg.maxDevBuySol + ' SOL',
     'Exits: bank 50% at +' + bankPctLabel(cfg) + '% of entry · hard stop −' + cfg.stopPct + '% · trail −' + cfg.trailPct +
@@ -11366,6 +11371,16 @@ function buildAiBotCard(bot){
       bBtn.type = 'button'; bBtn.dataset.aiAct = 'banky-set'; bBtn.dataset.aiId = bot.id;
       bset.appendChild(bBtn);
       card.appendChild(bset);
+      var bf = el('div', 'banky-floor');
+      bf.appendChild(el('span', 'bf-lab', 'Age floor — no entries until a coin is:'));
+      [5, 15, 30].forEach(function(mins){
+        var fb = el('button', (bot.cfg.ageFloorMin || 5) === mins ? 'on' : '', mins + ' min old');
+        fb.type = 'button'; fb.dataset.aiAct = 'banky-floor'; fb.dataset.aiId = bot.id;
+        fb.setAttribute('data-floor-min', String(mins));
+        fb.setAttribute('aria-label', 'Banky age floor ' + mins + ' minutes');
+        bf.appendChild(fb);
+      });
+      card.appendChild(bf);
       var bstat = el('p', 'ai-bot-sub banky-status');
       bstat.setAttribute('data-banky-status', '');
       bstat.textContent = bkyStatusText();
@@ -11962,10 +11977,12 @@ function bankyEnsure(){
   AI.bots.forEach(function(b){ if (b && b.kind === 'banky') existing = b; });
   if (existing) {
     if (!existing.bankyJudged || typeof existing.bankyJudged !== 'object') existing.bankyJudged = {};
+    if (!existing.cfg.ageFloorMin) existing.cfg.ageFloorMin = 5;
     return existing;
   }
   var cfg = aiDefaults();
   cfg.style = 'banky';
+  cfg.ageFloorMin = 5;
   cfg.bankroll = START_BANK;
   cfg.entry = (typeof ENTRY_CFG !== 'undefined' ? ENTRY_CFG.standard : 1.25);
   cfg.maxOpen = Math.max(1, Math.min(10, Math.floor(cfg.bankroll / Math.min(cfg.entry, cfg.bankroll))));
@@ -12076,10 +12093,13 @@ function bkyFeedWaitNote(bot){
    its stop filled at $0.00. Floors: >=25 buys AND >=10 sells in
    the last 5 minutes, and a price that has actually moved (>=5%
    either way in 5 min). Missing numbers count as no evidence.
-   BKY_GATE_MIN_AGE_S is the age floor, 0 = off until Cory calls
-   it (run 1's entries were all 43s-2m19s old). */
-var BKY_GATE_MIN_AGE_S = 0;
-function bankyGateCheck(live, t){
+   The age floor is Cory's pick on Banky's card — 5, 15 or 30
+   minutes, default 5 (his call, 2026-12-26: flat tiers for
+   everyone; every run-1 entry was 43s-2m19s old). An
+   age-blocked coin is NOT burned — its judged mark is cleared
+   so Banky judges it fresh once it is old enough, inside the
+   candidate freshness window. */
+function bankyGateCheck(live, t, floorS){
   var g = (live && live.buys5 != null) ? live : t;
   var b = (g && typeof g.buys5 === 'number') ? g.buys5 : -1;
   var s = (g && typeof g.sells5 === 'number') ? g.sells5 : -1;
@@ -12090,10 +12110,11 @@ function bankyGateCheck(live, t){
   if (m5 == null || Math.abs(m5) < 5)
     return { ok: false, why: 'price has not actually moved (' +
       (m5 == null ? 'no 5-minute reading' : ((m5 < 0 ? '-' : '+') + Math.abs(Math.round(m5)) + '% in 5 min')) + ').' };
-  if (BKY_GATE_MIN_AGE_S > 0 && g && g.created) {
+  var flr = (typeof floorS === 'number' && floorS > 0) ? floorS : 300;
+  if (g && g.created) {
     var ageS = Math.floor((Date.now() - g.created) / 1000);
-    if (ageS < BKY_GATE_MIN_AGE_S)
-      return { ok: false, why: 'coin is only ' + ageS + 's old (floor: ' + BKY_GATE_MIN_AGE_S + 's).' };
+    if (ageS < flr)
+      return { ok: false, age: true, why: 'coin is only ' + ageS + 's old (age floor: ' + Math.round(flr / 60) + ' min) — he will judge it again once it is old enough.' };
   }
   return { ok: true };
 }
@@ -12143,9 +12164,9 @@ function bankyScan(bot){
      bookkeeping guards (not held, not on cooldown, not judged). */
   var cands = Object.keys(pool).map(function(m){ return pool[m]; }).filter(function(t){
     if (!t || !t.price || t.price <= 0 || !t.created) return false;
-    if (now - t.seen > 180000) return false; /* 2026-12-26: was 45s — calibrated for the live GeckoTerminal tape. On the DexScreener fallback a coin is priced in batches, so 45s starved Banky of every candidate before he could judge one. 3 minutes still keeps him on fresh launches only. */
+    if (now - t.seen > 33 * 60000) return false; /* widened 2026-12-26 for the age floor: a coin first seen near birth must still be a candidate when it crosses the 30-minute floor tier, or that tier could never be reached. (Was 180s, itself widened from 45s for the batch-priced DexScreener fallback.) */
     var ageS = (now - t.created) / 1000;
-    if (ageS < 5 || ageS > 30 * 60) return false;
+    if (ageS < 5 || ageS > 65 * 60) return false;
     if (bot.bankyJudged[t.mint]) return false;
     if (bot.positions.some(function(x){ return x.mint === t.mint; })) return false;
     var cd = bot.cooldown[t.mint];
@@ -12177,13 +12198,14 @@ function bankyScan(bot){
         var live = pool[t.mint];
         if (live && live.price > 0 && bot.running &&
             unbankedOpen(bot) < cfg.maxOpen && bot.cash >= cfg.entry) {
-          var gate = bankyGateCheck(live, t);
+          var gate = bankyGateCheck(live, t, (cfg.ageFloorMin || 5) * 60);
           if (gate.ok) {
             aiEntry(bot, live);
           } else {
             aiLog(bot, '🛡 GATE', t.symbol, t.mint, 0, null,
               'Banky said ENTER but the evidence floor stopped it — ' + gate.why +
               ' No entry. (Run-1 rule: no evidence, no entry.)');
+            if (gate.age) delete bot.bankyJudged[t.mint];
             aiSave();
           }
         } else {
@@ -12392,6 +12414,15 @@ function wireAiBeta(){
       brainRenderExport();
       copyText(brainExportCode(bot), bot.name + '’s brain code copied — settings only (name + rules), no wallet, no keys, nothing personal in it. Send it to anyone; they paste it into Brain sharing below to run the same brain.');
       var bsp = $('brainSharePanel'); if (bsp) bsp.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } else if (act === 'banky-floor') {
+      var fmin = parseInt(b.getAttribute('data-floor-min'), 10);
+      if (fmin === 5 || fmin === 15 || fmin === 30) {
+        bot.cfg.ageFloorMin = fmin;
+        aiLog(bot, '⚙️ AGE FLOOR', bot.name, '', 0, null,
+          'You set his age floor to ' + fmin + ' minutes — no entries on coins younger than that. A coin he likes younger than the floor gets judged again once it is old enough.');
+        aiSave(); renderAi();
+        toast('Banky age floor: ' + fmin + ' minutes — he waits for coins that have survived that long.', 6000);
+      }
     } else if (act === 'banky-set') {
       var bCard = b.closest ? b.closest('.ai-bot-card') : null;
       var bkIn = bCard ? bCard.querySelector('.banky-bank-in') : null;
