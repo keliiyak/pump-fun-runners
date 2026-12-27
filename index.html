@@ -11332,9 +11332,16 @@ function buildAiBotCard(bot){
     rpBox.appendChild(rpTrack);
     card.appendChild(rpBox);
     if (bot.positions.length) {
-      card.appendChild(el('p', 'ai-bot-sub', 'Open paper: ' + bot.positions.map(function(pos){
-        return pos.symbol + ' ' + fmtUsd(botNetValue(pos, pos.lastPrice, { cfg: bot.cfg }));
-      }).join(' · ')));
+      var openP = el('p', 'ai-bot-sub', 'Open paper: ');
+      bot.positions.forEach(function(pos, i){
+        if (i) openP.appendChild(document.createTextNode(' · '));
+        var val = botNetValue(pos, pos.lastPrice, { cfg: bot.cfg });
+        var pnl = val - pos.costUsd * (pos.tokens / pos.initialTokens) + (pos.realizedUsd || 0);
+        var pct = pos.costUsd > 0 ? pnl / pos.costUsd * 100 : 0;
+        openP.appendChild(document.createTextNode(pos.symbol + ' ' + fmtUsd(val) + ' '));
+        openP.appendChild(el('span', pnlClass(pnl), fmtSignedUsd(pnl) + ' (' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%)'));
+      });
+      card.appendChild(openP);
     }
     if (bot.kind === 'banky') {
       var bset = el('div', 'banky-set');
