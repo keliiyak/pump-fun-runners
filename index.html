@@ -10222,7 +10222,7 @@ function aiDescribe(cfg){
   var style = cfg.style === 'banky' ? 'live brain — full-market firehose, no filter fence' : cfg.style === 'risk' ? 'full-send risk' : cfg.style === 'balanced' ? 'balanced' : 'cleanest filters only (still not safe)';
   return [
     'Style: ' + style + ' · entry ' + fmtUsd(cfg.entry) + ' paper · bankroll ' + fmtUsd(cfg.bankroll) + ' · max ' + cfg.maxOpen + ' open' +
-      (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min + evidence gate (≥25 buys / ≥10 sells / price moved ≥5%) · recovery sizing below his entry (a quarter of his cash) · prime directive: finish with more than he started with' : ''),
+      (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min (his own setting — the only check left on his ENTERs; the evidence veto was removed on Cory\u2019s order, Dec 26) · recovery sizing below his entry (a quarter of his cash) · prime directive: finish with more than he started with' : ''),
     'Filters: age ≤ ' + cfg.maxAgeMin + 'm · liquidity ≥ ' + fmtUsd(cfg.minLiq) + ' · 5m volume ≥ ' + fmtUsd(cfg.minVol) +
       ' · momentum +' + cfg.m5Min + '% to +' + cfg.m5Max + '% · dev buy ≤ ' + cfg.maxDevBuySol + ' SOL',
     cfg.style === 'banky'
@@ -12143,16 +12143,14 @@ function bkyFeedWaitNote(bot){
    so Banky judges it fresh once it is old enough, inside the
    candidate freshness window. */
 function bankyGateCheck(live, t, floorS){
+  /* v74 (Cory, 2026-12-26 ~23:21): the evidence veto is GONE.
+     It blocked 14 of 14 ENTERs — including STARALC, the best
+     candidate in two runs, killed for having too few sellers
+     while ripping. Cory's order: it is paper money, the brain
+     risks it, nobody second-guesses his ENTERs. What remains
+     is the AGE floor only — and that is Cory's own knob on the
+     card, set by him, not a veto invented by the house. */
   var g = (live && live.buys5 != null) ? live : t;
-  var b = (g && typeof g.buys5 === 'number') ? g.buys5 : -1;
-  var s = (g && typeof g.sells5 === 'number') ? g.sells5 : -1;
-  var m5 = g ? g.m5 : null;
-  if (b < 25 || s < 10)
-    return { ok: false, why: 'only ' + (b < 0 ? 'no' : b) + ' buys vs ' + (s < 0 ? 'no' : s) +
-      ' sells in the last 5 min (floor: 25 buys / 10 sells).' };
-  if (m5 == null || Math.abs(m5) < 5)
-    return { ok: false, why: 'price has not actually moved (' +
-      (m5 == null ? 'no 5-minute reading' : ((m5 < 0 ? '-' : '+') + Math.abs(Math.round(m5)) + '% in 5 min')) + ').' };
   var flr = (typeof floorS === 'number' && floorS > 0) ? floorS : 300;
   if (g && g.created) {
     var ageS = Math.floor((Date.now() - g.created) / 1000);
@@ -12246,9 +12244,9 @@ function bankyScan(bot){
             aiEntry(bot, live);
           } else {
             aiLog(bot, '🛡 GATE', t.symbol, t.mint, 0, null,
-              'Banky said ENTER but the evidence floor stopped it — ' + gate.why +
-              ' No entry. (Run-1 rule: no evidence, no entry.)');
-            if (gate.age) delete bot.bankyJudged[t.mint];
+              'Banky said ENTER but the coin is younger than his age floor — ' + gate.why +
+              ' No entry yet.');
+            delete bot.bankyJudged[t.mint];
             aiSave();
           }
         } else {
