@@ -829,6 +829,11 @@ body.drawer-open{overflow:hidden}
 .settings-panel.drawer{background:#0a0e13;z-index:300;isolation:isolate}
 .drawer-scrim{z-index:290}
 body.settings-open .hdr{visibility:hidden}
+/* Settings is its own page now (Cory's order, Dec 26): no drawer, no
+   scrim, no X — the panel renders as a normal full-width page in the
+   flow and you leave with the tab bar, like every other view. */
+body.settings-page .settings-panel.drawer{position:static;width:auto;max-width:1240px;margin:0 auto;max-height:none;overflow:visible;border:none;border-radius:0;box-shadow:none;background:transparent;animation:none;z-index:auto}
+body.settings-page .drawer-close{display:none}
 .drawer-head{display:flex;align-items:center;gap:11px;margin-bottom:6px}
 .drawer-head h2{font-size:21px;font-weight:850;flex:1}
 .drawer-head .d-ver{font-family:var(--mono);font-size:12px;color:var(--dim)}
@@ -12402,6 +12407,8 @@ function viewFromHash(){
 function viewHash(view){ return view === 'game' ? '#/game' : view === 'ai' ? '#/ai-beta' : '#/runners'; }
 function showView(view, opts){
   opts = opts || {};
+  if (view === 'settings') { openSettingsPage(); return; }
+  if (currentView === 'settings') closeSettingsPage(true);
   if (view !== 'game' && view !== 'ai') view = 'home';
   if (currentView !== view) viewScroll[currentView] = window.scrollY || 0;
   currentView = view;
@@ -12667,6 +12674,7 @@ function showSettingsView(view){
     if (elx) elx.hidden = k !== view;
   });
   $('settingsPanel').scrollTop = 0;
+  if (document.body.classList.contains('settings-page')) window.scrollTo(0, 0);
   /* Opening App update refreshes the check quietly in the
      background (throttled inside checkForUpdate) so the page is
      already right when you land on it. In the app, a found update
@@ -12685,16 +12693,41 @@ function showSettingsView(view){
   if (view === 'logs' && typeof renderBotLogDisclosure === 'function') renderBotLogDisclosure();
   if (view === 'support' && typeof renderSupportView === 'function') renderSupportView();
 }
+/* Settings as its own page (Cory's order, Dec 26): opening Settings
+   switches the whole screen to it — the tab bar stays live and is
+   how you leave, exactly like the other views. No drawer, no scrim,
+   no X. setSettings stays as the one door every caller already uses;
+   it now routes to the page. */
+var settingsReturnView = 'home';
+function openSettingsPage(view){
+  if (currentView !== 'settings') settingsReturnView = currentView || 'home';
+  showSettingsView(view || 'home');
+  var home = $('homeView'), game = $('gameView'), ai = $('aiView');
+  if (home) home.hidden = true;
+  if (game) game.hidden = true;
+  if (ai) ai.hidden = true;
+  $('settingsPanel').hidden = false;
+  $('drawerScrim').hidden = true;
+  document.body.classList.add('settings-page');
+  document.body.classList.remove('drawer-open', 'settings-open');
+  currentView = 'settings';
+  $('menuBtn').setAttribute('aria-expanded', 'true');
+  renderStatus(); renderGame();
+  window.scrollTo(0, 0);
+}
+function closeSettingsPage(inline){
+  $('settingsPanel').hidden = true;
+  $('drawerScrim').hidden = true;
+  document.body.classList.remove('settings-page', 'drawer-open', 'settings-open');
+  $('menuBtn').setAttribute('aria-expanded', 'false');
+  if (!inline) {
+    $('menuBtn').focus();
+    showView(settingsReturnView === 'settings' ? 'home' : settingsReturnView, { push: false, restore: true });
+  }
+}
 function setSettings(open, view){
-  if (view) showSettingsView(view);
-  else if (open) showSettingsView('home');
-  $('settingsPanel').hidden = !open;
-  $('drawerScrim').hidden = !open;
-  document.body.classList.toggle('drawer-open', !!open);
-  document.body.classList.toggle('settings-open', !!open); /* v46: header hides while Settings is open */
-  $('menuBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
-  if (open) { renderStatus(); renderGame(); $('settingsClose').focus(); }
-  else $('menuBtn').focus();
+  if (open) openSettingsPage(view);
+  else closeSettingsPage();
 }
 Array.prototype.forEach.call(document.querySelectorAll('[data-settings-view]'), function(b){
   b.addEventListener('click', function(){ showSettingsView(b.getAttribute('data-settings-view')); });
