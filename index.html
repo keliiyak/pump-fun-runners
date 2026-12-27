@@ -2733,7 +2733,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <span class="portal-kicker">AI BETA · PAPER-ONLY BOTS · ITS OWN AREA</span>
       <span class="portal-title">AI <b>Beta</b></span>
       <span class="portal-sub">Create your own AI bot in plain English, beta test it on paper, keep it in your catalog with stats + log, then tune what it understands — every update versioned, before/after compared. Grab any bot's full transcript to birth a smarter new bot from it — or brain-swap the same bot in place — and bots that trade well earn reward bonuses up the ladder. Banky, the live-brain bot, lives in there too.</span>
-      <span class="portal-stats" id="aiPortalStats">No custom bots yet — build your first one.</span>
+      <span class="portal-stats" id="aiPortalStats">Banky is the bot now — find him up top in AI Beta.</span>
     </span>
     <span class="portal-enter">Enter AI Beta →</span>
   </button>
@@ -2989,7 +2989,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <span class="beta-badge">NEW · LIVE BRAIN</span>
       <span class="paper-badge">PAPER ONLY · LEARNING DATA</span>
     </div>
-    <p><b>Brand new — and he gets the top of the Beta, his own fresh area.</b> Banky is not a fixated preset bot: his brain is <b>banky-fast</b>, a live model on Rebel Rose that reads the <b>full pump.fun firehose</b> and calls his own entries, while exits run the house rules. You set his paper bank and his per-position entry on his card — then he analyzes the market himself, and every call he makes lands in his log. <b>Paper only</b> — his log is learning data, never real money. Your own bots live in the catalog further down.</p>
+    <p><b>Brand new — and he gets the top of the Beta, his own fresh area.</b> Banky is not a fixated preset bot: his brain is <b>banky-fast</b>, a live model on Rebel Rose that reads the <b>full pump.fun firehose</b> and calls his own entries, while exits run the house rules. You set his paper bank and his per-position entry on his card — then he analyzes the market himself, and every call he makes lands in his log. <b>Paper only</b> — his log is learning data, never real money. He is the only bot now — the old build-your-own bots are retired.</p>
     <div id="bankyHomeMount"></div>
   </section>
 
@@ -3014,7 +3014,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     </div>
   </section>
 
-  <section class="ai-beta" id="aiBuilderCard" aria-label="Create your own AI bot">
+  <section class="ai-beta" id="aiBuilderCard" aria-label="Create your own AI bot" hidden>
     <div class="game-head">
       <h2>Create your own <b>AI bot</b></h2>
       <span class="beta-badge">AI BETA</span>
@@ -3209,7 +3209,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
 
 <!-- V1: this built-in preset bot was replaced by Banky (see the AI Beta catalog). -->
 
-<section class="ai-beta" id="resurrectCard" aria-label="Resurrect Box — the brains of busted bots wait here">
+<section class="ai-beta" id="resurrectCard" aria-label="Resurrect Box — the brains of busted bots wait here" hidden>
     <div class="game-head">
       <h2>⚰️ The Resurrect Box</h2>
       <span class="beta-badge">BUSTED BRAINS WAIT HERE</span>
@@ -11451,6 +11451,11 @@ function renderAiCatalog(){
     if (ps) ps.textContent = 'No custom bots yet — build your first one.';
     return;
   }
+  var legacyBots = AI.bots.filter(function(b){ return b.kind !== 'banky'; });
+  if (!legacyBots.length) {
+    if (ps) ps.textContent = 'Banky is the bot now — the old build-your-own bots are retired.';
+    return;
+  }
   var running = AI.bots.filter(function(b){ return b.running; }).length;
   if (ps) ps.textContent = AI.bots.length + ' saved bot' + (AI.bots.length === 1 ? '' : 's') +
     ' · ' + running + ' beta testing on paper · catalog, stats + version compare inside.';
@@ -11922,6 +11927,31 @@ function bkyRenderStatus(){
     n.textContent = bkyStatusText();
   });
 }
+/* Banky-only cleanup (Cory's order, Dec 26): the build-your-own bots
+   are retired — Banky, the live-brain bot, is the only bot now. A
+   legacy bot with nothing open is removed; one still holding
+   positions is flagged retire — it keeps ticking exits-only (even
+   if paused) until its last position closes, then the next sweep
+   removes it. Banky is never touched. The Resurrect Box store is
+   emptied once. Returns true when anything changed. */
+function aiRetireLegacyBots(){
+  var changed = false;
+  for (var i = AI.bots.length - 1; i >= 0; i--) {
+    var b = AI.bots[i];
+    if (!b || b.kind === 'banky') continue;
+    if (!b.positions || !b.positions.length) { AI.bots.splice(i, 1); changed = true; }
+    else if (!b.retire) { b.retire = true; changed = true; }
+  }
+  try {
+    if (!localStorage.getItem('pumplite.bankyonly.v1')) {
+      if (typeof RESURRECT !== 'undefined' && RESURRECT.length) RESURRECT = [];
+      if (typeof resurrectSave === 'function') resurrectSave();
+      localStorage.setItem('pumplite.bankyonly.v1', '1');
+    }
+  } catch (e) {}
+  if (changed) aiSave();
+  return changed;
+}
 function bankyEnsure(){
   var existing = null;
   AI.bots.forEach(function(b){ if (b && b.kind === 'banky') existing = b; });
@@ -12137,14 +12167,15 @@ function aiTick(){
 
   var any = false;
   aiRefreshChase(); // v42: standings first — Chase state is set before any bot scans
-  AI.bots.forEach(function(bot){ if (bot.running) { any = true; if (bot.kind === 'banky') bankyTickBot(bot); else aiTickBot(bot); } });
+  AI.bots.forEach(function(bot){ if (bot.running || (bot.retire && bot.positions && bot.positions.length)) { any = true; if (bot.kind === 'banky') bankyTickBot(bot); else aiTickBot(bot); } });
   /* Bust evaluation point: a trade close happens inside a tick,
      so the sweep runs the moment the tick's trading is done —
      a bot that closed its last position under the floor deletes
      itself here, before the repaint. */
   var busted = aiBustSweep();
-  if ((any || busted) && currentView === 'ai') renderAi();
-  else if (any || busted) renderAiCatalog();
+  var retired = aiRetireLegacyBots();
+  if ((any || busted || retired) && currentView === 'ai') renderAi();
+  else if (any || busted || retired) renderAiCatalog();
 }
 function wireAiBeta(){
   Array.prototype.forEach.call(document.querySelectorAll('.ai-form label'), function(l){
@@ -12154,6 +12185,7 @@ function wireAiBeta(){
   });
   aiLoad();
   bankyEnsure(); // V1: Banky is seeded into the catalog on first boot and kept there
+  aiRetireLegacyBots(); // Banky-only cleanup (Cory, Dec 26): flat legacy bots go now, holders ride out
   aiBustSweep(); // boot evaluation point: a bot that ended last session under the floor busts now
   wireResurrectBox();
   wireBrainShare();
