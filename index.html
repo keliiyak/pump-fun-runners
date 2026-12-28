@@ -12958,6 +12958,7 @@ function openSettingsPage(view){
   document.body.classList.add('settings-page');
   document.body.classList.remove('drawer-open', 'settings-open');
   currentView = 'settings';
+  if (typeof syncSiteNav === 'function') syncSiteNav('settings'); /* Cory, 2026-12-27: the Settings button must light up while Settings is open — before this it never did */
   $('menuBtn').setAttribute('aria-expanded', 'true');
   renderStatus(); renderGame();
   window.scrollTo(0, 0);
@@ -14812,6 +14813,9 @@ function syncSiteNav(view){
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-nav-board]'), function(b){
     b.setAttribute('aria-pressed', board ? 'true' : 'false');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-nav-settings]'), function(b){
+    b.setAttribute('aria-pressed', view === 'settings' ? 'true' : 'false');
   });
 }
 Array.prototype.forEach.call(document.querySelectorAll('[data-nav-view]'), function(b){
