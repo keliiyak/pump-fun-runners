@@ -6,7 +6,7 @@
  "bankyEndpoint": "https://desktop-rebelrose.tail9ed996.ts.net",
  "bankyModel": "banky-fast",
  "major": false,
- "notes": "Sleepy Runners v75 \u2014 two fixes in one build. (1) Meet Risky, the second bot: same brain as Banky, the opposite job. Banky is the safety bot; Risky hunts the dev spike \u2014 only brand-new launches in their first minute, in at the low market cap, out the moment a coin stops making new highs, before the dump. Three minutes is the longest he ever holds. He has his own card under Banky's with his own bank, entry and hunt-window settings. Banky himself is untouched. (2) The Settings button now lights up while Settings is open, like every other tab. If the in-app page update didn't fully reach your phone, this build carries both changes inside it. Paper only, as always.",
- "pageVersion": "2026.12.27-3",
- "version": "75.0"
+ "notes": "Sleepy Runners v76 \u2014 a Reset button for both bots. Cory's call: fresh starts all round so Banky (the safety bot) and Risky (the risk hunter) can run their tests side by side from the same clean line. Each bot's card now has a Reset \u2014 fresh start button: cash goes back to his full bank, open positions are discarded, the run record zeroes, and his settings stay exactly as set. The old run stays in the log above the reset line, so nothing is hidden. Two taps, the second one confirms. Paper only, as always.",
+ "pageVersion": "2026.12.27-4",
+ "version": "76.0"
 }

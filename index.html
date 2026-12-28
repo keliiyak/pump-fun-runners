@@ -11386,6 +11386,13 @@ function buildAiBotCard(bot){
       bBtn.type = 'button'; bBtn.dataset.aiAct = 'banky-set'; bBtn.dataset.aiId = bot.id;
       bset.appendChild(bBtn);
       card.appendChild(bset);
+      var brst = el('div', 'banky-floor');
+      var rb = el('button', '', '🔄 Reset — fresh start');
+      rb.type = 'button'; rb.dataset.aiAct = 'banky-reset'; rb.dataset.aiId = bot.id;
+      rb.setAttribute('aria-label', 'Reset ' + bot.name + ' to a fresh start');
+      brst.appendChild(rb);
+      brst.appendChild(el('span', 'bf-lab', 'Cash back to his full bank, run record zeroed — his settings stay.'));
+      card.appendChild(brst);
       if (bot.kind === 'banky') {
         var bf = el('div', 'banky-floor');
         bf.appendChild(el('span', 'bf-lab', 'Age floor — no entries until a coin is:'));
@@ -12527,6 +12534,7 @@ function wireAiBeta(){
     aiRenderUnderstand();
   });
   var deleteArmed = {};
+  var resetArmed = {};
   /* Card actions delegate from the whole Beta view (#aiView): catalog
      cards live in #aiCatalog and Banky's card lives up top in
      #bankyHome — both inside #aiView, and [data-ai-act] buttons
@@ -12593,6 +12601,25 @@ function wireAiBeta(){
         aiSave(); renderAi();
         toast('Risky hunts coins under ' + (wsec === 30 ? '30 seconds' : wsec === 60 ? '1 minute' : '2 minutes') + ' old — the first-seconds game only.', 6000);
       }
+    } else if (act === 'banky-reset') {
+      if (!resetArmed[bot.id]) {
+        resetArmed[bot.id] = true;
+        b.textContent = 'Tap again — fresh start';
+        setTimeout(function(){ resetArmed[bot.id] = false; renderAi(); }, 4000);
+        return;
+      }
+      resetArmed[bot.id] = false;
+      var oldClosed = bot.closed || 0, oldWins = bot.wins || 0, oldPnl = bot.realized || 0, oldOpen = (bot.positions || []).length;
+      aiResetBotBooks(bot);
+      bot.bankyJudged = {};
+      aiLog(bot, '🔄 RESET — FRESH START', bot.name, '', 0, null,
+        'You reset ' + bot.name + ' for a clean test (Cory, 2026-12-27). Cash restored to his full bank ' + fmtUsd(bot.cfg.bankroll) +
+        '; ' + oldOpen + ' open position' + (oldOpen === 1 ? '' : 's') + ' discarded; run record zeroed. The run that ended here: ' + oldClosed +
+        ' closed, ' + oldWins + ' wins, P&L ' + fmtSignedUsd(oldPnl) + ' — it stays in the log above this line; everything below it is the new test. His settings were NOT touched: entry ' +
+        fmtUsd(bot.cfg.entry) + (bot.kind === 'risk' ? ', hunt window ' + (bot.cfg.maxAgeS || 60) + 's' : ', age floor ' + (bot.cfg.ageFloorMin || 5) + ' min') +
+        '. Career points are lifetime and carry over.');
+      aiSave(); renderAi();
+      toast(bot.name + ' reset — fresh ' + fmtUsd(bot.cfg.bankroll) + ' bank, clean record, his settings kept.', 7000);
     } else if (act === 'banky-floor') {
       var fmin = parseInt(b.getAttribute('data-floor-min'), 10);
       if (fmin === 2 || fmin === 5 || fmin === 15 || fmin === 30) {
