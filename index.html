@@ -12559,11 +12559,10 @@ function showView(view, opts){
 }
 function initView(){
   var v = viewFromHash();
-  /* Website layout: on a wide browser window with no explicit link,
-     The Game sits up top as the landing view — no digging for it.
-     Phones keep the app layout and land on the Runners home. */
-  if (v === 'home' && !window.location.hash && window.matchMedia &&
-      window.matchMedia('(min-width:1024px)').matches) v = 'game';
+  /* Cory's call (2026-12-27): the bot is the app. Opening Sleepy
+     Runners lands straight on Banky — the Game is the practice
+     side, one tap away, not the front door. Deep links still win. */
+  if (!window.location.hash) v = 'ai';
   try { window.history.replaceState({ view: v }, '', v !== 'home' ? viewHash(v) : (window.location.hash ? '#/runners' : '')); } catch (e) {}
   if (v !== 'home') showView(v, { push: false });
   else currentView = 'home';
