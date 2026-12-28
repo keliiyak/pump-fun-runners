@@ -6,7 +6,7 @@
  "bankyEndpoint": "https://desktop-rebelrose.tail9ed996.ts.net",
  "bankyModel": "banky-fast",
  "major": false,
- "notes": "Sleepy Runners v77 — Risky can hunt now. In his first test Risky never judged a single coin, for two reasons in the code: Banky's scan held one shared busy flag, and since Banky is always called first, Risky's scan found the flag up and went home silent every tick; and on the DexScreener backup feed a coin's real birth time only arrives with its first price, usually already past his 60-second window, so even a free scan found nothing he was allowed to touch. Both are fixed: each bot scans on his own flag now, and Risky's hunt window runs from the moment the app first sees a coin — the earliest anyone could act. His exits (no-new-high, peak trail, 3-minute cap) are unchanged, and Banky is untouched. Paper only, as always.",
- "pageVersion": "2026.12.27-5",
- "version": "77.0"
+ "notes": "Sleepy Runners v78 — the growth drive. Cory's design: the two bots are a team with two jobs. Every hour, Banky works a +25% growth target on his bank — steady revenue, real pressure, profits banked as they come. Every hour, Risky works a +200% target — he risks it all hunting the one coin with room to multiply the bank, and passes on dust that cannot move him toward the target. Each bot's brain now hears his target, his hour's starting cash, and how far along he is on every single judgment, and each knows the deal: Banky's consistency funds Risky's risk, and if Risky misses, Banky's steady money keeps the company alive. Same brains, same exits, same settings — the drive is new. Paper only, as always.",
+ "pageVersion": "2026.12.27-6",
+ "version": "78.0"
 }
