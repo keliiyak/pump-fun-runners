@@ -6,7 +6,7 @@
  "bankyEndpoint": "https://desktop-rebelrose.tail9ed996.ts.net",
  "bankyModel": "banky-fast",
  "major": false,
- "notes": "Sleepy Runners v76 \u2014 a Reset button for both bots. Cory's call: fresh starts all round so Banky (the safety bot) and Risky (the risk hunter) can run their tests side by side from the same clean line. Each bot's card now has a Reset \u2014 fresh start button: cash goes back to his full bank, open positions are discarded, the run record zeroes, and his settings stay exactly as set. The old run stays in the log above the reset line, so nothing is hidden. Two taps, the second one confirms. Paper only, as always.",
- "pageVersion": "2026.12.27-4",
- "version": "76.0"
+ "notes": "Sleepy Runners v77 — Risky can hunt now. In his first test Risky never judged a single coin, for two reasons in the code: Banky's scan held one shared busy flag, and since Banky is always called first, Risky's scan found the flag up and went home silent every tick; and on the DexScreener backup feed a coin's real birth time only arrives with its first price, usually already past his 60-second window, so even a free scan found nothing he was allowed to touch. Both are fixed: each bot scans on his own flag now, and Risky's hunt window runs from the moment the app first sees a coin — the earliest anyone could act. His exits (no-new-high, peak trail, 3-minute cap) are unchanged, and Banky is untouched. Paper only, as always.",
+ "pageVersion": "2026.12.27-5",
+ "version": "77.0"
 }
