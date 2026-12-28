@@ -10234,8 +10234,8 @@ function aiDescribe(cfg){
   var style = cfg.style === 'banky' ? 'live brain — full-market firehose, no filter fence' : cfg.style === 'riskhunter' ? 'live brain — dev-spike hunter, full send' : cfg.style === 'risk' ? 'full-send risk' : cfg.style === 'balanced' ? 'balanced' : 'cleanest filters only (still not safe)';
   return [
     'Style: ' + style + ' · entry ' + fmtUsd(cfg.entry) + ' paper · bankroll ' + fmtUsd(cfg.bankroll) + ' · max ' + cfg.maxOpen + ' open' +
-      (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min (his own setting — the only check left on his ENTERs; the evidence veto was removed on Cory\u2019s order, Dec 26) · recovery sizing below his entry (a quarter of his cash) · prime directive: finish with more than he started with · growth drive +25% an hour — steady revenue is his job, and his consistency funds Risky\u2019s risk' : '') +
-      (cfg.style === 'riskhunter' ? ' · hunt window ' + (cfg.maxAgeS || 60) + 's — only coins within that of the app first seeing them (his own setting; the dev-spike game) · recovery sizing below his entry (a quarter of his cash) · prime directive: catch the spike, out before the dump, finish with more than he started with · growth drive +200% an hour — he risks it all hunting the one coin that does it; Banky\u2019s steady revenue funds the attempt' : ''),
+      (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min (his own setting — the only check left on his ENTERs; the evidence veto was removed on Cory\u2019s order, Dec 26) · recovery sizing below his entry (a quarter of his cash) · prime directive: finish with more than he started with · growth drive +25% an hour — steady revenue is his job, and his consistency funds Risky\u2019s risk · past the target the ladder climbs +5% a rung, every rung pays points, and he eases off the push and just keeps it growing' : '') +
+      (cfg.style === 'riskhunter' ? ' · hunt window ' + (cfg.maxAgeS || 60) + 's — only coins within that of the app first seeing them (his own setting; the dev-spike game) · recovery sizing below his entry (a quarter of his cash) · prime directive: catch the spike, out before the dump, finish with more than he started with · growth drive +200% an hour — he risks it all hunting the one coin that does it; Banky\u2019s steady revenue funds the attempt · past +200% the ladder climbs +50% a rung, every rung pays points, and he eases off the push and just keeps it growing' : ''),
     'Filters: age ≤ ' + cfg.maxAgeMin + 'm · liquidity ≥ ' + fmtUsd(cfg.minLiq) + ' · 5m volume ≥ ' + fmtUsd(cfg.minVol) +
       ' · momentum +' + cfg.m5Min + '% to +' + cfg.m5Max + '% · dev buy ≤ ' + cfg.maxDevBuySol + ' SOL',
     cfg.style === 'banky'
@@ -12194,12 +12194,35 @@ function bankySnapshot(t, bot){
        hunting the one coin that can do it). The drive rides in
        every snapshot, so the brain judges each coin against it. */
     var hrKey = Math.floor(now / 3600000);
-    if (bot.driveHour !== hrKey || !(bot.driveBase > 0)) { bot.driveHour = hrKey; bot.driveBase = bot.cash; }
-    var dTarget = bot.driveBase * (bot.kind === 'risk' ? 3 : 1.25);
-    var dSpan = dTarget - bot.driveBase;
-    var dPct = dSpan > 0 ? Math.round((bot.cash - bot.driveBase) / dSpan * 100) : 0;
-    if (bot.kind === 'risk') parts.push('YOUR DRIVE THIS HOUR: grow the bank +200% — from ' + fmtUsd(bot.driveBase) + ' to ' + fmtUsd(dTarget) + '; cash now ' + fmtUsd(bot.cash) + ', ' + dPct + '% of the way there. You exist to find the ONE coin that can do it — a runner with room to multiply the bank. Dust and scalps that cannot move you toward the target are not your game; pass them. When you find the one with room to run, press your full size — half-measures never reach +200%. If the hour misses, it misses: Banky next door grows a steady +25% an hour, and his constant revenue funds your next attempt. His consistency buys your risk.');
-    else parts.push('YOUR DRIVE THIS HOUR: grow the bank +25% — from ' + fmtUsd(bot.driveBase) + ' to ' + fmtUsd(dTarget) + '; cash now ' + fmtUsd(bot.cash) + ', ' + dPct + '% of the way there. Steady revenue is your job — real pressure, real liquidity, profits banked as they come. Your consistency also funds Risky next door, who risks it all hunting +200% an hour; if he misses, your steady money keeps the company alive. Protect the bank, grow it a quarter at a time, every hour.');
+    if (bot.driveHour !== hrKey || !(bot.driveBase > 0)) { bot.driveHour = hrKey; bot.driveBase = bot.cash; bot.driveLevel = 0; }
+    if (typeof bot.driveLevel !== 'number' || bot.driveLevel < 0) bot.driveLevel = 0;
+    /* The ladder (Cory, 2026-12-27 23:33): past the target the
+       drive never ends — the target climbs a rung at a time
+       (Banky +5% a rung, Risky +50%), every rung pays reward
+       points (points, not money), and the brain eases off the
+       push and just keeps it growing. */
+    var dBaseMult = bot.kind === 'risk' ? 3 : 1.25;
+    var dStep = bot.kind === 'risk' ? 0.5 : 0.05;
+    var dFirstPts = bot.kind === 'risk' ? 25 : 10;
+    var dRungPts = bot.kind === 'risk' ? 10 : 5;
+    function driveTargetAt(level){ return bot.driveBase * (dBaseMult + dStep * level); }
+    function drivePctAt(level){ return Math.round((dBaseMult + dStep * level - 1) * 100); }
+    var dTarget = driveTargetAt(bot.driveLevel);
+    var dGuard = 0;
+    while (bot.cash >= dTarget && dGuard++ < 20) {
+      var r = aiEnsureRewards(bot);
+      var award = bot.driveLevel === 0 ? dFirstPts : dRungPts;
+      r.points += award;
+      aiLog(bot, '🏆 DRIVE', t.symbol, t.mint, 0, null,
+        '+' + award + ' pts · drive target banked — +' + drivePctAt(bot.driveLevel) + '% growth this hour · the ladder climbs: next rung +' + drivePctAt(bot.driveLevel + 1) + '% · ' + r.points + ' pts total');
+      bot.driveLevel++;
+      dTarget = driveTargetAt(bot.driveLevel);
+    }
+    if (dGuard > 0) aiSave();
+    var dPrev = bot.driveLevel === 0 ? bot.driveBase : driveTargetAt(bot.driveLevel - 1);
+    var dPct = dTarget > dPrev ? Math.round((bot.cash - dPrev) / (dTarget - dPrev) * 100) : 0;
+    if (bot.kind === 'risk') { if (bot.driveLevel > 0) parts.push('DRIVE TARGET BANKED — you hit +200% this hour and the points are paid. The ladder is endless: you are climbing rung ' + (bot.driveLevel + 1) + ', next target +' + drivePctAt(bot.driveLevel) + '% (' + fmtUsd(dTarget) + '), and you are ' + dPct + '% up this rung. EASE OFF the push now — you do not have to force the full rate. Protect what is banked, take the clean ones, keep it growing steady; every rung pays points and a banked hour is never given back. If a true monster appears you may still take it — but it has to be the monster, not a hope.'); else parts.push('YOUR DRIVE THIS HOUR: grow the bank +200% — from ' + fmtUsd(bot.driveBase) + ' to ' + fmtUsd(dTarget) + '; cash now ' + fmtUsd(bot.cash) + ', ' + dPct + '% of the way there. You exist to find the ONE coin that can do it — a runner with room to multiply the bank. Dust and scalps that cannot move you toward the target are not your game; pass them. When you find the one with room to run, press your full size — half-measures never reach +200%. If the hour misses, it misses: Banky next door grows a steady +25% an hour, and his constant revenue funds your next attempt. His consistency buys your risk.'); }
+    else { if (bot.driveLevel > 0) parts.push('DRIVE TARGET BANKED — you hit +25% this hour and the points are paid. The ladder is endless: you are climbing rung ' + (bot.driveLevel + 1) + ', next target +' + drivePctAt(bot.driveLevel) + '% (' + fmtUsd(dTarget) + '), and you are ' + dPct + '% up this rung. EASE OFF the push now — steady hands: protect what is banked, take the clean ones, keep it growing 5 and 10 at a time. Every rung pays points, and your consistency is still funding Risky next door.'); else parts.push('YOUR DRIVE THIS HOUR: grow the bank +25% — from ' + fmtUsd(bot.driveBase) + ' to ' + fmtUsd(dTarget) + '; cash now ' + fmtUsd(bot.cash) + ', ' + dPct + '% of the way there. Steady revenue is your job — real pressure, real liquidity, profits banked as they come. Your consistency also funds Risky next door, who risks it all hunting +200% an hour; if he misses, your steady money keeps the company alive. Protect the bank, grow it a quarter at a time, every hour.'); }
   }
   var ageBase = (bot && bot.kind === 'risk') ? (t.firstSeen || t.created) : t.created;
   var ageS = ageBase ? Math.floor((now - ageBase) / 1000) : -1;
