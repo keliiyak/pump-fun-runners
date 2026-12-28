@@ -10234,8 +10234,8 @@ function aiDescribe(cfg){
   var style = cfg.style === 'banky' ? 'live brain — full-market firehose, no filter fence' : cfg.style === 'riskhunter' ? 'live brain — dev-spike hunter, full send' : cfg.style === 'risk' ? 'full-send risk' : cfg.style === 'balanced' ? 'balanced' : 'cleanest filters only (still not safe)';
   return [
     'Style: ' + style + ' · entry ' + fmtUsd(cfg.entry) + ' paper · bankroll ' + fmtUsd(cfg.bankroll) + ' · max ' + cfg.maxOpen + ' open' +
-      (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min (his own setting — the only check left on his ENTERs; the evidence veto was removed on Cory\u2019s order, Dec 26) · recovery sizing below his entry (a quarter of his cash) · prime directive: finish with more than he started with' : '') +
-      (cfg.style === 'riskhunter' ? ' · hunt window ' + (cfg.maxAgeS || 60) + 's — only coins within that of the app first seeing them (his own setting; the dev-spike game) · recovery sizing below his entry (a quarter of his cash) · prime directive: catch the spike, out before the dump, finish with more than he started with' : ''),
+      (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min (his own setting — the only check left on his ENTERs; the evidence veto was removed on Cory\u2019s order, Dec 26) · recovery sizing below his entry (a quarter of his cash) · prime directive: finish with more than he started with · growth drive +25% an hour — steady revenue is his job, and his consistency funds Risky\u2019s risk' : '') +
+      (cfg.style === 'riskhunter' ? ' · hunt window ' + (cfg.maxAgeS || 60) + 's — only coins within that of the app first seeing them (his own setting; the dev-spike game) · recovery sizing below his entry (a quarter of his cash) · prime directive: catch the spike, out before the dump, finish with more than he started with · growth drive +200% an hour — he risks it all hunting the one coin that does it; Banky\u2019s steady revenue funds the attempt' : ''),
     'Filters: age ≤ ' + cfg.maxAgeMin + 'm · liquidity ≥ ' + fmtUsd(cfg.minLiq) + ' · 5m volume ≥ ' + fmtUsd(cfg.minVol) +
       ' · momentum +' + cfg.m5Min + '% to +' + cfg.m5Max + '% · dev buy ≤ ' + cfg.maxDevBuySol + ' SOL',
     cfg.style === 'banky'
@@ -12186,6 +12186,21 @@ function bankySnapshot(t, bot){
   var parts = ['coin $' + (t.symbol || '?')];
   if (bot && bot.cfg && bot.kind === 'risk') parts.push('your bank: started at ' + fmtUsd(bot.cfg.bankroll) + ', cash now ' + fmtUsd(bot.cash) + ' — you are the RISK HUNTER: your one job is to catch the dev spike. When money explodes into a brand-new coin in its first seconds, that is your signal — get in while the market cap is still low, ride the spike, and expect the dump within minutes: a coin that stops making new highs is about to be sold into the ground and everyone still holding loses. Nerve and speed — finish with more than you started with');
   else if (bot && bot.cfg) parts.push('your bank: started at ' + fmtUsd(bot.cfg.bankroll) + ', cash now ' + fmtUsd(bot.cash) + ' — your one job is to finish with more than you started with; protect the bank first, grow it second');
+  if (bot && bot.cfg && (bot.kind === 'risk' || bot.kind === 'banky')) {
+    /* The growth drive (Cory, 2026-12-27 23:29): every hour each
+       house bot works a target measured from the cash at his first
+       judgment of the hour — Banky +25% (steady revenue; his
+       consistency funds the risk), Risky +200% (he risks it all
+       hunting the one coin that can do it). The drive rides in
+       every snapshot, so the brain judges each coin against it. */
+    var hrKey = Math.floor(now / 3600000);
+    if (bot.driveHour !== hrKey || !(bot.driveBase > 0)) { bot.driveHour = hrKey; bot.driveBase = bot.cash; }
+    var dTarget = bot.driveBase * (bot.kind === 'risk' ? 3 : 1.25);
+    var dSpan = dTarget - bot.driveBase;
+    var dPct = dSpan > 0 ? Math.round((bot.cash - bot.driveBase) / dSpan * 100) : 0;
+    if (bot.kind === 'risk') parts.push('YOUR DRIVE THIS HOUR: grow the bank +200% — from ' + fmtUsd(bot.driveBase) + ' to ' + fmtUsd(dTarget) + '; cash now ' + fmtUsd(bot.cash) + ', ' + dPct + '% of the way there. You exist to find the ONE coin that can do it — a runner with room to multiply the bank. Dust and scalps that cannot move you toward the target are not your game; pass them. When you find the one with room to run, press your full size — half-measures never reach +200%. If the hour misses, it misses: Banky next door grows a steady +25% an hour, and his constant revenue funds your next attempt. His consistency buys your risk.');
+    else parts.push('YOUR DRIVE THIS HOUR: grow the bank +25% — from ' + fmtUsd(bot.driveBase) + ' to ' + fmtUsd(dTarget) + '; cash now ' + fmtUsd(bot.cash) + ', ' + dPct + '% of the way there. Steady revenue is your job — real pressure, real liquidity, profits banked as they come. Your consistency also funds Risky next door, who risks it all hunting +200% an hour; if he misses, your steady money keeps the company alive. Protect the bank, grow it a quarter at a time, every hour.');
+  }
   var ageBase = (bot && bot.kind === 'risk') ? (t.firstSeen || t.created) : t.created;
   var ageS = ageBase ? Math.floor((now - ageBase) / 1000) : -1;
   if (ageS >= 0) parts.push(ageS + 's old');
