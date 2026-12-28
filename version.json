@@ -6,7 +6,7 @@
  "bankyEndpoint": "https://desktop-rebelrose.tail9ed996.ts.net",
  "bankyModel": "banky-fast",
  "major": false,
- "notes": "Sleepy Runners \u2014 the bot is the front door now. Open the app and you land straight on Banky: he's the point of the whole thing. The Game side is still one tap away whenever you want to practice trading with play money and learn the ropes yourself \u2014 it just isn't the first thing you see anymore. Nothing else changed: your numbers, your bots, your logs are all exactly as you left them.",
- "pageVersion": "2026.12.27-1",
+ "notes": "Sleepy Runners \u2014 meet Risky, the second bot. Same brain as Banky, the opposite job: Banky is the safety bot, Risky hunts the dev spike. He only plays brand-new launches in their first minute, gets in while the market cap is still low, rides the spike, and is out the moment a coin stops making new highs \u2014 before the dump. Three minutes is the longest he ever holds. He has his own card under Banky's, with his own bank, entry and hunt-window settings. Banky himself is untouched \u2014 his numbers, his rules, his log, exactly as they were. Paper only, like everything here.",
+ "pageVersion": "2026.12.27-2",
  "version": "74.0"
 }

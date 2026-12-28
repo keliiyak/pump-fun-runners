@@ -2742,7 +2742,7 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <span class="portal-kicker">AI BETA · PAPER-ONLY BOTS · ITS OWN AREA</span>
       <span class="portal-title">AI <b>Beta</b></span>
       <span class="portal-sub">Create your own AI bot in plain English, beta test it on paper, keep it in your catalog with stats + log, then tune what it understands — every update versioned, before/after compared. Grab any bot's full transcript to birth a smarter new bot from it — or brain-swap the same bot in place — and bots that trade well earn reward bonuses up the ladder. Banky, the live-brain bot, lives in there too.</span>
-      <span class="portal-stats" id="aiPortalStats">Banky is the bot now — find him up top in AI Beta.</span>
+      <span class="portal-stats" id="aiPortalStats">Banky and Risky are the bots now — find them up top in AI Beta.</span>
     </span>
     <span class="portal-enter">Enter AI Beta →</span>
   </button>
@@ -2998,8 +2998,18 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
       <span class="beta-badge">NEW · LIVE BRAIN</span>
       <span class="paper-badge">PAPER ONLY · LEARNING DATA</span>
     </div>
-    <p><b>Brand new — and he gets the top of the Beta, his own fresh area.</b> Banky is not a fixated preset bot: his brain is <b>banky-fast</b>, a live model on Rebel Rose that reads the <b>full pump.fun firehose</b> and calls his own entries, while exits run the house rules. You set his paper bank and his per-position entry on his card — then he analyzes the market himself, and every call he makes lands in his log. <b>Paper only</b> — his log is learning data, never real money. He is the only bot now — the old build-your-own bots are retired.</p>
+    <p><b>Brand new — and he gets the top of the Beta, his own fresh area.</b> Banky is not a fixated preset bot: his brain is <b>banky-fast</b>, a live model on Rebel Rose that reads the <b>full pump.fun firehose</b> and calls his own entries, while exits run the house rules. You set his paper bank and his per-position entry on his card — then he analyzes the market himself, and every call he makes lands in his log. <b>Paper only</b> — his log is learning data, never real money. He is the safety bot — the old build-your-own bots are retired, and his opposite, Risky, hunts the spikes right below him.</p>
     <div id="bankyHomeMount"></div>
+  </section>
+
+  <section class="ai-beta banky-home" id="riskyHome" aria-label="Risky — the risk hunter">
+    <div class="game-head">
+      <h2>🎯 Risky — <b>the risk hunter</b></h2>
+      <span class="beta-badge">NEW · SAME BRAIN, FULL SEND</span>
+      <span class="paper-badge">PAPER ONLY · LEARNING DATA</span>
+    </div>
+    <p><b>Cory's second bot — Banky's opposite.</b> Same live brain (<b>banky-fast</b> on Rebel Rose), completely different job: Risky hunts only brand-new launches in their first seconds, where the dev money spikes a coin straight up. He gets in while the market cap is still low, rides the spike, and is <b>out the moment it stops making new highs</b> — no new high for a minute and he sells everything, before the dump takes everyone still holding. Three minutes is the longest he ever holds. You set his paper bank and his per-position entry on his card. <b>Paper only</b> — his log is learning data, never real money.</p>
+    <div id="riskyHomeMount"></div>
   </section>
 
   <section class="ai-beta bot-log-notice" id="botLogNotice" aria-label="Bot log collection notice">
@@ -9631,7 +9641,7 @@ function aiBotBusted(bot){
      can't fund even the floor entry. A bot holding positions is
      never busted while they live — their value isn't cash yet. */
   if (!bot) return false;
-  if (bot.kind === 'banky') return false; /* V1: Banky IS the Beta — he never busts out of the catalog */
+  if (bot.kind === 'banky' || bot.kind === 'risk') return false; /* V1: the house bots never bust out of the catalog */
   if (bot.positions && bot.positions.length) return false;
   return typeof bot.cash !== 'number' || !isFinite(bot.cash) || bot.cash < BUST_FLOOR;
 }
@@ -10219,14 +10229,17 @@ function aiParseWords(cfg){
   return { cfg: c, understood: understood };
 }
 function aiDescribe(cfg){
-  var style = cfg.style === 'banky' ? 'live brain — full-market firehose, no filter fence' : cfg.style === 'risk' ? 'full-send risk' : cfg.style === 'balanced' ? 'balanced' : 'cleanest filters only (still not safe)';
+  var style = cfg.style === 'banky' ? 'live brain — full-market firehose, no filter fence' : cfg.style === 'riskhunter' ? 'live brain — dev-spike hunter, full send' : cfg.style === 'risk' ? 'full-send risk' : cfg.style === 'balanced' ? 'balanced' : 'cleanest filters only (still not safe)';
   return [
     'Style: ' + style + ' · entry ' + fmtUsd(cfg.entry) + ' paper · bankroll ' + fmtUsd(cfg.bankroll) + ' · max ' + cfg.maxOpen + ' open' +
-      (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min (his own setting — the only check left on his ENTERs; the evidence veto was removed on Cory\u2019s order, Dec 26) · recovery sizing below his entry (a quarter of his cash) · prime directive: finish with more than he started with' : ''),
+      (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min (his own setting — the only check left on his ENTERs; the evidence veto was removed on Cory\u2019s order, Dec 26) · recovery sizing below his entry (a quarter of his cash) · prime directive: finish with more than he started with' : '') +
+      (cfg.style === 'riskhunter' ? ' · hunt window ' + (cfg.maxAgeS || 60) + 's — only coins younger than that (his own setting; the dev-spike game) · recovery sizing below his entry (a quarter of his cash) · prime directive: catch the spike, out before the dump, finish with more than he started with' : ''),
     'Filters: age ≤ ' + cfg.maxAgeMin + 'm · liquidity ≥ ' + fmtUsd(cfg.minLiq) + ' · 5m volume ≥ ' + fmtUsd(cfg.minVol) +
       ' · momentum +' + cfg.m5Min + '% to +' + cfg.m5Max + '% · dev buy ≤ ' + cfg.maxDevBuySol + ' SOL',
     cfg.style === 'banky'
       ? 'Exits: ride the climb — no fixed bank · peak trail −' + cfg.trailPct + '% armed once the peak is +25% over the entry · stagnation take 75% after 3 flat minutes in profit · hard stop −' + cfg.stopPct + '% · time exit ' + cfg.maxHoldMin + 'm · rug bail on −' + cfg.rugDropPct + '% liquidity'
+      : cfg.style === 'riskhunter'
+      ? 'Exits: out at the turn — peak trail −' + cfg.trailPct + '% armed once the peak is +10% over the entry · NO NEW HIGH exit: no higher peak for ' + (cfg.noHighS || 60) + 's and he sells everything · hard stop −' + cfg.stopPct + '% · time exit ' + cfg.maxHoldMin + 'm · rug bail on −' + cfg.rugDropPct + '% liquidity'
       : 'Exits: bank 50% at +' + bankPctLabel(cfg) + '% of entry · hard stop −' + cfg.stopPct + '% · trail −' + cfg.trailPct +
         '% after banking · time exit ' + cfg.maxHoldMin + 'm · rug bail on −' + cfg.rugDropPct + '% liquidity'
   ];
@@ -11355,34 +11368,48 @@ function buildAiBotCard(bot){
       });
       card.appendChild(openP);
     }
-    if (bot.kind === 'banky') {
+    if (bot.kind === 'banky' || bot.kind === 'risk') {
       var bset = el('div', 'banky-set');
       var bLab1 = el('label', '', 'His paper bank $');
       var bIn1 = el('input', 'banky-bank-in');
       bIn1.type = 'number'; bIn1.min = '10'; bIn1.max = '1000'; bIn1.step = '1'; bIn1.inputMode = 'decimal';
       bIn1.value = bot.cfg.bankroll;
-      bIn1.setAttribute('aria-label', 'Banky paper bank in dollars');
+      bIn1.setAttribute('aria-label', bot.name + ' paper bank in dollars');
       bLab1.appendChild(bIn1); bset.appendChild(bLab1);
       var bLab2 = el('label', '', 'Per position $');
       var bIn2 = el('input', 'banky-entry-in');
       bIn2.type = 'number'; bIn2.min = '0.25'; bIn2.step = '0.25'; bIn2.inputMode = 'decimal';
       bIn2.value = bot.cfg.entry;
-      bIn2.setAttribute('aria-label', 'Banky entry per position in dollars');
+      bIn2.setAttribute('aria-label', bot.name + ' entry per position in dollars');
       bLab2.appendChild(bIn2); bset.appendChild(bLab2);
       var bBtn = el('button', 'btn btn-tif btn-sm', 'Set his numbers');
       bBtn.type = 'button'; bBtn.dataset.aiAct = 'banky-set'; bBtn.dataset.aiId = bot.id;
       bset.appendChild(bBtn);
       card.appendChild(bset);
-      var bf = el('div', 'banky-floor');
-      bf.appendChild(el('span', 'bf-lab', 'Age floor — no entries until a coin is:'));
-      [2, 5, 15, 30].forEach(function(mins){
-        var fb = el('button', (bot.cfg.ageFloorMin || 5) === mins ? 'on' : '', mins + ' min old');
-        fb.type = 'button'; fb.dataset.aiAct = 'banky-floor'; fb.dataset.aiId = bot.id;
-        fb.setAttribute('data-floor-min', String(mins));
-        fb.setAttribute('aria-label', 'Banky age floor ' + mins + ' minutes');
-        bf.appendChild(fb);
-      });
-      card.appendChild(bf);
+      if (bot.kind === 'banky') {
+        var bf = el('div', 'banky-floor');
+        bf.appendChild(el('span', 'bf-lab', 'Age floor — no entries until a coin is:'));
+        [2, 5, 15, 30].forEach(function(mins){
+          var fb = el('button', (bot.cfg.ageFloorMin || 5) === mins ? 'on' : '', mins + ' min old');
+          fb.type = 'button'; fb.dataset.aiAct = 'banky-floor'; fb.dataset.aiId = bot.id;
+          fb.setAttribute('data-floor-min', String(mins));
+          fb.setAttribute('aria-label', 'Banky age floor ' + mins + ' minutes');
+          bf.appendChild(fb);
+        });
+        card.appendChild(bf);
+      }
+      if (bot.kind === 'risk') {
+        var wf = el('div', 'banky-floor');
+        wf.appendChild(el('span', 'bf-lab', 'Hunt window — only coins younger than:'));
+        [[30, '30 sec'], [60, '1 min'], [120, '2 min']].forEach(function(pair){
+          var wb = el('button', (bot.cfg.maxAgeS || 60) === pair[0] ? 'on' : '', pair[1]);
+          wb.type = 'button'; wb.dataset.aiAct = 'risky-window'; wb.dataset.aiId = bot.id;
+          wb.setAttribute('data-maxage-sec', String(pair[0]));
+          wb.setAttribute('aria-label', 'Risky hunt window ' + pair[1]);
+          wf.appendChild(wb);
+        });
+        card.appendChild(wf);
+      }
       var bstat = el('p', 'ai-bot-sub banky-status');
       bstat.setAttribute('data-banky-status', '');
       bstat.textContent = bkyStatusText();
@@ -11396,7 +11423,7 @@ function buildAiBotCard(bot){
     }
     actBtn(bot.running ? 'Pause beta test' : '▶ Beta test · paper', 'toggle', bot.running ? 'btn-quiet' : 'btn-acid');
     actBtn('📋 Grab log', 'grab');
-    if (bot.kind !== 'banky') {
+    if (bot.kind !== 'banky' && bot.kind !== 'risk') {
       actBtn('Tune / update', 'tune', 'btn-tif');
       actBtn('Compare versions', 'compare');
       actBtn('🧬 New bot from log', 'inherit', 'btn-tif');
@@ -11442,6 +11469,19 @@ function renderBankyHome(){
   mount.appendChild(buildAiBotCard(bot));
 }
 
+/* Risky's home (Cory, 2026-12-27): his own fresh section directly
+   under Banky's — the risk hunter presented as his own bot, never
+   a catalog row, same as Banky. */
+function renderRiskyHome(){
+  var mount = $('riskyHomeMount');
+  if (!mount) return;
+  mount.textContent = '';
+  var bot = null;
+  AI.bots.forEach(function(b){ if (b && b.kind === 'risk') bot = b; });
+  if (!bot) return;
+  mount.appendChild(buildAiBotCard(bot));
+}
+
 function renderAiCatalog(){
   var box = $('aiCatalog');
   if (!box) return;
@@ -11473,9 +11513,9 @@ function renderAiCatalog(){
     if (ps) ps.textContent = 'No custom bots yet — build your first one.';
     return;
   }
-  var legacyBots = AI.bots.filter(function(b){ return b.kind !== 'banky'; });
+  var legacyBots = AI.bots.filter(function(b){ return b.kind !== 'banky' && b.kind !== 'risk'; });
   if (!legacyBots.length) {
-    if (ps) ps.textContent = 'Banky is the bot now — the old build-your-own bots are retired.';
+    if (ps) ps.textContent = 'Banky and Risky are the bots now — the old build-your-own bots are retired.';
     return;
   }
   var running = AI.bots.filter(function(b){ return b.running; }).length;
@@ -11506,7 +11546,7 @@ function renderAiCatalog(){
     } catch (lbErr) { if (window.console && console.error) console.error('Sleepy Runners: leaderboard render failed', lbErr); }
   }
   AI.bots.forEach(function(bot){
-    if (bot.kind === 'banky') return; /* V1 placement fix (Cory): Banky is NOT a catalog row — his home is the fresh section at the top of the Beta (renderBankyHome). */
+    if (bot.kind === 'banky' || bot.kind === 'risk') return; /* V1 placement fix (Cory): the house bots are NOT catalog rows — their homes are the fresh sections at the top of the Beta (renderBankyHome / renderRiskyHome). */
     box.appendChild(buildAiBotCard(bot));
   });
 }
@@ -11581,6 +11621,7 @@ function renderAi(){
     }
   }
   try { renderBankyHome(); } catch (bhErr) { if (window.console && console.error) console.error('Sleepy Runners: renderBankyHome failed', bhErr); }
+  try { renderRiskyHome(); } catch (rkErr) { if (window.console && console.error) console.error('Sleepy Runners: renderRiskyHome failed', rkErr); }
   try { renderAiCompare(); } catch (cmpErr) { if (window.console && console.error) console.error('Sleepy Runners: renderAiCompare failed', cmpErr); }
   if (typeof renderInherit === 'function') { try { renderInherit(); } catch (inhErr) { if (window.console && console.error) console.error('Sleepy Runners: renderInherit failed', inhErr); } }
   if (typeof renderOwnerHarvest === 'function') { try { renderOwnerHarvest(); } catch (harvErr) { if (window.console && console.error) console.error('Sleepy Runners: renderOwnerHarvest failed', harvErr); } }
@@ -11651,7 +11692,7 @@ function aiEntry(bot, t){
      has — several shots at climbing back instead of one all-in.
      The moment cash is back at or above the set entry, his normal
      numbers rule again. His set numbers are never changed. */
-  var recovery = bot.kind === 'banky' && bot.cash < cfg.entry;
+  var recovery = (bot.kind === 'banky' || bot.kind === 'risk') && bot.cash < cfg.entry;
   var entryUsd = recovery
     ? Math.min(Math.max(0.25, Math.round(bot.cash * 25) / 100), bot.cash)
     : Math.min(cfg.entry, bot.cash);
@@ -11838,7 +11879,7 @@ function aiTickExits(bot){
     var costLeft = pos.costUsd * (pos.tokens / pos.initialTokens);
     var pnlNow = value - costLeft + (pos.realizedUsd || 0);
     if (value > pos.peakValue) { pos.peakValue = value; pos.peakTs = now; }
-    if (bot.kind === 'banky' && !pos.peakTs) pos.peakTs = now;
+    if ((bot.kind === 'banky' || bot.kind === 'risk') && !pos.peakTs) pos.peakTs = now;
     if (costLeft > 0) pos.peakMult = Math.max(pos.peakMult || 1, value / costLeft);
     var heldMin = (now - pos.entryTs) / 60000;
     if (t && t.liq != null && pos.entryLiq > 0 && t.liq <= pos.entryLiq * (1 - cfg.rugDropPct / 100)) {
@@ -11865,6 +11906,26 @@ function aiTickExits(bot){
       if (!pos.banked && pnlNow > 0 && now - (pos.peakTs || now) >= 180000) {
         var resB = aiSell(bot, pos, 0.75, 'STAGNATION TAKE', 'dead flat for 3 minutes with ' + fmtUsd(pnlNow) + ' profit on the table — took 75% off, the last quarter rides (dead coins pay rent or leave)');
         if (resB.filled) { pos.banked = true; pos.peakValue = botNetValue(pos, pos.lastPrice, { cfg: cfg }); pos.peakTs = now; }
+        return;
+      }
+    } else if (bot.kind === 'risk') {
+      /* Risky (Cory, 2026-12-27): the dev-spike game. He entered at
+         the low market cap while the dev money exploded in; the
+         dump always follows, and Cory's own trading taught him
+         that holding past ~3 minutes in these coins is where the
+         money dies. Two fast rules, both sell EVERYTHING: the peak
+         trail (armed at +10% over the entry — out the moment the
+         climb turns) and NO NEW HIGH — if the coin has not made a
+         higher peak for cfg.noHighS seconds, the trend waters have
+         turned and he is out at the top, before the spike down.
+         The generic −stopPct% stop, rug bail, vanished exit and
+         his 3-minute time exit stand behind these as backstops. */
+      if (pos.peakValue >= costLeft * 1.10 && value <= pos.peakValue * (1 - cfg.trailPct / 100)) {
+        aiSell(bot, pos, 1, 'TRAIL EXIT', 'fell ' + cfg.trailPct + '% from its peak ' + fmtUsd(pos.peakValue) + ' — out at the turn, before the dump');
+        return;
+      }
+      if (now - (pos.peakTs || now) >= (cfg.noHighS || 60) * 1000) {
+        aiSell(bot, pos, 1, 'NO NEW HIGH', 'no new high for ' + (cfg.noHighS || 60) + 's — the spike is done and the dump comes next; out, all of it');
         return;
       }
     } else {
@@ -11996,7 +12057,7 @@ function aiRetireLegacyBots(){
   var changed = false;
   for (var i = AI.bots.length - 1; i >= 0; i--) {
     var b = AI.bots[i];
-    if (!b || b.kind === 'banky') continue;
+    if (!b || b.kind === 'banky' || b.kind === 'risk') continue;
     if (!b.positions || !b.positions.length) { AI.bots.splice(i, 1); changed = true; }
     else if (!b.retire) { b.retire = true; changed = true; }
   }
@@ -12043,6 +12104,49 @@ function bankyEnsure(){
   AI.bots.push(bot);
   return bot;
 }
+function riskyEnsure(){
+  /* Risky (Cory, 2026-12-27): the second house bot — same live
+     brain as Banky, the opposite job. Banky is the safety bot;
+     Risky hunts the dev spike: brand-new launches in their first
+     seconds, in at the low market cap while the dev money explodes
+     in, out the moment the coin stops making new highs — before
+     the dump. His numbers live on his own card like Banky's. */
+  var existing = null;
+  AI.bots.forEach(function(b){ if (b && b.kind === 'risk') existing = b; });
+  if (existing) {
+    if (!existing.bankyJudged || typeof existing.bankyJudged !== 'object') existing.bankyJudged = {};
+    if (!existing.cfg.maxAgeS) existing.cfg.maxAgeS = 60;
+    if (!existing.cfg.noHighS) existing.cfg.noHighS = 60;
+    return existing;
+  }
+  var cfg = aiDefaults();
+  cfg.style = 'riskhunter';
+  cfg.bankroll = START_BANK;
+  cfg.entry = (typeof ENTRY_CFG !== 'undefined' ? ENTRY_CFG.standard : 1.25);
+  cfg.maxOpen = Math.max(1, Math.min(10, Math.floor(cfg.bankroll / Math.min(cfg.entry, cfg.bankroll))));
+  cfg.maxAgeS = 60;   /* his hunt window: only coins younger than this */
+  cfg.noHighS = 60;   /* no new high for this long and he is out, all of it */
+  cfg.stopPct = 25;   /* tighter than Banky's — his coins crater faster */
+  cfg.trailPct = 20;  /* peak trail, armed at +10% over the entry (aiTickExits) */
+  cfg.maxHoldMin = 3; /* Cory: past ~3 minutes in these coins is where the money dies */
+  var bot = { id: 'risky', name: 'Risky', kind: 'risk', version: 1,
+    running: false, cfg: cfg, cash: cfg.bankroll, positions: [], log: [],
+    cooldown: {}, closed: 0, wins: 0, realized: 0, createdAt: Date.now(), lastScanAt: 0,
+    rewards: { points: 0, tier: 0, bonuses: 0, streak: 0, bestStreak: 0 }, careerV42: 1,
+    bankyJudged: {},
+    versions: [{ v: 1, ts: Date.now(),
+      note: 'Risky v1 — the risk hunter joins the Beta (same banky-fast brain as Banky, the opposite job: first-seconds dev spikes, out at the turn)',
+      cfg: Object.assign({}, cfg), stats: { closed: 0, wins: 0, pnl: 0 } }] };
+  aiLog(bot, '🎯 RISKY ONLINE', 'Risky', '', 0, null,
+    'v1 — Risky takes the other chair in the AI Beta. Same brain as Banky (banky-fast on Rebel Rose), completely different job: he hunts ONLY brand-new launches in their first ' +
+    cfg.maxAgeS + ' seconds, where the dev money spikes a coin straight up. In at the low market cap, ride the spike, and out the moment it stops making new highs — no new high for ' +
+    cfg.noHighS + ' seconds and he sells everything, before the dump takes the holders. Peak trail −' + cfg.trailPct + '% armed at +10%, −' + cfg.stopPct +
+    '% hard stop, ' + cfg.maxHoldMin + '-minute max hold, instant bail on a 30% liquidity pull. You set his bank (' +
+    fmtUsd(cfg.bankroll) + ') and his per-position entry (' + fmtUsd(cfg.entry) +
+    ') on his card — he trades inside those numbers. Paper only — this log is learning data, never real money.');
+  AI.bots.push(bot);
+  return bot;
+}
 function bankyApplySettings(bot, bankRaw, entryRaw){
   var bankIn = parseFloat(bankRaw), entryIn = parseFloat(entryRaw);
   var bank = clampStartBank(isFinite(bankIn) ? bankIn : bot.cfg.bankroll);
@@ -12061,7 +12165,7 @@ function bankyApplySettings(bot, bankRaw, entryRaw){
     'v' + bot.version + ' — you set his bank to ' + fmtUsd(bank) + ' and his entry to ' + fmtUsd(entry) +
     ' per position (up to ' + bot.cfg.maxOpen + ' open). He trades inside those numbers; profit is uncapped past the bank.');
   aiSave(); renderAi();
-  toast('Banky set: ' + fmtUsd(bank) + ' paper bank, ' + fmtUsd(entry) + ' a position — your numbers, his calls. Paper only.', 8000);
+  toast(bot.name + ' set: ' + fmtUsd(bank) + ' paper bank, ' + fmtUsd(entry) + ' a position — your numbers, his calls. Paper only.', 8000);
 }
 function bankySnapshot(t, bot){
   /* The shadow run's snapshot format (shadow_run.py), plus — since
@@ -12071,7 +12175,8 @@ function bankySnapshot(t, bot){
      the brain judges with the bank's survival in front of it. */
   var now = Date.now();
   var parts = ['coin $' + (t.symbol || '?')];
-  if (bot && bot.cfg) parts.push('your bank: started at ' + fmtUsd(bot.cfg.bankroll) + ', cash now ' + fmtUsd(bot.cash) + ' — your one job is to finish with more than you started with; protect the bank first, grow it second');
+  if (bot && bot.cfg && bot.kind === 'risk') parts.push('your bank: started at ' + fmtUsd(bot.cfg.bankroll) + ', cash now ' + fmtUsd(bot.cash) + ' — you are the RISK HUNTER: your one job is to catch the dev spike. When money explodes into a brand-new coin in its first seconds, that is your signal — get in while the market cap is still low, ride the spike, and expect the dump within minutes: a coin that stops making new highs is about to be sold into the ground and everyone still holding loses. Nerve and speed — finish with more than you started with');
+  else if (bot && bot.cfg) parts.push('your bank: started at ' + fmtUsd(bot.cfg.bankroll) + ', cash now ' + fmtUsd(bot.cash) + ' — your one job is to finish with more than you started with; protect the bank first, grow it second');
   var ageS = t.created ? Math.floor((now - t.created) / 1000) : -1;
   if (ageS >= 0) parts.push(ageS + 's old');
   if (t.liq) parts.push('liquidity $' + Math.round(t.liq).toLocaleString('en-US'));
@@ -12124,7 +12229,7 @@ function bkyFeedWaitNote(bot){
   if (now - lastIn < 120000) return;
   if (bot.lastFeedWaitAt && now - bot.lastFeedWaitAt < 300000) return;
   bot.lastFeedWaitAt = now;
-  aiLog(bot, '🌐 FEED WAITING — no fresh launches arriving (market feed), Banky is awake and watching.', '', '', 0, null,
+  aiLog(bot, '🌐 FEED WAITING — no fresh launches arriving (market feed), ' + bot.name + ' is awake and watching.', '', '', 0, null,
     'the launch feed has delivered nothing new for a while — the brain is fine and judging resumes the moment fresh coins land.');
   aiSave();
 }
@@ -12156,6 +12261,21 @@ function bankyGateCheck(live, t, floorS){
     var ageS = Math.floor((Date.now() - g.created) / 1000);
     if (ageS < flr)
       return { ok: false, age: true, why: 'coin is only ' + ageS + 's old (age floor: ' + Math.round(flr / 60) + ' min) — he will judge it again once it is old enough.' };
+  }
+  return { ok: true };
+}
+function riskyGateCheck(live, t, maxAgeS){
+  /* Risky's only gate is the far edge of his hunt window (Cory,
+     2026-12-27): he plays coins in their first seconds, so by the
+     time the brain answers, a coin may already be older than his
+     game. No minimum age, no evidence check — the window is his
+     own setting, and past it he simply does not play. */
+  var g = (live && live.created) ? live : t;
+  var cap = (typeof maxAgeS === 'number' && maxAgeS > 0) ? maxAgeS : 60;
+  if (g && g.created) {
+    var ageS = Math.floor((Date.now() - g.created) / 1000);
+    if (ageS > cap)
+      return { ok: false, why: 'the coin is ' + ageS + 's old — past his ' + cap + 's hunt window.' };
   }
   return { ok: true };
 }
@@ -12207,7 +12327,8 @@ function bankyScan(bot){
     if (!t || !t.price || t.price <= 0 || !t.created) return false;
     if (now - t.seen > 33 * 60000) return false; /* widened 2026-12-26 for the age floor: a coin first seen near birth must still be a candidate when it crosses the 30-minute floor tier, or that tier could never be reached. (Was 180s, itself widened from 45s for the batch-priced DexScreener fallback.) */
     var ageS = (now - t.created) / 1000;
-    if (ageS < 5 || ageS > 65 * 60) return false;
+    if (bot.kind === 'risk') { if (ageS < 0 || ageS > (cfg.maxAgeS || 60)) return false; } /* Risky hunts only the first-seconds window — older is not his game */
+    else if (ageS < 5 || ageS > 65 * 60) return false;
     if (bot.bankyJudged[t.mint]) return false;
     if (bot.positions.some(function(x){ return x.mint === t.mint; })) return false;
     var cd = bot.cooldown[t.mint];
@@ -12239,9 +12360,15 @@ function bankyScan(bot){
         var live = pool[t.mint];
         if (live && live.price > 0 && bot.running &&
             unbankedOpen(bot) < cfg.maxOpen && bot.cash >= 0.25) {
-          var gate = bankyGateCheck(live, t, (cfg.ageFloorMin || 5) * 60);
+          var gate = bot.kind === 'risk'
+            ? riskyGateCheck(live, t, cfg.maxAgeS || 60)
+            : bankyGateCheck(live, t, (cfg.ageFloorMin || 5) * 60);
           if (gate.ok) {
             aiEntry(bot, live);
+          } else if (bot.kind === 'risk') {
+            aiLog(bot, '⏭ AGED OUT', t.symbol, t.mint, 0, null,
+              'Risky said ENTER but ' + gate.why + ' No entry.');
+            aiSave();
           } else {
             aiLog(bot, '🛡 GATE', t.symbol, t.mint, 0, null,
               'Banky said ENTER but the coin is younger than his age floor — ' + gate.why +
@@ -12262,7 +12389,7 @@ function bankyScan(bot){
       BKY.status = 'asleep'; BKY.backoffUntil = Date.now() + 60000; bkyRenderStatus();
       aiLog(bot, '💤 BRAIN OFFLINE', t.symbol, t.mint, 0, null,
         'brain call failed (' + (err && err.message ? err.message : 'unreachable') +
-        ') — NO entry made, nothing invented. Banky retries in a minute.');
+        ') — NO entry made, nothing invented. ' + bot.name + ' retries in a minute.');
       done();
     });
   }
@@ -12272,7 +12399,7 @@ function aiTick(){
 
   var any = false;
   aiRefreshChase(); // v42: standings first — Chase state is set before any bot scans
-  AI.bots.forEach(function(bot){ if (bot.running || (bot.retire && bot.positions && bot.positions.length)) { any = true; if (bot.kind === 'banky') bankyTickBot(bot); else aiTickBot(bot); } });
+  AI.bots.forEach(function(bot){ if (bot.running || (bot.retire && bot.positions && bot.positions.length)) { any = true; if (bot.kind === 'banky' || bot.kind === 'risk') bankyTickBot(bot); else aiTickBot(bot); } });
   /* Bust evaluation point: a trade close happens inside a tick,
      so the sweep runs the moment the tick's trading is done —
      a bot that closed its last position under the floor deletes
@@ -12290,6 +12417,7 @@ function wireAiBeta(){
   });
   aiLoad();
   bankyEnsure(); // V1: Banky is seeded into the catalog on first boot and kept there
+  riskyEnsure(); // Risky (Cory, 2026-12-27): the risk hunter is seeded the same way, right beside him
   aiRetireLegacyBots(); // Banky-only cleanup (Cory, Dec 26): flat legacy bots go now, holders ride out
   aiBustSweep(); // boot evaluation point: a bot that ended last session under the floor busts now
   wireResurrectBox();
@@ -12455,6 +12583,16 @@ function wireAiBeta(){
       brainRenderExport();
       copyText(brainExportCode(bot), bot.name + '’s brain code copied — settings only (name + rules), no wallet, no keys, nothing personal in it. Send it to anyone; they paste it into Brain sharing below to run the same brain.');
       var bsp = $('brainSharePanel'); if (bsp) bsp.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } else if (act === 'risky-window') {
+      var wsec = parseInt(b.getAttribute('data-maxage-sec'), 10);
+      if (wsec === 30 || wsec === 60 || wsec === 120) {
+        bot.cfg.maxAgeS = wsec;
+        aiLog(bot, '⚙️ HUNT WINDOW', bot.name, '', 0, null,
+          'You set his hunt window to coins younger than ' + (wsec === 30 ? '30 seconds' : wsec === 60 ? '1 minute' : '2 minutes') +
+          ' — older than that is not his game; the spike is already gone.');
+        aiSave(); renderAi();
+        toast('Risky hunts coins under ' + (wsec === 30 ? '30 seconds' : wsec === 60 ? '1 minute' : '2 minutes') + ' old — the first-seconds game only.', 6000);
+      }
     } else if (act === 'banky-floor') {
       var fmin = parseInt(b.getAttribute('data-floor-min'), 10);
       if (fmin === 2 || fmin === 5 || fmin === 15 || fmin === 30) {
@@ -12471,6 +12609,7 @@ function wireAiBeta(){
       bankyApplySettings(bot, bkIn ? bkIn.value : '', enIn ? enIn.value : '');
     } else if (act === 'delete') {
       if (bot.kind === 'banky') { toast('Banky is the Beta’s bot — he stays. Pause his beta test if you want him quiet.'); return; }
+      if (bot.kind === 'risk') { toast('Risky is a house bot — he stays. Pause his beta test if you want him quiet.'); return; }
       if (!deleteArmed[bot.id]) {
         deleteArmed[bot.id] = true;
         b.textContent = 'Tap again to delete';
