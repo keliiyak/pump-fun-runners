@@ -6,7 +6,7 @@
  "bankyEndpoint": "https://desktop-rebelrose.tail9ed996.ts.net",
  "bankyModel": "banky-fast",
  "major": false,
- "notes": "Sleepy Runners v81 — both girls on the icon. Cory's call, minutes after v80: if Kaos is going on the front of the app, Bandit goes with her — you don't crop one sister out. The launcher icon is now the two of them cheek to cheek from the approved portrait, star and moon, candles below. Nothing else changes — same page, same bots, same drive and ladder. Paper only, as always.",
- "pageVersion": "2026.12.27-7",
- "version": "81.0"
+ "notes": "Sleepy Runners v82 — a third bot joins, and the ladder gets fixed. NEW: Speedy, a second risk hunter on Cory's order — same brain and exits as Risky, but he hunts only the first 30 seconds of a coin's life, half of Risky's window, so the two can be graded window against window. He starts paused; set his bank and entry on his card and start him when ready. FIXED: the growth-drive ladder could farm phantom points after a bot reset — the drive stayed anchored to the old run's last dollars while the cash reset to full, so Banky's log filled with rungs he never earned (about +280 points; no cash was ever created, and his money record ties out to the cent). Resets now re-anchor the drive, the ladder banks at most 3 rungs between judgments, and a stale base re-anchors itself with a note in the log instead of paying out. Paper only, as always.",
+ "pageVersion": "2026.12.28-1",
+ "version": "82.0"
 }

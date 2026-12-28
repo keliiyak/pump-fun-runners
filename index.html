@@ -3012,6 +3012,16 @@ body.game-real .game{border-color:rgba(240,138,138,.6)}
     <div id="riskyHomeMount"></div>
   </section>
 
+  <section class="ai-beta banky-home" id="speedyHome" aria-label="Speedy — the 30-second risk hunter">
+    <div class="game-head">
+      <h2>⚡ Speedy — <b>the 30-second hunter</b></h2>
+      <span class="beta-badge">NEW · SAME BRAIN, FASTEST WINDOW</span>
+      <span class="paper-badge">PAPER ONLY · LEARNING DATA</span>
+    </div>
+    <p><b>Cory's third bot (Dec 28) — a second risk hunter on the tightest window there is.</b> Same live brain (<b>banky-fast</b> on Rebel Rose), same job as Risky — first-seconds dev spikes, out at the turn — but Speedy only hunts coins in their <b>first 30 seconds</b> after the app first sees them, half of Risky's window: earlier in, lower cap, sharper edge, more misses. Risky keeps his own window on his own card; the two hunt side by side and their logs can finally be compared window against window. You set his paper bank and his per-position entry on his card. <b>Paper only</b> — his log is learning data, never real money.</p>
+    <div id="speedyHomeMount"></div>
+  </section>
+
   <section class="ai-beta bot-log-notice" id="botLogNotice" aria-label="Bot log collection notice">
     <div class="game-head">
       <h2>Bot logs — <b>what's collected</b></h2>
@@ -11189,6 +11199,11 @@ function aiResetBotBooks(bot){
   bot.cooldown = {};
   bot.lastScanAt = 0; bot.lastExitScan = 0;
   aiEnsureRewards(bot).streak = 0;
+  /* The growth drive re-anchors on a reset (2026-12-28 fix): the
+     fresh bank is the new base, the ladder starts at rung 0 —
+     before this, a reset left the drive anchored to the old
+     run's last dollars and it farmed phantom rungs. */
+  bot.driveBase = bot.cash; bot.driveLevel = 0; bot.driveHour = Math.floor(Date.now() / 3600000);
 }
 function brainSwap(){
   /* v54: the swap happens IN PLACE (Cory, 2026-12-24) — pressing
@@ -11486,7 +11501,20 @@ function renderRiskyHome(){
   if (!mount) return;
   mount.textContent = '';
   var bot = null;
-  AI.bots.forEach(function(b){ if (b && b.kind === 'risk') bot = b; });
+  AI.bots.forEach(function(b){ if (b && b.id === 'risky') bot = b; });
+  if (!bot) return;
+  mount.appendChild(buildAiBotCard(bot));
+}
+
+/* Speedy's home (Cory, 2026-12-28): the second risk hunter gets
+   his own section directly under Risky's — same treatment, his
+   own card, never a catalog row. */
+function renderSpeedyHome(){
+  var mount = $('speedyHomeMount');
+  if (!mount) return;
+  mount.textContent = '';
+  var bot = null;
+  AI.bots.forEach(function(b){ if (b && b.id === 'speedy') bot = b; });
   if (!bot) return;
   mount.appendChild(buildAiBotCard(bot));
 }
@@ -11631,6 +11659,7 @@ function renderAi(){
   }
   try { renderBankyHome(); } catch (bhErr) { if (window.console && console.error) console.error('Sleepy Runners: renderBankyHome failed', bhErr); }
   try { renderRiskyHome(); } catch (rkErr) { if (window.console && console.error) console.error('Sleepy Runners: renderRiskyHome failed', rkErr); }
+  try { renderSpeedyHome(); } catch (spErr) { if (window.console && console.error) console.error('Sleepy Runners: renderSpeedyHome failed', spErr); }
   try { renderAiCompare(); } catch (cmpErr) { if (window.console && console.error) console.error('Sleepy Runners: renderAiCompare failed', cmpErr); }
   if (typeof renderInherit === 'function') { try { renderInherit(); } catch (inhErr) { if (window.console && console.error) console.error('Sleepy Runners: renderInherit failed', inhErr); } }
   if (typeof renderOwnerHarvest === 'function') { try { renderOwnerHarvest(); } catch (harvErr) { if (window.console && console.error) console.error('Sleepy Runners: renderOwnerHarvest failed', harvErr); } }
@@ -12121,7 +12150,7 @@ function riskyEnsure(){
      in, out the moment the coin stops making new highs — before
      the dump. His numbers live on his own card like Banky's. */
   var existing = null;
-  AI.bots.forEach(function(b){ if (b && b.kind === 'risk') existing = b; });
+  AI.bots.forEach(function(b){ if (b && b.id === 'risky') existing = b; });
   if (existing) {
     if (!existing.bankyJudged || typeof existing.bankyJudged !== 'object') existing.bankyJudged = {};
     if (!existing.cfg.maxAgeS) existing.cfg.maxAgeS = 60;
@@ -12150,6 +12179,49 @@ function riskyEnsure(){
     'v1 — Risky takes the other chair in the AI Beta. Same brain as Banky (banky-fast on Rebel Rose), completely different job: he hunts ONLY brand-new launches in their first ' +
     cfg.maxAgeS + ' seconds, where the dev money spikes a coin straight up. In at the low market cap, ride the spike, and out the moment it stops making new highs — no new high for ' +
     cfg.noHighS + ' seconds and he sells everything, before the dump takes the holders. Peak trail −' + cfg.trailPct + '% armed at +10%, −' + cfg.stopPct +
+    '% hard stop, ' + cfg.maxHoldMin + '-minute max hold, instant bail on a 30% liquidity pull. You set his bank (' +
+    fmtUsd(cfg.bankroll) + ') and his per-position entry (' + fmtUsd(cfg.entry) +
+    ') on his card — he trades inside those numbers. Paper only — this log is learning data, never real money.');
+  AI.bots.push(bot);
+  return bot;
+}
+function speedyEnsure(){
+  /* Speedy (Cory, 2026-12-28): the second risk hunter — "allow us
+     to have one more risk bot to be able to do the 30 second
+     risk." Same brain, same riskhunter job and exits as Risky;
+     the one difference is the hunt window: 30 seconds, half of
+     Risky's, so the two can be graded window against window.
+     Seeded by id like the others, starts paused. */
+  var existing = null;
+  AI.bots.forEach(function(b){ if (b && b.id === 'speedy') existing = b; });
+  if (existing) {
+    if (!existing.bankyJudged || typeof existing.bankyJudged !== 'object') existing.bankyJudged = {};
+    if (!existing.cfg.maxAgeS) existing.cfg.maxAgeS = 30;
+    if (!existing.cfg.noHighS) existing.cfg.noHighS = 60;
+    return existing;
+  }
+  var cfg = aiDefaults();
+  cfg.style = 'riskhunter';
+  cfg.bankroll = START_BANK;
+  cfg.entry = (typeof ENTRY_CFG !== 'undefined' ? ENTRY_CFG.standard : 1.25);
+  cfg.maxOpen = Math.max(1, Math.min(10, Math.floor(cfg.bankroll / Math.min(cfg.entry, cfg.bankroll))));
+  cfg.maxAgeS = 30;   /* his hunt window: the first 30 seconds only */
+  cfg.noHighS = 60;
+  cfg.stopPct = 25;
+  cfg.trailPct = 20;
+  cfg.maxHoldMin = 3;
+  var bot = { id: 'speedy', name: 'Speedy', kind: 'risk', version: 1,
+    running: false, cfg: cfg, cash: cfg.bankroll, positions: [], log: [],
+    cooldown: {}, closed: 0, wins: 0, realized: 0, createdAt: Date.now(), lastScanAt: 0,
+    rewards: { points: 0, tier: 0, bonuses: 0, streak: 0, bestStreak: 0 }, careerV42: 1,
+    bankyJudged: {},
+    versions: [{ v: 1, ts: Date.now(),
+      note: 'Speedy v1 — the second risk hunter joins the Beta on the 30-second window (same banky-fast brain, same exits as Risky, half the hunt window)',
+      cfg: Object.assign({}, cfg), stats: { closed: 0, wins: 0, pnl: 0 } }] };
+  aiLog(bot, '⚡ SPEEDY ONLINE', 'Speedy', '', 0, null,
+    'v1 — Speedy takes the third chair in the AI Beta, next to Risky. Same brain (banky-fast on Rebel Rose), same job — first-seconds dev spikes, out at the turn — on the tightest window of the three: he hunts ONLY coins in their first ' +
+    cfg.maxAgeS + ' seconds after the app first sees them. Earlier in than Risky, lower market cap, sharper edge, more misses — his log against Risky\u2019s is the window experiment. No new high for ' +
+    cfg.noHighS + ' seconds and he sells everything; peak trail −' + cfg.trailPct + '% armed at +10%, −' + cfg.stopPct +
     '% hard stop, ' + cfg.maxHoldMin + '-minute max hold, instant bail on a 30% liquidity pull. You set his bank (' +
     fmtUsd(cfg.bankroll) + ') and his per-position entry (' + fmtUsd(cfg.entry) +
     ') on his card — he trades inside those numbers. Paper only — this log is learning data, never real money.');
@@ -12209,7 +12281,7 @@ function bankySnapshot(t, bot){
     function drivePctAt(level){ return Math.round((dBaseMult + dStep * level - 1) * 100); }
     var dTarget = driveTargetAt(bot.driveLevel);
     var dGuard = 0;
-    while (bot.cash >= dTarget && dGuard++ < 20) {
+    while (bot.cash >= dTarget && dGuard++ < 3) {
       var r = aiEnsureRewards(bot);
       var award = bot.driveLevel === 0 ? dFirstPts : dRungPts;
       r.points += award;
@@ -12217,6 +12289,19 @@ function bankySnapshot(t, bot){
         '+' + award + ' pts · drive target banked — +' + drivePctAt(bot.driveLevel) + '% growth this hour · the ladder climbs: next rung +' + drivePctAt(bot.driveLevel + 1) + '% · ' + r.points + ' pts total');
       bot.driveLevel++;
       dTarget = driveTargetAt(bot.driveLevel);
+    }
+    if (bot.cash >= dTarget) {
+      /* Stale base (found in Banky's 2026-12-28 log): a reset put
+         the cash back to full while the drive stayed anchored to
+         the busted run's last dollars, so every judgment farmed
+         phantom rungs (+5 pts × 56 lines, rung 182, +925%). Real
+         trading crosses at most a rung or two between judgments;
+         cash still past the target after 3 banked rungs means
+         the base is stale — re-anchor to the cash, no points. */
+      aiLog(bot, '⚓ DRIVE', t.symbol, t.mint, 0, null,
+        'drive re-anchored — the old base (' + fmtUsd(bot.driveBase) + ') was stale against cash ' + fmtUsd(bot.cash) + '; the money moved without trading (a reset), so the ladder restarts from here and no points are paid for the jump.');
+      bot.driveBase = bot.cash; bot.driveLevel = 0; dTarget = driveTargetAt(0);
+      aiSave();
     }
     if (dGuard > 0) aiSave();
     var dPrev = bot.driveLevel === 0 ? bot.driveBase : driveTargetAt(bot.driveLevel - 1);
@@ -12476,6 +12561,7 @@ function wireAiBeta(){
   aiLoad();
   bankyEnsure(); // V1: Banky is seeded into the catalog on first boot and kept there
   riskyEnsure(); // Risky (Cory, 2026-12-27): the risk hunter is seeded the same way, right beside him
+  speedyEnsure(); // Speedy (Cory, 2026-12-28): the second risk hunter, on the 30-second window
   aiRetireLegacyBots(); // Banky-only cleanup (Cory, Dec 26): flat legacy bots go now, holders ride out
   aiBustSweep(); // boot evaluation point: a bot that ended last session under the floor busts now
   wireResurrectBox();
