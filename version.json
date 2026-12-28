@@ -6,7 +6,7 @@
  "bankyEndpoint": "https://desktop-rebelrose.tail9ed996.ts.net",
  "bankyModel": "banky-fast",
  "major": false,
- "notes": "Sleepy Runners v78 — the growth drive. Cory's design: the two bots are a team with two jobs. Every hour, Banky works a +25% growth target on his bank — steady revenue, real pressure, profits banked as they come. Every hour, Risky works a +200% target — he risks it all hunting the one coin with room to multiply the bank, and passes on dust that cannot move him toward the target. Each bot's brain now hears his target, his hour's starting cash, and how far along he is on every single judgment, and each knows the deal: Banky's consistency funds Risky's risk, and if Risky misses, Banky's steady money keeps the company alive. Same brains, same exits, same settings — the drive is new. Paper only, as always.",
- "pageVersion": "2026.12.27-6",
- "version": "78.0"
+ "notes": "Sleepy Runners v79 — the endless ladder. Cory's addition to the growth drive: when a bot banks his hourly target (Banky +25%, Risky +200%), he earns reward points — points, not money — and the target does not end. It climbs a rung at a time, Banky +5% a rung, Risky +50% a rung, every rung paying more points, forever. And past his target a bot eases off the push: protect what is banked, take the clean ones, keep it growing steady — 5s and 10s from there are a win. Each bot's log now shows a DRIVE line the moment a target banks, with the points paid and the next rung named. Same brains, same exits, same settings. Paper only, as always.",
+ "pageVersion": "2026.12.27-7",
+ "version": "79.0"
 }
