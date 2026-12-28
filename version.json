@@ -6,7 +6,7 @@
  "bankyEndpoint": "https://desktop-rebelrose.tail9ed996.ts.net",
  "bankyModel": "banky-fast",
  "major": false,
- "notes": "Sleepy Runners v79 — the endless ladder. Cory's addition to the growth drive: when a bot banks his hourly target (Banky +25%, Risky +200%), he earns reward points — points, not money — and the target does not end. It climbs a rung at a time, Banky +5% a rung, Risky +50% a rung, every rung paying more points, forever. And past his target a bot eases off the push: protect what is banked, take the clean ones, keep it growing steady — 5s and 10s from there are a win. Each bot's log now shows a DRIVE line the moment a target banks, with the points paid and the next rung named. Same brains, same exits, same settings. Paper only, as always.",
+ "notes": "Sleepy Runners v80 — Kaos is the face of the app now. The launcher icon is her face, cropped from the approved portrait of the girls: black sable, brown nose with the dark center, the moon on her hoodie. Cory's call, made the night the vet gave her a week: her face goes in front of the whole app. Nothing else changes in this build — same page, same bots, same drive and ladder. Paper only, as always.",
  "pageVersion": "2026.12.27-7",
- "version": "79.0"
+ "version": "80.0"
 }
