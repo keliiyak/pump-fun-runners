@@ -3761,7 +3761,9 @@ function absorb(list){
         if (t.sells5 == null && old.sells5 != null) t.sells5 = old.sells5;
         if (!t.name && old.name) t.name = old.name;
         if (t.devBuySol == null && old.devBuySol != null) t.devBuySol = old.devBuySol;
+        if (old.firstSeen) t.firstSeen = old.firstSeen;
       }
+      if (!t.firstSeen) t.firstSeen = old ? old.seen : t.seen;
       // Session tick history powers dense row candles once live.
       t.hist = old && old.hist ? old.hist : [];
       if (t.price != null && t.price > 0) {
@@ -10233,7 +10235,7 @@ function aiDescribe(cfg){
   return [
     'Style: ' + style + ' · entry ' + fmtUsd(cfg.entry) + ' paper · bankroll ' + fmtUsd(cfg.bankroll) + ' · max ' + cfg.maxOpen + ' open' +
       (cfg.style === 'banky' ? ' · age floor ' + (cfg.ageFloorMin || 5) + ' min (his own setting — the only check left on his ENTERs; the evidence veto was removed on Cory\u2019s order, Dec 26) · recovery sizing below his entry (a quarter of his cash) · prime directive: finish with more than he started with' : '') +
-      (cfg.style === 'riskhunter' ? ' · hunt window ' + (cfg.maxAgeS || 60) + 's — only coins younger than that (his own setting; the dev-spike game) · recovery sizing below his entry (a quarter of his cash) · prime directive: catch the spike, out before the dump, finish with more than he started with' : ''),
+      (cfg.style === 'riskhunter' ? ' · hunt window ' + (cfg.maxAgeS || 60) + 's — only coins within that of the app first seeing them (his own setting; the dev-spike game) · recovery sizing below his entry (a quarter of his cash) · prime directive: catch the spike, out before the dump, finish with more than he started with' : ''),
     'Filters: age ≤ ' + cfg.maxAgeMin + 'm · liquidity ≥ ' + fmtUsd(cfg.minLiq) + ' · 5m volume ≥ ' + fmtUsd(cfg.minVol) +
       ' · momentum +' + cfg.m5Min + '% to +' + cfg.m5Max + '% · dev buy ≤ ' + cfg.maxDevBuySol + ' SOL',
     cfg.style === 'banky'
@@ -12184,7 +12186,8 @@ function bankySnapshot(t, bot){
   var parts = ['coin $' + (t.symbol || '?')];
   if (bot && bot.cfg && bot.kind === 'risk') parts.push('your bank: started at ' + fmtUsd(bot.cfg.bankroll) + ', cash now ' + fmtUsd(bot.cash) + ' — you are the RISK HUNTER: your one job is to catch the dev spike. When money explodes into a brand-new coin in its first seconds, that is your signal — get in while the market cap is still low, ride the spike, and expect the dump within minutes: a coin that stops making new highs is about to be sold into the ground and everyone still holding loses. Nerve and speed — finish with more than you started with');
   else if (bot && bot.cfg) parts.push('your bank: started at ' + fmtUsd(bot.cfg.bankroll) + ', cash now ' + fmtUsd(bot.cash) + ' — your one job is to finish with more than you started with; protect the bank first, grow it second');
-  var ageS = t.created ? Math.floor((now - t.created) / 1000) : -1;
+  var ageBase = (bot && bot.kind === 'risk') ? (t.firstSeen || t.created) : t.created;
+  var ageS = ageBase ? Math.floor((now - ageBase) / 1000) : -1;
   if (ageS >= 0) parts.push(ageS + 's old');
   if (t.liq) parts.push('liquidity $' + Math.round(t.liq).toLocaleString('en-US'));
   if (t.buys5 != null && t.sells5 != null)
@@ -12277,12 +12280,12 @@ function riskyGateCheck(live, t, maxAgeS){
      time the brain answers, a coin may already be older than his
      game. No minimum age, no evidence check — the window is his
      own setting, and past it he simply does not play. */
-  var g = (live && live.created) ? live : t;
+  var g = (live && (live.firstSeen || live.created)) ? live : t;
   var cap = (typeof maxAgeS === 'number' && maxAgeS > 0) ? maxAgeS : 60;
-  if (g && g.created) {
-    var ageS = Math.floor((Date.now() - g.created) / 1000);
+  if (g && (g.firstSeen || g.created)) {
+    var ageS = Math.floor((Date.now() - (g.firstSeen || g.created)) / 1000);
     if (ageS > cap)
-      return { ok: false, why: 'the coin is ' + ageS + 's old — past his ' + cap + 's hunt window.' };
+      return { ok: false, why: 'the coin was first seen ' + ageS + 's ago — past his ' + cap + 's hunt window.' };
   }
   return { ok: true };
 }
@@ -12299,15 +12302,25 @@ function bankyTickBot(bot){
 function bankyScan(bot){
   var cfg = bot.cfg, now = Date.now();
   if (now < BKY.backoffUntil) return;
-  if (BKY.inflight) {
+  /* Per-bot inflight (2026-12-27 fix): BKY.inflight used to be one
+     global flag, and aiTick always calls Banky first — his scan set
+     it, and Risky's scan, called in the same tick, hit it and
+     returned in silence. Risky judged zero coins in his first test
+     while Banky judged 49. Each house bot now carries his own
+     inflight slot; the brain backoff above stays shared, because a
+     dead brain is dead for both. */
+  if (!BKY.inflightBy) BKY.inflightBy = {};
+  if (!BKY.inflightAtBy) BKY.inflightAtBy = {};
+  var ifKey = bot.id || bot.kind;
+  if (BKY.inflightBy[ifKey]) {
     /* Watchdog (2026-12-26): a brain call that never settles (hung
        fetch, dead route) used to wedge Banky silent forever — the
        inflight flag stayed up and every later scan returned here
        without a word or a call. If a call has been out longer than
        its own 120s abort plus slack, clear the flag and say so in
        his log; judging resumes on this scan. */
-    if (now - (BKY.inflightAt || 0) > 150000) {
-      BKY.inflight = false;
+    if (now - (BKY.inflightAtBy[ifKey] || 0) > 150000) {
+      BKY.inflightBy[ifKey] = false;
       aiLog(bot, '♻️ BRAIN CALL RESET', '', '', 0, null,
         'a brain call never came back and was blocking every scan — cleared it, judging resumes.');
       aiSave();
@@ -12334,7 +12347,7 @@ function bankyScan(bot){
     if (!t || !t.price || t.price <= 0 || !t.created) return false;
     if (now - t.seen > 33 * 60000) return false; /* widened 2026-12-26 for the age floor: a coin first seen near birth must still be a candidate when it crosses the 30-minute floor tier, or that tier could never be reached. (Was 180s, itself widened from 45s for the batch-priced DexScreener fallback.) */
     var ageS = (now - t.created) / 1000;
-    if (bot.kind === 'risk') { if (ageS < 0 || ageS > (cfg.maxAgeS || 60)) return false; } /* Risky hunts only the first-seconds window — older is not his game */
+    if (bot.kind === 'risk') { var fsAgeS = (now - (t.firstSeen || t.created)) / 1000; if (fsAgeS < 0 || fsAgeS > (cfg.maxAgeS || 60)) return false; } /* Risky hunts only the first-seconds window — older is not his game. His clock is the app's first sighting of the coin (2026-12-27 fix): on the DexScreener fallback a coin's real birth time only arrives with its first price, usually already past his window, so birth-age emptied his list even when he did scan. First sighting is the earliest moment anyone could act; his exits (no-new-high, 3m cap) stay his protection. */
     else if (ageS < 5 || ageS > 65 * 60) return false;
     if (bot.bankyJudged[t.mint]) return false;
     if (bot.positions.some(function(x){ return x.mint === t.mint; })) return false;
@@ -12343,10 +12356,10 @@ function bankyScan(bot){
     return true;
   }).sort(function(a, b){ return b.created - a.created; }).slice(0, 6);
   if (!cands.length) { bkyFeedWaitNote(bot); return; }
-  BKY.inflight = true; BKY.inflightAt = now;
+  BKY.inflightBy[ifKey] = true; BKY.inflightAtBy[ifKey] = now;
   var i = 0;
   function done(){
-    BKY.inflight = false;
+    BKY.inflightBy[ifKey] = false;
     aiSave();
     if (currentView === 'ai') renderAi(); else renderAiCatalog();
   }
