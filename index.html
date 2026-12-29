@@ -10811,6 +10811,7 @@ function harvestOwnerUnlocked(){
     return !!b.appLockEnabled() && !!b.sessionUnlocked();
   } catch (e) { return false; }
 }
+var resetAllArmed = false;
 function renderOwnerHarvest(){
   var mount = $('ownerHarvestMount'); if (!mount) return false;
   mount.innerHTML = '';
@@ -10824,6 +10825,33 @@ function renderOwnerHarvest(){
   btn.type = 'button'; btn.id = 'harvestAllLogsBtn';
   btn.addEventListener('click', downloadBotLogHarvest);
   wrap.appendChild(btn);
+  /* Master reset (v84, Cory, 2026-12-29): one two-tap button that
+     resets the three house bots together for a clean side-by-side
+     run — each bot gets the EXACT per-bot reset (aiResetOneBot:
+     his own bank restored, positions discarded, drive re-anchored,
+     one RESET log line per bot, settings and career untouched).
+     The built-in Game book and Risk Runner are NOT house bots and
+     are never touched by this. Same two-tap arm as the card
+     buttons: first tap arms, second tap within 4s fires. */
+  var rbtn = el('button', 'btn', '🔄 Reset all bots — Banky, Risky, Speedy');
+  rbtn.type = 'button'; rbtn.id = 'resetAllBotsBtn';
+  rbtn.style.marginTop = '10px';
+  rbtn.addEventListener('click', function(){
+    if (!resetAllArmed) {
+      resetAllArmed = true;
+      rbtn.textContent = 'Tap again — reset all three';
+      setTimeout(function(){ resetAllArmed = false; renderOwnerHarvest(); }, 4000);
+      return;
+    }
+    resetAllArmed = false;
+    ['banky', 'risky', 'speedy'].forEach(function(id){
+      var b = aiBot(id);
+      if (b) aiResetOneBot(b);
+    });
+    aiSave(); renderAi(); renderOwnerHarvest();
+    toast('All three bots reset — fresh banks, clean records, settings kept. The Game book and Risk Runner were not touched.', 8000);
+  });
+  wrap.appendChild(rbtn);
   mount.appendChild(wrap);
   return true;
 }
@@ -11204,6 +11232,24 @@ function aiResetBotBooks(bot){
      before this, a reset left the drive anchored to the old
      run's last dollars and it farmed phantom rungs. */
   bot.driveBase = bot.cash; bot.driveLevel = 0; bot.driveHour = Math.floor(Date.now() / 3600000);
+  bot.bankyPending = {}; /* v84: deferred-entry parks belong to the run that made them — a fresh run starts with an empty pending list */
+}
+function aiResetOneBot(bot){
+  /* The per-bot reset, exactly as the card button has always run
+     it (v76) — factored out in v84 so the master Reset-all button
+     runs THE SAME reset per bot, not a copy that can drift:
+     books re-anchor to the bot's own bank (aiResetBotBooks),
+     positions discarded, judged marks cleared, career untouched,
+     one RESET log line stating the run that ended. */
+  var oldClosed = bot.closed || 0, oldWins = bot.wins || 0, oldPnl = bot.realized || 0, oldOpen = (bot.positions || []).length;
+  aiResetBotBooks(bot);
+  bot.bankyJudged = {};
+  aiLog(bot, '🔄 RESET — FRESH START', bot.name, '', 0, null,
+    'You reset ' + bot.name + ' for a clean test (Cory, 2026-12-27). Cash restored to his full bank ' + fmtUsd(bot.cfg.bankroll) +
+    '; ' + oldOpen + ' open position' + (oldOpen === 1 ? '' : 's') + ' discarded; run record zeroed. The run that ended here: ' + oldClosed +
+    ' closed, ' + oldWins + ' wins, P&L ' + fmtSignedUsd(oldPnl) + ' — it stays in the log above this line; everything below it is the new test. His settings were NOT touched: entry ' +
+    fmtUsd(bot.cfg.entry) + (bot.kind === 'risk' ? ', hunt window ' + (bot.cfg.maxAgeS || 60) + 's' : ', age floor ' + (bot.cfg.ageFloorMin || 5) + ' min') +
+    '. Career points are lifetime and carry over.');
 }
 function brainSwap(){
   /* v54: the swap happens IN PLACE (Cory, 2026-12-24) — pressing
@@ -12455,6 +12501,7 @@ function bankyScan(bot){
     return;
   }
   if (!bot.bankyJudged || typeof bot.bankyJudged !== 'object') bot.bankyJudged = {};
+  if (bot.kind !== 'risk' && (!bot.bankyPending || typeof bot.bankyPending !== 'object')) bot.bankyPending = {};
   var judgedKeys = Object.keys(bot.bankyJudged);
   judgedKeys.forEach(function(m){ if (now - bot.bankyJudged[m] > 2 * 3600 * 1000) delete bot.bankyJudged[m]; });
   if (judgedKeys.length > 300) {
@@ -12462,11 +12509,37 @@ function bankyScan(bot){
       .slice(0, judgedKeys.length - 300)
       .forEach(function(m){ delete bot.bankyJudged[m]; });
   }
+  /* Deferred entry (v84, Cory, 2026-12-29): coins Banky ENTER'd
+     but his age floor parked (see the GATE branch below) wait on
+     bot.bankyPending. Newest-first judging starved them — the
+     top of the firehose is always newborns, so an aging coin
+     never made the cut again and Banky closed zero trades while
+     the hunters ran. Due parks are judged FIRST this scan, ahead
+     of the firehose. A park dies quietly if the coin vanished,
+     its price or liquidity died, or it waited past the candidate
+     freshness window (33 min from parking). */
+  var duePending = [], dueMints = {};
+  if (bot.kind !== 'risk' && bot.bankyPending) {
+    Object.keys(bot.bankyPending).forEach(function(m){
+      var pend = bot.bankyPending[m] || {};
+      var live = pool[m];
+      if (!live || !(live.price > 0) || (live.liquidity != null && live.liquidity <= 0) ||
+          now - (pend.at || now) > 33 * 60000) {
+        delete bot.bankyPending[m];
+        aiLog(bot, '⌛ DROPPED', (live && live.symbol) || '', m, 0, null,
+          'a coin parked for the age floor vanished or its liquidity died before it crossed the floor — dropped, no entry.');
+        return;
+      }
+      if (bot.positions.some(function(x){ return x.mint === m; })) { delete bot.bankyPending[m]; return; }
+      var pAgeS = (now - (live.created || 0)) / 1000;
+      if (live.created && pAgeS >= (cfg.ageFloorMin || 5) * 60) { duePending.push(live); dueMints[m] = true; }
+    });
+  }
   /* The firehose: every fresh coin in the pool gets judged on first
      sighting — no filter fence, no safety net. Only tradeability
      sanity (a real price, a real birth time, a live quote) and the
      bookkeeping guards (not held, not on cooldown, not judged). */
-  var cands = Object.keys(pool).map(function(m){ return pool[m]; }).filter(function(t){
+  var freshCands = Object.keys(pool).map(function(m){ return pool[m]; }).filter(function(t){
     if (!t || !t.price || t.price <= 0 || !t.created) return false;
     if (now - t.seen > 33 * 60000) return false; /* widened 2026-12-26 for the age floor: a coin first seen near birth must still be a candidate when it crosses the 30-minute floor tier, or that tier could never be reached. (Was 180s, itself widened from 45s for the batch-priced DexScreener fallback.) */
     var ageS = (now - t.created) / 1000;
@@ -12477,7 +12550,10 @@ function bankyScan(bot){
     var cd = bot.cooldown[t.mint];
     if (cd && now - cd < 10 * 60000) return false;
     return true;
-  }).sort(function(a, b){ return b.created - a.created; }).slice(0, 6);
+  }).sort(function(a, b){ return b.created - a.created; });
+  /* Due parks lead the scan (v84 deferred entry); the firehose
+     fills the rest of the six, skipping any mint already due. */
+  var cands = duePending.concat(freshCands.filter(function(t){ return !dueMints[t.mint]; })).slice(0, 6);
   if (!cands.length) { bkyFeedWaitNote(bot); return; }
   BKY.inflightBy[ifKey] = true; BKY.inflightAtBy[ifKey] = now;
   var i = 0;
@@ -12499,6 +12575,8 @@ function bankyScan(bot){
       aiLog(bot, '🧠 ' + d.decision, t.symbol, t.mint, 0, null,
         BKY.model + ' (' + res.secs + 's) · ' + (d.raw ? d.raw.replace(/\n/g, ' · ') : '(empty answer)') +
         ' · snapshot: ' + snap.snap);
+      var wasPending = bot.kind !== 'risk' && bot.bankyPending && !!bot.bankyPending[t.mint];
+      if (wasPending) delete bot.bankyPending[t.mint];
       if (d.decision === 'ENTER' && d.size > 0) {
         var live = pool[t.mint];
         if (live && live.price > 0 && bot.running &&
@@ -12508,6 +12586,11 @@ function bankyScan(bot){
             : bankyGateCheck(live, t, (cfg.ageFloorMin || 5) * 60);
           if (gate.ok) {
             aiEntry(bot, live);
+            if (wasPending) {
+              aiLog(bot, '♻️ RE-JUDGE', t.symbol, t.mint, 0, null,
+                'parked coin re-judged past the age floor — the brain said ENTER again, and a brain ENTER is final: entry executed.');
+              aiSave();
+            }
           } else if (bot.kind === 'risk') {
             aiLog(bot, '⏭ AGED OUT', t.symbol, t.mint, 0, null,
               'Risky said ENTER but ' + gate.why + ' No entry.');
@@ -12517,13 +12600,39 @@ function bankyScan(bot){
               'Banky said ENTER but the coin is younger than his age floor — ' + gate.why +
               ' No entry yet.');
             delete bot.bankyJudged[t.mint];
+            if (gate.age) {
+              /* v84 deferred entry: the coin is NOT dropped — it
+                 parks on the pending list and gets a fresh brain
+                 judgment the moment it crosses the floor (see the
+                 sweep at the top of bankyScan). */
+              if (!bot.bankyPending || typeof bot.bankyPending !== 'object') bot.bankyPending = {};
+              bot.bankyPending[t.mint] = { at: Date.now(), floorS: (cfg.ageFloorMin || 5) * 60 };
+              var pAge = (live && live.created) ? Math.floor((Date.now() - live.created) / 1000)
+                : Math.floor((Date.now() - (t.created || Date.now())) / 1000);
+              aiLog(bot, '⏳ PENDING', t.symbol, t.mint, 0, null,
+                'parked for the age floor — coin is ' + pAge + 's old, floor is ' + (cfg.ageFloorMin || 5) +
+                ' min. It stays on his pending list and is re-judged the moment it crosses the floor.');
+              if (wasPending) {
+                aiLog(bot, '♻️ RE-JUDGE', t.symbol, t.mint, 0, null,
+                  'parked coin re-judged — still under the age floor on the live numbers, parked again.');
+              }
+            }
             aiSave();
           }
         } else {
           aiLog(bot, '⏭ SKIP', t.symbol, t.mint, 0, null,
             'Banky said ENTER but the coin moved on or the book filled first — no entry');
+          if (wasPending) {
+            aiLog(bot, '♻️ RE-JUDGE', t.symbol, t.mint, 0, null,
+              'parked coin re-judged past the age floor — ENTER again, but the coin moved on or the book filled first: no entry. Off the pending list.');
+          }
           aiSave();
         }
+      }
+      else if (wasPending) {
+        aiLog(bot, '♻️ RE-JUDGE', t.symbol, t.mint, 0, null,
+          'parked coin re-judged past the age floor — the brain now says ' + d.decision + ', no entry. Off the pending list.');
+        aiSave();
       }
       step();
     }, function(err){
@@ -12538,11 +12647,56 @@ function bankyScan(bot){
   }
   step();
 }
+function bkyHunterHasCands(bot){
+  /* v84: does this hunter have at least one unjudged coin inside
+     his first-sighting window right now? Used ONLY to order the
+     tick (earliest deadline first) — it never blocks, allows, or
+     sizes a trade. */
+  if (!bot.bankyJudged || typeof bot.bankyJudged !== 'object') return true;
+  var now = Date.now(), cfg = bot.cfg || {};
+  return Object.keys(pool).some(function(m){
+    var t = pool[m];
+    if (!t || !t.price || t.price <= 0 || !t.created) return false;
+    var fsAgeS = (now - (t.firstSeen || t.created)) / 1000;
+    if (fsAgeS < 0 || fsAgeS > (cfg.maxAgeS || 60)) return false;
+    if (bot.bankyJudged[m]) return false;
+    if (bot.positions && bot.positions.some(function(x){ return x.mint === m; })) return false;
+    return true;
+  });
+}
 function aiTick(){
 
   var any = false;
   aiRefreshChase(); // v42: standings first — Chase state is set before any bot scans
-  AI.bots.forEach(function(bot){ if (bot.running || (bot.retire && bot.positions && bot.positions.length)) { any = true; if (bot.kind === 'banky' || bot.kind === 'risk') bankyTickBot(bot); else aiTickBot(bot); } });
+  /* Fair judgment rotation (v84, Cory, 2026-12-29): the tick used
+     to serve the house bots in fixed catalog order — Banky first,
+     Speedy last — over one shared brain lane, so Speedy's
+     perishable 30-second window kept expiring while he waited
+     his turn (Risky 23 closed, Speedy 10, same start). Now the
+     house bots' slots in the tick rotate every tick, so nobody
+     is permanently last; and when both hunters have live
+     candidates, the earlier deadline judges first — Speedy's
+     30s window before Risky's 60s. Per-bot inflight (v77) is
+     untouched: rotation changes WHO is asked first, never the
+     locks, and exits still run inside each bot's own tick call. */
+  var tickBots = AI.bots.slice();
+  var houseIdx = [], houseBots = [];
+  tickBots.forEach(function(b, i){ if (b.kind === 'banky' || b.kind === 'risk') { houseIdx.push(i); houseBots.push(b); } });
+  if (houseBots.length > 1) {
+    if (typeof BKY.rotTick !== 'number') BKY.rotTick = 0;
+    var rot = BKY.rotTick % houseBots.length; BKY.rotTick++;
+    var seq = houseBots.slice(rot).concat(houseBots.slice(0, rot));
+    var hunters = seq.filter(function(b){ return b.kind === 'risk'; });
+    if (hunters.length === 2) {
+      var h0 = hunters[0], h1 = hunters[1];
+      var early = ((h0.cfg && h0.cfg.maxAgeS) || 60) <= ((h1.cfg && h1.cfg.maxAgeS) || 60) ? h0 : h1;
+      var late = early === h0 ? h1 : h0;
+      var ei = seq.indexOf(early), li = seq.indexOf(late);
+      if (ei > li && bkyHunterHasCands(early) && bkyHunterHasCands(late)) { seq[ei] = late; seq[li] = early; }
+    }
+    houseIdx.forEach(function(idx, k){ tickBots[idx] = seq[k]; });
+  }
+  tickBots.forEach(function(bot){ if (bot.running || (bot.retire && bot.positions && bot.positions.length)) { any = true; if (bot.kind === 'banky' || bot.kind === 'risk') bankyTickBot(bot); else aiTickBot(bot); } });
   /* Bust evaluation point: a trade close happens inside a tick,
      so the sweep runs the moment the tick's trading is done —
      a bot that closed its last position under the floor deletes
@@ -12746,15 +12900,7 @@ function wireAiBeta(){
         return;
       }
       resetArmed[bot.id] = false;
-      var oldClosed = bot.closed || 0, oldWins = bot.wins || 0, oldPnl = bot.realized || 0, oldOpen = (bot.positions || []).length;
-      aiResetBotBooks(bot);
-      bot.bankyJudged = {};
-      aiLog(bot, '🔄 RESET — FRESH START', bot.name, '', 0, null,
-        'You reset ' + bot.name + ' for a clean test (Cory, 2026-12-27). Cash restored to his full bank ' + fmtUsd(bot.cfg.bankroll) +
-        '; ' + oldOpen + ' open position' + (oldOpen === 1 ? '' : 's') + ' discarded; run record zeroed. The run that ended here: ' + oldClosed +
-        ' closed, ' + oldWins + ' wins, P&L ' + fmtSignedUsd(oldPnl) + ' — it stays in the log above this line; everything below it is the new test. His settings were NOT touched: entry ' +
-        fmtUsd(bot.cfg.entry) + (bot.kind === 'risk' ? ', hunt window ' + (bot.cfg.maxAgeS || 60) + 's' : ', age floor ' + (bot.cfg.ageFloorMin || 5) + ' min') +
-        '. Career points are lifetime and carry over.');
+      aiResetOneBot(bot);
       aiSave(); renderAi();
       toast(bot.name + ' reset — fresh ' + fmtUsd(bot.cfg.bankroll) + ' bank, clean record, his settings kept.', 7000);
     } else if (act === 'banky-floor') {
