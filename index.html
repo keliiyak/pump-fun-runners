@@ -12551,6 +12551,14 @@ function bankyScan(bot){
     if (cd && now - cd < 10 * 60000) return false;
     return true;
   }).sort(function(a, b){ return b.created - a.created; });
+  /* Hunter deadline order (v85): a risk bot's chain used to judge
+     newest-first, so the coin closest to aging out of his window
+     waited behind five newer ones and the call was spent on a coin
+     the gate then rejected as AGED OUT. Hunters now judge in
+     first-sighting order — the earliest deadline first. Banky's
+     firehose keeps newest-first; his candidates live for minutes,
+     not seconds. */
+  if (bot.kind === 'risk') freshCands.sort(function(a, b){ return (a.firstSeen || a.created) - (b.firstSeen || b.created); });
   /* Due parks lead the scan (v84 deferred entry); the firehose
      fills the rest of the six, skipping any mint already due. */
   var cands = duePending.concat(freshCands.filter(function(t){ return !dueMints[t.mint]; })).slice(0, 6);
@@ -12567,9 +12575,45 @@ function bankyScan(bot){
     var t = cands[i++];
     if (bot.bankyJudged[t.mint]) { step(); return; }
     bot.bankyJudged[t.mint] = Date.now();
+    /* Hunter window re-check (v85): the candidate list is built at
+       scan start, but a hunter's chain spends ~10s per brain call —
+       by the fourth call, a coin first seen at chain start is past
+       a 30s window, and the call was being spent anyway only for
+       the gate to reject the ENTER as aged out. Re-check the window
+       before spending the call: past it, skip with one line. The
+       bot's window, exits and sizing are untouched — this only
+       stops paying for verdicts on coins already outside the
+       window he hunts in. */
+    if (bot.kind === 'risk') {
+      var fsAgeNowS = (Date.now() - (t.firstSeen || t.created)) / 1000;
+      if (fsAgeNowS > (cfg.maxAgeS || 60)) {
+        aiLog(bot, '⏭ AGED OUT', t.symbol, t.mint, 0, null,
+          bot.name + ' never got to judge this one — its ' + (cfg.maxAgeS || 60) + 's window closed while the brain was busy with earlier coins. No call spent, no entry.');
+        step();
+        return;
+      }
+    }
     if (unbankedOpen(bot) >= cfg.maxOpen || bot.cash < 0.25) { done(); return; } /* the cash floor is the recovery minimum, not his set entry — below his entry he sizes down (aiEntry), he does not stop */
     var snap = bankySnapshot(t, bot);
     bankyAsk(snap.prompt).then(function(res){
+      /* Stale-call void (v85, from Banky's 2026-12-30 SOOTS entry):
+         a brain call hung 10,245s — the app slept, the fetch stalled,
+         and when the answer finally landed it traded on a snapshot
+         nearly three hours old. A verdict that took over 90 seconds
+         to arrive describes a coin that no longer exists: void it,
+         make NO entry, and clear the judged mark so the coin can be
+         judged fresh on live numbers. This is not a veto on the
+         brain — a live ENTER is still final — it is a dead verdict
+         being thrown out, the same as a letter that arrives after
+         the race is over. */
+      if (res.secs > 90) {
+        delete bot.bankyJudged[t.mint];
+        aiLog(bot, '🧊 STALE CALL', t.symbol, t.mint, 0, null,
+          'the brain\'s answer took ' + res.secs + 's to arrive — it judges a snapshot that old, and that coin no longer exists. Verdict voided, NO entry; the coin can be judged fresh on live numbers.');
+        aiSave();
+        step();
+        return;
+      }
       var d = bankyParse(res.text);
       BKY.status = 'awake'; bkyRenderStatus();
       aiLog(bot, '🧠 ' + d.decision, t.symbol, t.mint, 0, null,
